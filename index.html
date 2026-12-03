@@ -166,8 +166,10 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .mic{width:88px;height:88px;border-radius:50%;border:0;background:var(--pink);color:#2a0b22;margin:20px auto 10px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(255,95,168,.35)}
 .mic.on{background:#fff}
 @media(prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,95,168,.18)}}}
+.dtf{font-weight:800;font-size:19px;line-height:1.5;margin:10px 0 4px}.dt-ok{color:var(--ok)}.dt-no{color:var(--pink);text-decoration:underline}.dt-acento{color:var(--pink);text-decoration:underline dotted}.dt-falta{color:#9a93ad}.dtleg span{font-weight:800}
 .heard{min-height:26px;font-weight:800;margin:10px 0 0}.wok{color:var(--ok)}.wno{color:var(--pink);text-decoration:underline}
 .qa i svg{display:block}
+.qa button:last-child:nth-child(odd){grid-column:span 2;min-height:0}
 .avt{display:block;border-radius:50%;flex:none}
 .av{padding:0;overflow:hidden;background:none}
 .who{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;max-width:460px;margin:0 auto}
@@ -681,7 +683,7 @@ const meu=id=>S.meus.includes(id);
 const P=()=>S.perfis.find(p=>p.id===S.atualId);
 const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 localSave();
-let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,AA=null,arSec='dados',SAY=[],toastT=0;
+let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
 /* ================= NUVEM (Firebase Firestore) =================
    Cada perfil fica em localStorage (funciona sem internet) e em
@@ -730,7 +732,7 @@ function agenda(id){if(!S.fam)return;if(!S.pend.includes(id)){S.pend.push(id);lo
   if(!FB_OK)return;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
 function tirarLocal(id){S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
   if(S.lem&&S.lem[id])lemApagarPerfil(id);
-  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;toast('Este perfil foi apagado em outro aparelho.')}}}
+  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;toast('Este perfil foi apagado em outro aparelho.')}}}
 async function flush(){
   if(writing||!S.fam||!FB_OK||!S.pend.length)return;
   if(!navigator.onLine){nuvem='offline';selo();return}
@@ -760,7 +762,7 @@ async function flush(){
   writing=false;selo();if(mudou&&podeRender())render();
   if(S.pend.length&&navigator.onLine)wTimer=setTimeout(flush,falhou?20000:500)}
 function save(){const p=P();if(!p)return;p.upd=Date.now();localSave();agenda(p.id);lemAgenda(p)}
-const podeRender=()=>!(L&&!L.res)&&!(F&&F.st&&F.st!=='idle')&&!(G&&G.fase==='ex'&&!G.res)&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
+const podeRender=()=>!(L&&!L.res)&&!(DT&&!DT.res&&!DT.fim&&DT.items.length)&&!(F&&F.st&&F.st!=='idle')&&!(G&&G.fase==='ex'&&!G.res)&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
 function onRemote(snap){
   clearTimeout(loadT);let mudou=false;const vivos=new Set();
   snap.docs.forEach(d=>{const raw=d.data();if(!raw||typeof raw!=='object'||raw.id!==d.id)return;
@@ -873,6 +875,7 @@ function bl(es,pt){const m=S.lang;
   const e=`<p class="tes" lang="es">${say(es)}<span>${esc(es)}</span></p>`;
   return m==='es'?e+`<details class="tr"><summary>Ver em português</summary><p>${esc(pt)}</p></details>`:e+`<p class="tpt">${esc(pt)}</p>`}
 const langSeg=()=>`<div class="seg">${[['ambos','Español + Português'],['es','Só español'],['pt','Só português']].map(([k,t])=>`<button data-act="lang" data-v="${k}" aria-pressed="${S.lang===k}">${t}</button>`).join('')}</div>`;
+const DITICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16"/><path d="M15 19l5-5-2-2-5 5v2z"/></svg>';
 const KEYS=()=>`<div class="keys">${['á','é','í','ó','ú','ñ','¿','¡'].map(c=>`<button data-act="ac" data-c="${c}" aria-label="Inserir ${c}">${c}</button>`).join('')}</div>`;
 
 /* ================= TELAS ================= */
@@ -971,6 +974,7 @@ function vInicio(){
   ${cardRanking()}
   <p class="sec-t">Atalhos</p>
   <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">${SR?'fale e confira':'ouvir e repetir'}</span></b></button>
+  <button data-act="ditado" data-t="mix"><i>${DITICO}</i><b>Ditado<br><span class="small">ouça e escreva</span></b></button>
   <button data-act="quiz" data-t="mix"><i>Q</i><b>Quiz rápido<br><span class="small">8 perguntas</span></b></button>
   <button data-act="ler" data-v="${art.id}"><i>L</i><b>Leitura do dia<br><span class="small">${esc(art.es)}</span></b></button>
   <button data-act="tab" data-v="estudar" data-s="trilha"><i>A1</i><b>Trilha por nível<br><span class="small">você está no ${nv0}</span></b></button>
@@ -997,7 +1001,7 @@ function vEstudar(){
 function vTema(){
   const t=TH.find(x=>x.id===TD),ps=byT(TD),n=ps.filter(a=>sabe(a.k)).length;
   return bar(t.nome,'fechaTema')+`<div class="scr"><p class="small" style="margin:0 0 10px">${n} de ${ps.length} aprendidas</p>
-  <div class="row"><button class="btn pk" data-act="estudarT" data-t="${t.id}">Estudar</button><button class="btn" data-act="quiz" data-t="${t.id}">Quiz</button><button class="btn" data-act="falar" data-t="${t.id}">Falar</button></div>
+  <div class="row"><button class="btn pk" data-act="estudarT" data-t="${t.id}">Estudar</button><button class="btn" data-act="quiz" data-t="${t.id}">Quiz</button><button class="btn" data-act="falar" data-t="${t.id}">Falar</button><button class="btn" data-act="ditado" data-t="${t.id}">Ditado</button></div>
   <div class="card" style="margin-top:16px;padding:4px 14px">${ps.map(a=>`<div class="ph">${say(a.es,1)}<div class="tx"><div class="es" lang="es">${esc(a.es)} ${sabe(a.k)?'<span class="ok-dot" aria-label="aprendida">✓</span>':''}</div><div class="small">${esc(a.pt)}</div>${a.ex?`<div class="small" lang="es" style="margin-top:4px"><i>${esc(a.ex)}</i></div>`:''}</div></div>`).join('')}</div></div>`}
 
 /* sessão de escrita: lição (2 etapas) ou revisão do dia */
@@ -1169,6 +1173,60 @@ function vFala(){const n=F.items.length;
   h+=`<button class="btn ${r?'pk':'ghost'} wide" style="margin-top:14px" data-act="fprox">${F.i+1<n?(r?'Próxima':'Pular'):'Ver resultado'}</button>`;
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
 
+
+/* ================= DITADO ================= */
+/* o app fala a frase (sem mostrar o texto) e a pessoa escreve o que ouviu */
+const dtChave=w=>String(w).toLowerCase().normalize('NFC').replace(/[¿?¡!.,;:"'’…()«»]/g,'').trim();
+const dtBase=w=>norm(dtChave(w));
+function ditado(tid){
+  const ok=a=>sabe(a.k),pool=tid==='mix'?ALL.filter(a=>!a.v&&ok(a)):byT(tid).filter(ok);
+  const vence=a=>{const s=st(a.k);return s&&s.due<=hoje()};
+  DT={tid,items:[...shuf(pool.filter(vence)),...shuf(pool.filter(a=>!vence(a)))].slice(0,8),i:0,ok:0,xp:0,res:null,fim:false};
+  L=null;Q=null;G=null;F=null;
+  if(DT.items.length)falar(DT.items[0].es)}
+/* alinha as palavras digitadas com as da frase (distância de edição por palavra) */
+function dtComparar(alvo,txt){
+  const A=alvo.split(/\s+/).filter(w=>dtChave(w)),B=txt.split(/\s+/).filter(w=>dtChave(w));
+  const n=A.length,m=B.length,ab=A.map(dtBase),bb=B.map(dtBase),D=[...Array(n+1)].map((_,i)=>[...Array(m+1)].map((_,j)=>i+j));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(ab[i-1]===bb[j-1]?0:1));
+  const pal=[];let i=n,j=m,extra=0;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(ab[i-1]===bb[j-1]?0:1)){const w=A[i-1],v=B[j-1];
+      pal.unshift(ab[i-1]!==bb[j-1]?{w,st:'no',v}:dtChave(w)===dtChave(v)?{w,st:'ok'}:{w,st:'acento',v});i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){pal.unshift({w:A[i-1],st:'falta'});i--}
+    else{extra++;j--}}
+  return {pal,extra,certo:!extra&&pal.every(x=>x.st==='ok')}}
+function dtVerificar(){const it=DT.items[DT.i],i=$('resp'),v=i?i.value.trim():'';
+  if(!v){toast('Escreva o que você ouviu primeiro.');return false}
+  const r=dtComparar(it.es,v);DT.res={...r,v};avaliar(it.k,r.certo);
+  if(r.certo){DT.ok++;DT.xp+=5;ganhar(5)}
+  return true}
+function dtProxima(){DT.i++;DT.res=null;
+  if(DT.i>=DT.items.length){DT.fim=true;const t=TH.find(x=>x.id===DT.tid);P().ses.push({d:hoje(),t:'Ditado: '+(t?t.nome:'mistura'),ok:DT.ok,n:DT.items.length,ts:Date.now()});save()}
+  else falar(DT.items[DT.i].es)}
+function vDitado(){const n=DT.items.length;
+  const topo=`<div class="top"><button class="back" data-act="sairdt" aria-label="Sair">✕</button><div class="pbar"><i style="width:${n?Math.min(1,DT.i/n)*100:0}%"></i></div><span class="small num">${Math.min(DT.i+1,n)}/${n}</span></div>`;
+  if(!n){const t=TH.find(x=>x.id===DT.tid);
+    return topo+`<div class="scr"><div class="lc"><span class="step">Ditado</span><p class="big">Ainda não tem frases aprendidas${t?' neste tema':''}</p><p class="mut">O ditado usa as frases que você já aprendeu. Estude um pouco e volte aqui.</p>
+    <div class="stack">${t?`<button class="btn pk wide" data-act="estudarT" data-t="${t.id}">Estudar ${esc(t.nome)}</button>`:`<button class="btn pk wide" data-act="tab" data-v="frases">Ver as frases</button>`}<button class="btn ghost wide" data-act="sairdt">Voltar</button></div></div></div>`}
+  if(DT.fim)return topo+`<div class="scr"><div class="lc"><span class="step">Ditado concluído</span><p class="big">${DT.ok} de ${n}</p><p class="mut">+${DT.xp} XP</p>
+    <div class="stack"><button class="btn pk wide" data-act="ditado" data-t="${DT.tid}">Fazer outro ditado</button><button class="btn ghost wide" data-act="sairdt">Voltar</button></div></div></div>`;
+  const it=DT.items[DT.i],r=DT.res;
+  let h=`<span class="step">Ouça e escreva o que ouviu</span>
+  <div class="row" style="justify-content:center;margin:10px 0 4px"><button class="btn" data-act="dtouvir">▶ Ouvir</button><button class="btn" data-act="dtouvirl">Ouvir devagar</button></div>`;
+  if(!r)h+=`<label class="small" for="resp" style="display:block;margin:16px 0 6px">O que você ouviu?</label>
+    <input id="resp" lang="es" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe la frase">${KEYS()}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="dtnaosei">Não sei</button><button class="btn pk" data-act="dtverificar">Verificar</button></div>`;
+  else{const ac=r.pal.filter(x=>x.st==='acento'),cls=r.certo?'ok':r.pal.filter(x=>x.st==='ok').length>=r.pal.length*.6?'mid':'no';
+    h+=`<div class="fb ${cls}"><b>${r.certo?'¡Perfecto! +5 XP':!r.v?'Sem problema, veja a frase:':ac.length&&r.pal.every(x=>x.st==='ok'||x.st==='acento')&&!r.extra?'Quase! Só faltou acertar os acentos.':cls==='mid'?'Quase lá!':'Não foi dessa vez.'}</b>
+    <p lang="es" class="dtf">${r.pal.map(x=>`<span class="dt-${x.st}"${x.v?` title="você escreveu: ${esc(x.v)}"`:''}>${esc(x.w)}</span>`).join(' ')}</p>
+    <p class="small">${esc(it.pt)}</p>
+    ${r.v?`<p class="small">Você escreveu: <span lang="es">${esc(r.v)}</span></p>`:''}
+    ${ac.length?`<p class="small"><b>Acentos:</b> ${ac.map(x=>`escreva <b lang="es">${esc(dtChave(x.w))}</b> (você escreveu ${esc(dtChave(x.v))})`).join(' · ')}</p>`:''}
+    ${r.v&&!r.certo?`<p class="small dtleg"><span class="dt-ok">certa</span> · <span class="dt-no">errada</span>${ac.length?' · <span class="dt-acento">acento</span>':''} · <span class="dt-falta">faltando</span>${r.extra?` · ${r.extra} ${r.extra===1?'palavra a mais':'palavras a mais'}`:''}</p>`:''}</div>
+    <button class="btn pk wide" style="margin-top:14px" data-act="dtproxima">${DT.i+1<n?'Próxima':'Ver resultado'}</button>`}
+  return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
+
 /* ================= LEITURAS ================= */
 let AQ={};
 function vLeituras(){
@@ -1242,7 +1300,7 @@ function vAmerica(){
 /* Evolução */
 function vEvolucao(){
   const p=P(),f=ALL.filter(x=>!x.v),v=ALL.filter(x=>x.v),nf=f.filter(x=>sabe(x.k)).length,nv=v.filter(x=>sabe(x.k)).length;
-  const qs=p.ses.filter(s=>!/^(Gramática|Fala)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
+  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
   const caixas=[0,0,0];ALL.forEach(a=>{const b=box(a.k);if(!st(a.k))return;if(b>=4)caixas[2]++;else if(b>=1)caixas[1]++;else caixas[0]++});
   const dias=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,x:p.dias[fmt(d)]||0}});
   const mx=Math.max(META,...dias.map(d=>d.x)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1345,7 +1403,7 @@ function cardLembrete(p){
   return `<p class="sec-t">Lembrete diário</p><div class="card">${corpo}${lemMsg?`<p class="small" role="alert" style="margin:10px 0 0;color:var(--amber)">${esc(lemMsg)}</p>`:''}</div>`}
 /* abrir pelo toque na notificação: entra direto no perfil */
 function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return false;
-  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;AA=null;return true}
+  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;AA=null;return true}
 {const q=new URLSearchParams(location.search).get('perfil');if(q){abrirPerfil(q);history.replaceState(null,'',location.pathname)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
   if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
@@ -1372,6 +1430,7 @@ function render(focar){
   if(L){h=vLicao();full=true}
   else if(Q){h=vQuiz();full=true}
   else if(F){h=vFala();full=true}
+  else if(DT){h=vDitado();full=true}
   else if(G){h=vGramatica();full=G.fase==='ex'}
   else if(view==='inicio')h=vInicio();
   else if(view==='frases')h=TD?vTema():vFrases();
@@ -1387,7 +1446,7 @@ function act(a,d,el){
   const q=Q&&!Q.fim?Q.it[Q.i]:null,cur=L&&L.i<L.items.length?L.items[L.i]:null,lp=cur&&cur.p;let focar=false,up=false;
   switch(a){
   case 'entrar':if(pickMode==='gerenciar'){const p=S.perfis.find(x=>x.id===d.v);if(p)PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};break}
-    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;AA=null;up=true;break;
+    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;AA=null;up=true;break;
   case 'pmode':pickMode=d.v;famMsg='';break;
   case 'famCriar':if(!FB_OK)return;entrarFamilia(novoCodigo());famMsg='';toast('Família criada. Envie o link para o outro aparelho.');break;
   case 'famEntrar':{const c=normCodigo($('famCod')&&$('famCod').value);
@@ -1412,15 +1471,15 @@ function act(a,d,el){
   case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
-  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;L=null;Q=null;G=null;up=true;break;
+  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
-  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;if(d.s)estSec=d.s;up=true;break;
+  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;if(d.s)estSec=d.s;up=true;break;
   case 'tabInicio':view='inicio';up=true;break;
   case 'est':estSec=d.v;TD=null;break;
-  case 'abrir':view=d.v;TD=d.t;AA=null;G=null;F=null;up=true;break;
+  case 'abrir':view=d.v;TD=d.t;AA=null;G=null;F=null;DT=null;up=true;break;
   case 'fechaTema':TD=null;up=true;break;
-  case 'estudarT':licao(d.t);up=true;focar=true;break;
-  case 'revisar':if(!revisao())return;up=true;focar=true;break;
+  case 'estudarT':DT=null;licao(d.t);up=true;focar=true;break;
+  case 'revisar':DT=null;if(!revisao())return;up=true;focar=true;break;
   case 'voltar':L=null;up=true;break;
   case 'ouvir':case 'ouvirl':{const p=lp||(q&&q.p);if(p)falar(p.es,a==='ouvirl');return}
   case 'dizer':falar(SAY[+d.n],false,view==='america'?paisAtual().voz:'');return;
@@ -1432,7 +1491,7 @@ function act(a,d,el){
   case 'aceitar':{const p=P();if(L.res.prev)p.srs[lp.k]=L.res.prev;else delete p.srs[lp.k];avaliar(lp.k,true);L.res.ok=true;L.res.aceito=true;creditar();break}
   case 'proxima':L.i++;L.res=null;focar=true;break;
   case 'fase2':L.midOk=true;focar=true;break;
-  case 'quiz':novoQuiz(d.t);up=true;break;
+  case 'quiz':DT=null;novoQuiz(d.t);up=true;break;
   case 'sairq':Q=null;up=true;break;
   case 'resp':Q.resp={j:+d.j};responder(q.ops[+d.j]===q.p[q.tipo==='ouvir'?'pt':'es']);break;
   case 'pal':q.m.push(+d.j);break;
@@ -1440,7 +1499,7 @@ function act(a,d,el){
   case 'checar':Q.resp={};responder(q.m.map(i=>q.ws[i].w).join(' ')===q.p.es);break;
   case 'seguir':Q.i++;Q.resp=null;if(Q.i>=Q.it.length){Q.fim=true;const t=TH.find(x=>x.id===Q.tid);P().ses.push({d:hoje(),t:t?t.nome:'Quiz rápido',ok:Q.ok,n:Q.it.length,ts:Date.now()});save()}
     else if(Q.it[Q.i].tipo==='ouvir')falar(Q.it[Q.i].p.es);break;
-  case 'gram':F=null;G={id:d.v,fase:d.x?'ex':'exp',i:0,ok:0,res:null};L=null;Q=null;up=true;focar=!!d.x;break;
+  case 'gram':F=null;DT=null;G={id:d.v,fase:d.x?'ex':'exp',i:0,ok:0,res:null};L=null;Q=null;up=true;focar=!!d.x;break;
   case 'gcomecar':G.fase='ex';G.i=0;G.ok=0;G.res=null;up=true;focar=true;break;
   case 'fechaGram':G=null;up=true;break;
   case 'gop':gResponder(d.v);break;
@@ -1450,13 +1509,13 @@ function act(a,d,el){
   case 'lang':{S.lang=d.v;localSave();const y=window.scrollY;render();window.scrollTo({top:y});return}
   case 'arsec':arSec=d.v;break;
   case 'pais':if(S.pais!==d.v){S.pais=d.v;localSave();arSec='dados'}render();{const e=document.querySelector('.pais[aria-selected="true"]');if(e)e.scrollIntoView({block:'nearest',inline:'center'})}window.scrollTo({top:0});return;
-  case 'ler':view='leituras';AA=d.v;G=null;F=null;up=true;break;
+  case 'ler':view='leituras';AA=d.v;G=null;F=null;DT=null;up=true;break;
   case 'fechaArt':AA=null;up=true;break;
   case 'aq':{const s=AQ[AA];if(!s||s.r[+d.v]!=null)return;s.r[+d.v]=+d.j;break}
   case 'lido':{const s=AQ[AA],p=P(),qs=AQS[AA]||[],ac=qs.filter((q,i)=>s.r[i]===0).length,xp=p.comp[AA]!=null?5:15+ac*5;
     p.comp[AA]=Math.max(p.comp[AA]??0,ac);p.lidos[AA]=hoje();s.salvo=true;ganhar(xp);toast('+'+xp+' XP. ¡Muy bien!');break}
   case 'refazAq':delete AQ[AA];break;
-  case 'falar':pararMic();fala(d.t);up=true;break;
+  case 'falar':pararMic();DT=null;fala(d.t);up=true;break;
   case 'mic':if(!F||!SR||F.semMic)return;
     if(!online()){toast('O microfone precisa de internet. Use o modo ouvir e repetir.');render();return}
     if(OUVE){try{OUVE.stop()}catch(e){}return}
@@ -1466,6 +1525,12 @@ function act(a,d,el){
   case 'fprox':pararMic();F.i++;F.res=null;F.txt='';F.parc='';F.st='idle';
     if(F.i>=F.items.length){const t=TH.find(x=>x.id===F.tid);P().ses.push({d:hoje(),t:'Fala: '+(t?t.nome:'mistura'),ok:F.ok,n:F.items.length,ts:Date.now()});save()}break;
   case 'sairf':pararMic();F=null;up=true;break;
+  case 'ditado':pararMic();ditado(d.t);up=true;focar=true;break;
+  case 'dtouvir':case 'dtouvirl':if(DT&&DT.items[DT.i])falar(DT.items[DT.i].es,a==='dtouvirl');{const i=$('resp');if(i&&!DT.res)i.focus()}return;
+  case 'dtverificar':if(!DT||DT.res||!dtVerificar())return;break;
+  case 'dtnaosei':if(!DT||DT.res)return;{const it=DT.items[DT.i];DT.res={...dtComparar(it.es,''),v:''};avaliar(it.k,false)}break;
+  case 'dtproxima':dtProxima();focar=true;break;
+  case 'sairdt':DT=null;up=true;break;
   case 'lemAtivar':lemAtivar();return;
   case 'lemDesativar':lemDesativar();return;
   default:return}
@@ -1478,8 +1543,8 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   if(e.target.id==='peNome'){e.preventDefault();act('peSalvar',{});return}
   if(e.target.id==='famCod'){e.preventDefault();act('famEntrar',{});return}
-  if(e.target.id==='resp'){e.preventDefault();act(G?'gverificar':'verificar',{})}
-  else if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
+  if(e.target.id==='resp'){e.preventDefault();act(DT?'dtverificar':G?'gverificar':'verificar',{})}
+  else if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){if(DT&&DT.res&&!DT.fim){e.preventDefault();act('dtproxima',{})}else if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
 render();
 
 }
