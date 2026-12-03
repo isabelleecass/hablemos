@@ -141,11 +141,12 @@ Pronto: o que for estudado em um aparelho aparece no outro em segundos.
 - **Precisa estar logado (anônimo).** Sem login, nada é lido nem gravado.
 - **Códigos fracos são recusados.** A regra só aceita códigos no formato sorteado pelo
   app, então ninguém cria uma "família" chamada `teste` ou `123`.
-- **Os dados precisam ter o formato do app:** (o resultado do teste de nivelamento é o campo `niv`;
-  com regras antigas, sem `niv`, o resto do perfil continua sincronizando e o resultado fica só no aparelho até as regras serem atualizadas)
-- **Formato:** só os campos esperados, nome de 1 a 20
+- **Os dados precisam ter o formato do app:** só os campos esperados, nome de 1 a 20
   letras, XP como número e nunca negativo, no máximo 40 atividades recentes, e assim por
-  diante. Isso impede gravar lixo ou documentos enormes.
+  diante. Isso impede gravar lixo ou documentos enormes. O resultado do teste de
+  nivelamento é o campo `niv`. Com regras antigas, que não têm esse campo, o resto do
+  perfil continua sincronizando e o resultado fica só no aparelho até as regras serem
+  atualizadas.
 - **Ninguém apaga perfis de verdade.** Apagar um perfil grava uma marca de "apagado",
   para os outros aparelhos apagarem também. Uma vez apagado, o perfil não volta, nem se
   um aparelho desatualizado tentar regravá-lo.
