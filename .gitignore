@@ -1,3 +1,7 @@
 node_modules/
 .firebase/
 *.log
+venv/
+ferramentas/*.onnx
+ferramentas/*.onnx.json
+textos.json

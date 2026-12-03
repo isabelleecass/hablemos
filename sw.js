@@ -1,5 +1,6 @@
-const CACHE = 'hablemos-v5';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
+const CACHE = 'hablemos-v6';
+const AUD_CACHE = 'hablemos-audio-v1'; // separado: não é apagado quando o app atualiza
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './audio/lista.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 
 // Também guardados na instalação, mas sem travar se falharem (são de outros sites)
 const FBV = '13.4.0';
@@ -35,7 +36,7 @@ function paginaComPrazo(req) {
 }
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hablemos-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hablemos-') && k !== CACHE && k !== AUD_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
@@ -45,6 +46,11 @@ self.addEventListener('fetch', e => {
   // Páginas: rede primeiro, cache se offline
   if (req.mode === 'navigate') {
     e.respondWith(paginaComPrazo(req));
+    return;
+  }
+  // Áudios: do cache (baixados em segundo plano); se faltar, da rede e guarda
+  if (url.origin === location.origin && url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
+    e.respondWith(audio(req));
     return;
   }
   // Arquivos locais, fontes e o SDK do Firebase (versão fixa): cache primeiro, para abrir sem internet
@@ -80,3 +86,22 @@ self.addEventListener('notificationclick', e => {
     return self.clients.openWindow(url || self.registration.scope);
   }));
 });
+
+// O iPhone pede áudio em pedaços (cabeçalho Range): responde com o pedaço certo (206)
+async function audio(req) {
+  const semRange = new Request(req.url);
+  let r = await caches.match(semRange);
+  if (!r) {
+    r = await fetch(semRange);
+    if (r.ok) { const c = r.clone(); caches.open(AUD_CACHE).then(x => x.put(semRange, c)); }
+    else return r;
+  }
+  const range = req.headers.get('range');
+  if (!range) return r;
+  const buf = await r.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(range);
+  const ini = m && m[1] ? Number(m[1]) : 0, fim = m && m[2] ? Math.min(Number(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
+  return new Response(buf.slice(ini, fim + 1), {
+    status: 206,
+    headers: { 'Content-Type': 'audio/mpeg', 'Content-Range': `bytes ${ini}-${fim}/${buf.byteLength}`, 'Content-Length': String(fim - ini + 1), 'Accept-Ranges': 'bytes' }
+  });
+}

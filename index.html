@@ -864,7 +864,38 @@ function checaG(v,a){if(n2(v)===n2(a))return 'ok';if(norm(v)===norm(a))return 'a
 function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2800)}
 let VOZES=[];const achaVoz=()=>{try{VOZES=speechSynthesis.getVoices()}catch(e){}};
 if('speechSynthesis' in window){achaVoz();speechSynthesis.onvoiceschanged=achaVoz}
+/* Áudios gravados com voz natural (audio/<chave>.mp3, voz Daniela, gerados com Piper).
+   Se não houver arquivo para o texto, ou ele não tocar, usa a voz do celular. */
+const AUD_CACHE='hablemos-audio-v1';
+let AUD=null;
+function chaveAudio(t){t=String(t).trim().normalize('NFC');let h=0x811c9dc5;
+  for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
+  return h.toString(16).padStart(8,'0')}
+const PLAYER=new Audio();PLAYER.preload='auto';let tocando=null;
+PLAYER.addEventListener('error',()=>{const x=tocando;tocando=null;if(x)falarCelular(...x)});
+PLAYER.addEventListener('ended',()=>{tocando=null});
 function falar(t,lento,reg){
+  const k=chaveAudio(t);
+  if(AUD&&AUD.has(k)){
+    try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+    tocando=[t,lento,reg];PLAYER.pause();PLAYER.src='audio/'+k+'.mp3';
+    PLAYER.preservesPitch=PLAYER.webkitPreservesPitch=true;PLAYER.defaultPlaybackRate=PLAYER.playbackRate=lento?.7:1;
+    const pr=PLAYER.play();
+    if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='AbortError')return;const x=tocando;tocando=null;if(x)falarCelular(...x)});
+    return}
+  falarCelular(t,lento,reg)}
+/* baixa todos os áudios para tocar sem internet (em segundo plano, aos poucos) */
+let baixando=false;
+async function audBaixar(){
+  if(baixando||!AUD||!AUD.size||!online()||!('caches' in window))return;baixando=true;
+  try{const c=await caches.open(AUD_CACHE),tem=new Set((await c.keys()).map(r=>r.url.split('/').pop()));
+    const falta=[...AUD].filter(k=>!tem.has(k+'.mp3'));
+    for(let i=0;i<falta.length&&online();i+=6)await Promise.all(falta.slice(i,i+6).map(k=>c.add('audio/'+k+'.mp3').catch(()=>{})))}
+  catch(e){}
+  baixando=false}
+fetch('audio/lista.json').then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a);setTimeout(audBaixar,3000)}).catch(()=>{AUD=new Set()});
+addEventListener('online',()=>setTimeout(audBaixar,3000));
+function falarCelular(t,lento,reg){
   try{const s=window.speechSynthesis;if(!s){toast('Este navegador não tem leitura em voz alta.');return}
   s.cancel();const u=new SpeechSynthesisUtterance(t);
   const v=(reg==='AR'&&VOZES.find(x=>/^es[-_]AR/i.test(x.lang)))||VOZES.find(x=>/^es[-_]ES/i.test(x.lang))||VOZES.find(x=>/^es/i.test(x.lang));

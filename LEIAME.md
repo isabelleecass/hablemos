@@ -21,6 +21,26 @@ revisões, gramática, leituras e quiz estão todos dentro dele. Só precisam de
 Uma faixa discreta no topo ("Sem internet · seu progresso fica salvo aqui") mostra quando
 o aparelho está offline. O progresso sobe para a nuvem sozinho quando a conexão volta.
 
+### Áudios
+
+Frases, palavras, exemplos, leituras, gramática e a seção Argentina têm áudio gravado
+com a voz **Daniela** (espanhol da Argentina), gerada com o [Piper](https://github.com/rhasspy/piper),
+um programa de voz gratuito e de código aberto. Os arquivos ficam em `audio/`, um por texto,
+e são baixados aos poucos para tocar sem internet. O botão "Devagar" toca o mesmo arquivo
+mais lento. Se algum texto não tiver áudio, o app usa a voz do celular.
+
+**Mudou ou acrescentou um texto?** Gere os áudios que faltam (os que já existem são mantidos):
+
+```sh
+python3 -m venv venv && ./venv/bin/pip install piper-tts      # uma vez
+# baixe es_AR-daniela-high.onnx e .onnx.json de huggingface.co/rhasspy/piper-voices
+#   (es/es_AR/daniela/high) para a pasta ferramentas/
+node ferramentas/textos_falados.mjs > textos.json
+./venv/bin/python ferramentas/gerar_audios.py textos.json audio
+```
+
+Precisa do `ffmpeg`. Áudios de textos que saíram do app podem ser apagados à mão.
+
 ---
 
 ## Parte 1: criar o projeto e ligar a nuvem (grátis, tudo pelo navegador)
