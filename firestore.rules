@@ -1,6 +1,46 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Perfis e progresso ----------
+    // familias/{código}/perfis/{id}. O código da família (12 letras e números
+    // sorteados, como K7QM-3XPA-H9TD) funciona como chave: só quem o conhece
+    // consegue chegar aos perfis. Não existe regra para listar famílias nem para
+    // buscar perfis de todas as famílias, então não dá para descobrir códigos.
+    match /familias/{fam}/perfis/{pid} {
+      function codigoValido() {
+        return fam.matches('^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$');
+      }
+      function perfilValido(d) {
+        return d.keys().hasOnly(['id', 'nome', 'av', 'cor', 'xp', 'srs', 'dias', 'ses', 'lidos', 'gram', 'comp', 'upd'])
+          && d.keys().hasAll(['id', 'nome', 'xp', 'srs', 'dias', 'upd'])
+          && d.id == pid
+          && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 20
+          && d.xp is number && d.xp >= 0
+          && d.upd is number
+          && d.srs is map && d.srs.size() <= 3000
+          && d.dias is map && d.dias.size() <= 4000
+          && (!('ses' in d) || (d.ses is list && d.ses.size() <= 40))
+          && (!('lidos' in d) || d.lidos is map)
+          && (!('gram' in d) || d.gram is map)
+          && (!('comp' in d) || d.comp is map);
+      }
+      // Marca de "perfil apagado", para os outros aparelhos apagarem também.
+      function marcaApagado(d) {
+        return d.keys().hasOnly(['id', 'apagado', 'upd'])
+          && d.id == pid && d.apagado == true && d.upd is number;
+      }
+      allow get, list: if request.auth != null && codigoValido();
+      allow create: if request.auth != null && codigoValido()
+        && (perfilValido(request.resource.data) || marcaApagado(request.resource.data));
+      // Um perfil apagado não volta: a marca não pode ser sobrescrita.
+      allow update: if request.auth != null && codigoValido()
+        && resource.data.get('apagado', false) != true
+        && (perfilValido(request.resource.data) || marcaApagado(request.resource.data));
+      allow delete: if false;
+    }
+
+    // ---------- Lembretes diários ----------
     // Um cadastro de lembrete por aparelho e perfil: id = <uid anônimo>_<perfil>.
     // Cada aparelho só cria, muda e apaga os próprios. Só a função (Admin SDK) lê todos.
     match /lembretes/{id} {

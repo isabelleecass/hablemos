@@ -2,54 +2,155 @@
 
 App de espanhol (PWA) publicado em https://isabelleecass.github.io/hablemos/
 
-## Lembrete diário (notificação push)
+- **Nuvem:** perfis e todo o progresso salvos no Firebase (Firestore) e em todos os
+  aparelhos da família. Funciona sem internet e sincroniza quando a conexão volta.
+- **Lembrete diário:** notificação push no horário que cada perfil escolher, só para
+  quem ainda não estudou no dia, com o número de revisões pendentes.
 
-Cada perfil escolhe um horário em **Início → Lembrete diário**. A cada 15 minutos uma
-função agendada no Firebase confere quem chegou no horário e **ainda não estudou hoje**,
-e manda uma notificação dizendo quantas revisões estão pendentes. Quem já estudou não
-recebe nada. No máximo um aviso por dia, até 1 hora depois do horário escolhido.
+Sem configurar o Firebase, o app funciona normalmente, salvando só no aparelho.
 
-- **Android:** Chrome, instalado ou não.
-- **iPhone/iPad:** iOS 16.4 ou mais novo, **com o app adicionado à tela de início**
-  (Safari → Compartilhar → Adicionar à Tela de Início). No Safari comum não funciona;
-  isso é regra da Apple.
+---
 
-O lembrete vale por aparelho: se as duas irmãs usam o mesmo celular, cada perfil ativa o seu.
+## Parte 1: criar o projeto e ligar a nuvem (grátis, tudo pelo navegador)
 
-### Como funciona
+Leva uns 10 minutos. Dá para fazer no celular, mas no computador é mais confortável.
+
+### 1. Criar o projeto
+
+1. Abra https://console.firebase.google.com e entre com a sua conta Google.
+2. Toque em **Criar um projeto** (ou *Começar com um projeto do Firebase*).
+3. Nome: `hablemos`. Aceite os termos e continue.
+4. Quando perguntar sobre o **Google Analytics**, pode **desativar**. Toque em *Criar projeto*.
+5. Anote o **ID do projeto**, que aparece embaixo do nome (algo como `hablemos-1a2b3`).
+
+O projeto começa no plano **Spark**, que é gratuito e não pede cartão. A nuvem cabe
+nele com folga.
+
+### 2. Criar o banco de dados (Firestore)
+
+1. No menu da esquerda: **Criação → Firestore Database** (em alguns menus aparece só
+   *Firestore*). Toque em **Criar banco de dados**.
+2. Edição: **Standard**, se perguntar.
+3. Local: **southamerica-east1 (São Paulo)**. Não dá para mudar depois.
+4. Regras: escolha **Iniciar no modo de produção**. Já vamos trocar pelas nossas.
+5. Toque em **Criar**.
+
+### 3. Colar as regras de segurança
+
+1. Ainda no Firestore, abra a aba **Regras**.
+2. Apague tudo o que estiver lá e cole o conteúdo do arquivo
+   [`firestore.rules`](firestore.rules) deste repositório (no GitHub, abra o arquivo,
+   toque em *Raw* e copie tudo).
+3. Toque em **Publicar**.
+
+O que essas regras fazem está explicado mais abaixo, em *Regras de segurança*.
+
+### 4. Ligar o login anônimo
+
+O app não pede e-mail nem senha. Cada aparelho entra com um login anônimo, que o
+Firebase cria sozinho, e as regras exigem esse login.
+
+1. Menu: **Criação → Authentication → Vamos começar**.
+2. Aba **Método de login** → **Anônimo** → ative → **Salvar**.
+
+### 5. Registrar o app da Web e pegar a configuração
+
+1. Toque na **engrenagem** ao lado de *Visão geral do projeto* → **Configurações do projeto**.
+2. Na aba **Geral**, desça até *Seus apps* e toque no ícone **`</>`** (Web).
+3. Apelido: `Hablemos`. Não marque *Firebase Hosting*. Toque em **Registrar app**.
+4. Ele mostra um bloco `const firebaseConfig = { ... }` com `apiKey`, `authDomain`,
+   `projectId`, `storageBucket`, `messagingSenderId` e `appId`.
+5. Copie esses valores para o arquivo [`firebase-config.js`](firebase-config.js), ou
+   **mande para o Claude preencher**. Não são senhas: o Firebase foi feito para que
+   eles fiquem no site. Quem protege os dados são as regras.
+
+### 6. Usar a nuvem no app
+
+1. Depois que o `firebase-config.js` estiver preenchido e publicado, abra o Hablemos no
+   aparelho que já tem os perfis.
+2. Na tela de escolher o perfil, toque em **☁ Nuvem** → **Criar código da família**.
+   Os perfis desse aparelho sobem para a nuvem.
+3. Toque em **Enviar link para outro aparelho** e mande pelo WhatsApp.
+4. No outro aparelho, abra o link (ou toque em **☁ Nuvem** e digite o código). Aparece a
+   lista *Já tenho perfil*: toque no seu perfil para usá-lo ali também.
+
+Pronto: o que for estudado em um aparelho aparece no outro em segundos.
+
+---
+
+## Regras de segurança (`firestore.rules`)
+
+### Perfis: `familias/{código}/perfis/{perfil}`
+
+- **O código da família é a chave.** Ele tem 12 letras e números sorteados
+  (ex.: `K7QM-3XPA-H9TD`), quase 800 quatrilhões de combinações. Só quem sabe o código
+  chega aos perfis daquela família.
+- **Ninguém consegue descobrir códigos.** Não existe regra que permita listar as famílias
+  nem buscar perfis de todas as famílias de uma vez, então o Firestore recusa essas
+  consultas.
+- **Precisa estar logado (anônimo).** Sem login, nada é lido nem gravado.
+- **Códigos fracos são recusados.** A regra só aceita códigos no formato sorteado pelo
+  app, então ninguém cria uma "família" chamada `teste` ou `123`.
+- **Os dados precisam ter o formato do app:** só os campos esperados, nome de 1 a 20
+  letras, XP como número e nunca negativo, no máximo 40 atividades recentes, e assim por
+  diante. Isso impede gravar lixo ou documentos enormes.
+- **Ninguém apaga perfis de verdade.** Apagar um perfil grava uma marca de "apagado",
+  para os outros aparelhos apagarem também. Uma vez apagado, o perfil não volta, nem se
+  um aparelho desatualizado tentar regravá-lo.
+
+**Limite desse modelo:** quem tem o código pode ver e mudar todos os perfis da família.
+Para duas irmãs isso é o esperado (é assim que o ranking funciona), mas mande o código
+só para quem é da família. Se ele vazar, crie outra família: em cada aparelho toque em
+**Desconectar este aparelho** e depois em **Criar código da família** no primeiro.
+
+### Lembretes: `lembretes/{aparelho}_{perfil}`
+
+- Cada aparelho só cria, muda e apaga os próprios lembretes (o documento leva o
+  identificador do login anônimo do aparelho).
+- Nenhum aparelho lê os lembretes de outro; só a função do servidor lê.
+- O horário precisa ser válido (`00:00` a `23:59`), e o campo "último aviso enviado"
+  só pode ser mudado pela função.
+
+---
+
+## Como a sincronização funciona
+
+- Cada perfil fica salvo **no aparelho** (localStorage) e **na nuvem**.
+- Toda mudança entra numa **fila salva no aparelho**. Com internet, ela sobe em cerca de
+  1 segundo. Sem internet, ela espera, mesmo se o app for fechado, e sobe quando a
+  conexão voltar ou na próxima vez que o app abrir.
+- Cada envio **junta** o que está na nuvem com o que está no aparelho, em vez de
+  sobrescrever. Por exemplo: frases aprendidas ficam com a revisão mais recente, e as
+  atividades dos dois aparelhos entram na lista. Assim, estudar em dois aparelhos sem
+  internet não apaga nada.
+- **XP e meta do dia:** se o mesmo perfil ganhar XP em dois aparelhos sem internet no
+  mesmo dia, fica valendo o maior valor, não a soma.
+- O app fica escutando a nuvem: o que muda num aparelho aparece no outro em segundos.
+- O selo na tela diz o estado: *Tudo salvo na nuvem*, *Enviando…* ou *Sem internet…*.
 
 | Arquivo | O que faz |
 |---|---|
-| `firebase-config.js` | Dados públicos do projeto Firebase. Vazio = app sem lembretes. |
-| `index.html` | Cartão "Lembrete diário"; pede permissão, pega o token do aparelho e guarda em `lembretes/{aparelho}_{perfil}` o horário, o fuso, o último dia de estudo e as revisões por data. Atualiza sozinho quando a pessoa estuda. |
-| `sw.js` | Mostra a notificação e, ao tocar, abre o app direto no perfil. |
-| `functions/` | Função `lembreteDiario` (a cada 15 min, região São Paulo). Apaga cadastros de aparelhos que não recebem mais. |
-| `firestore.rules` | Cada aparelho (login anônimo) só mexe nos próprios cadastros; ninguém lê os dos outros. |
+| `firebase-config.js` | Dados públicos do projeto Firebase. Vazio = só no aparelho. |
+| `index.html` | O app, incluindo a sincronização (seção NUVEM) e os lembretes. |
+| `sw.js` | Funcionamento offline (guarda inclusive o Firebase) e notificações. |
+| `firestore.rules` | Regras de segurança explicadas acima. |
+| `functions/` | Função agendada dos lembretes. |
 
-## Configurar o Firebase (uma vez só)
+---
 
-Dá para fazer tudo pelo navegador, até no celular, mas no computador é mais confortável.
+## Parte 2: lembrete diário (opcional, precisa do plano Blaze)
 
-1. **Criar o projeto:** em https://console.firebase.google.com toque em *Criar projeto*,
-   dê o nome `hablemos` (o Google Analytics pode ficar desligado). Anote o **ID do projeto**
-   (aparece embaixo do nome, algo como `hablemos-1a2b3`).
-2. **Plano Blaze:** no menu, *Fazer upgrade* → **Blaze**. Funções agendadas só rodam nesse
-   plano e ele pede cartão, mas o uso do Hablemos fica dentro da cota gratuita (a função
-   roda ~3 mil vezes por mês; a cota grátis é de 2 milhões). Para ficar tranquila, crie um
-   **alerta de orçamento** de R$ 5 quando o Firebase oferecer.
-3. **Banco de dados:** *Criação → Firestore Database → Criar banco de dados*, local
-   **southamerica-east1 (São Paulo)**, modo **produção**.
-4. **Login anônimo:** *Criação → Authentication → Vamos começar → Anônimo → Ativar → Salvar*.
-5. **App da Web:** em *Configurações do projeto* (engrenagem) → *Geral* → *Seus apps*,
-   toque em **`</>`**, dê o nome `Hablemos` e registre (não precisa marcar Hosting).
-   Ele mostra um `firebaseConfig` com `apiKey`, `authDomain`, `projectId`,
-   `messagingSenderId` e `appId`.
-6. **Chave de push:** ainda em *Configurações do projeto* → aba **Cloud Messaging** →
-   *Certificados push da Web* → **Gerar par de chaves**. Copie a chave (é o `vapidKey`).
-7. **Preencher `firebase-config.js`** com os valores dos passos 5 e 6 (ou mande os valores
-   para o Claude preencher). Esses dados não são senha; podem ficar no site.
-8. **Publicar a função e as regras:** abra https://console.cloud.google.com, escolha o projeto
-   no topo e toque no ícone **Cloud Shell** (`>_`). No terminal que abrir, cole:
+Funções agendadas só rodam no plano **Blaze**, que pede cartão. O uso do Hablemos fica
+dentro da cota gratuita (a função roda ~3 mil vezes por mês; a cota grátis é de
+2 milhões).
+
+1. **Plano Blaze:** no console, *Fazer upgrade* → **Blaze**. Crie um **alerta de
+   orçamento** de R$ 5 quando o Firebase oferecer.
+2. **Chave de push:** *Configurações do projeto* → aba **Cloud Messaging** →
+   *Certificados push da Web* → **Gerar par de chaves**. Copie a chave para o
+   `vapidKey` do `firebase-config.js` (ou mande para o Claude).
+3. **Publicar a função:** abra https://console.cloud.google.com, escolha o projeto no
+   topo e toque no ícone **Cloud Shell** (`>_`). No terminal, cole:
 
    ```sh
    git clone https://github.com/isabelleecass/hablemos && cd hablemos
@@ -58,22 +159,30 @@ Dá para fazer tudo pelo navegador, até no celular, mas no computador é mais c
    ```
 
    - Se pedir login, rode `npx firebase-tools login --no-localhost` e siga o link.
-   - Na primeira vez ele ativa várias APIs do Google e pode perguntar sobre "cleanup policy":
-     responda **Y** (sim). Se falhar dizendo que as permissões ainda estão sendo criadas,
-     espere 2 minutos e rode o `deploy` de novo.
-   - Se o código estiver em outro branch, rode `git checkout NOME-DO-BRANCH` antes do `deploy`.
+   - Na primeira vez ele ativa várias APIs do Google e pode perguntar sobre
+     "cleanup policy": responda **Y** (sim). Se falhar dizendo que as permissões ainda
+     estão sendo criadas, espere 2 minutos e rode o `deploy` de novo.
+   - Se o código estiver em outro branch, rode `git checkout NOME-DO-BRANCH` antes.
 
-### Testar
+### Como o lembrete funciona
 
-Abra o Hablemos instalado, vá em **Início → Lembrete diário**, escolha um horário uns
-5 minutos à frente e toque em **Ativar lembrete** (aceite a permissão). Não estude nada
-nesse perfil. A notificação chega na primeira rodada da função depois do horário, ou seja,
-em até 15 minutos.
+Cada perfil escolhe o horário em **Início → Lembrete diário**. A cada 15 minutos a
+função confere quem chegou no horário e **ainda não estudou hoje**, e manda:
+*"¡Hola, Ana! Você ainda não estudou hoje e tem 4 revisões pendentes. ¡Vamos!"*.
+No máximo um aviso por dia, até 1 hora depois do horário escolhido.
 
-Para ver o que a função fez: Firebase → *Functions* → `lembreteDiario` → *Registros*.
+- **Android:** Chrome.
+- **iPhone/iPad:** iOS 16.4 ou mais novo, **com o app na tela de início**
+  (Safari → Compartilhar → Adicionar à Tela de Início).
 
-### Desenvolvimento
+**Testar:** ative o lembrete para daqui a uns 5 minutos e não estude nesse perfil. O
+aviso chega em até 15 minutos depois do horário. Os registros ficam em Firebase →
+*Functions* → `lembreteDiario` → *Registros*.
+
+---
+
+## Desenvolvimento
 
 ```sh
-cd functions && npm install && npm test   # testa quem recebe e o texto do aviso
+cd functions && npm install && npm test   # quem recebe o lembrete e o texto do aviso
 ```

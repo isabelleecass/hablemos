@@ -137,7 +137,8 @@ details.tr p{margin:0}
 .rec .ic{width:40px;height:40px;border-radius:12px;background:var(--c);flex:none;display:grid;place-items:center;font:700 16px Rubik,sans-serif;color:#fff}
 .rec a{color:var(--soft);font-weight:800;font-size:14px}
 .rev{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;background:linear-gradient(135deg,#ff5fa8,#c2185b);color:#2a0b22;border-radius:20px;padding:14px 16px}
-.rev b{display:block;font:700 18px Rubik,sans-serif}.rev .small{color:#3d0f2c}.lem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.lem .btn{grid-column:1/-1}.lem input{color-scheme:dark}
+.rev b{display:block;font:700 18px Rubik,sans-serif}.rev .small{color:#3d0f2c}.codigo{font:700 26px/1.2 Rubik,monospace;letter-spacing:.06em;margin:6px 0 14px;color:var(--soft);user-select:all}
+.lem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.lem .btn{grid-column:1/-1}.lem input{color-scheme:dark}
 .rev .btn{background:#2a0b22;color:#fff;flex:none}
 .rev.zero{background:var(--card);color:var(--ink)}.rev.zero .small{color:var(--mut)}
 .selo{font-size:14px;color:var(--mut);max-width:34ch;margin:0 auto}.selo[data-st=ok]{color:var(--ok)}
@@ -723,8 +724,28 @@ const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 localSave();
 let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
-/* ================= NUVEM ================= */
-let DB=null,dbOK=true,pend=new Set(),writing=false,wTimer=0,loadT=0,nuvem='local';
+/* ================= NUVEM (Firebase Firestore) =================
+   Cada perfil fica em localStorage (funciona sem internet) e em
+   familias/{código da família}/perfis/{id}. Mudanças entram numa fila salva no
+   aparelho; quando há conexão, cada uma é gravada numa transação que junta
+   (mergeP) o que está na nuvem com o que está aqui, então nada se perde quando
+   dois aparelhos estudam offline. */
+const FBC=window.HABLEMOS_FIREBASE||{},FBV='13.4.0',FBURL=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
+const FB_OK=!!(FBC.apiKey&&FBC.projectId&&FBC.appId);
+let FBP=null;
+function fbBase(){return FBP||(FBP=(async()=>{
+  const[A,U,D]=await Promise.all(['app','auth','firestore'].map(m=>import(FBURL(m))));
+  const app=A.initializeApp({apiKey:FBC.apiKey,authDomain:FBC.authDomain||FBC.projectId+'.firebaseapp.com',projectId:FBC.projectId,messagingSenderId:FBC.messagingSenderId,appId:FBC.appId});
+  const auth=U.getAuth(app);await auth.authStateReady();
+  if(!auth.currentUser)await U.signInAnonymously(auth);
+  return{A,U,D,app,db:D.getFirestore(app),uid:auth.currentUser.uid}})().catch(e=>{FBP=null;throw e}))}
+const COD_AB='23456789ABCDEFGHJKMNPQRSTUVWXYZ',CODIGO=/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+const novoCodigo=()=>{const r=crypto.getRandomValues(new Uint32Array(12));return[...r].map(x=>COD_AB[x%COD_AB.length]).join('').replace(/(.{4})(?=.)/g,'$1-')};
+const normCodigo=v=>{const s=String(v||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');return s.length===12?s.replace(/(.{4})(?=.)/g,'$1-'):s};
+if(!Array.isArray(S.pend))S.pend=[];
+if(!Array.isArray(S.apagados))S.apagados=[];
+if(S.fam&&!CODIGO.test(S.fam))S.fam=null;
+let nuvem=FB_OK&&S.fam?'carregando':'local',unsub=null,writing=false,wTimer=0,loadT=0,famMsg='';
 const stable=o=>Array.isArray(o)?'['+o.map(stable).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}':JSON.stringify(o);
 const clean=p=>({id:p.id,nome:p.nome,av:p.av,cor:p.cor,xp:p.xp,srs:p.srs,dias:p.dias,ses:(p.ses||[]).slice(-40),lidos:p.lidos,gram:p.gram,comp:p.comp||{},upd:p.upd});
 const num=x=>Number.isFinite(+x)?+x:0;
@@ -746,42 +767,84 @@ function mergeP(a,b){
   m.lidos={...b.lidos,...a.lidos};
   const vis=new Set();m.ses=[...(a.ses||[]),...(b.ses||[])].filter(s=>{const id=s.ts||(s.d+s.t+s.ok+s.n);if(vis.has(id))return false;vis.add(id);return true}).sort((x,y)=>(x.ts||0)-(y.ts||0)).slice(-40);
   return m}
-function agenda(id){if(!DB||!dbOK)return;pend.add(id);clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
+function agenda(id){if(!S.fam)return;if(!S.pend.includes(id)){S.pend.push(id);localSave()}
+  if(!FB_OK)return;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
+function tirarLocal(id){S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
+  if(S.lem&&S.lem[id])lemApagarPerfil(id);
+  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;toast('Este perfil foi apagado em outro aparelho.')}}}
 async function flush(){
-  if(writing||!DB||!pend.size)return;writing=true;
-  const ids=[...pend];pend.clear();
-  for(const id of ids){const p=S.perfis.find(x=>x.id===id);if(!p)continue;
-    try{await DB.doc('perfis/'+id).set(clean(p));nuvem='ok'}
-    catch(e){const c=e&&e.code;
-      if(c==='invalid_argument'){dbOK=false;nuvem='ro';break}
-      if(c==='quota_exceeded'){nuvem='cheio';break}
-      if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){dbOK=false;nuvem='local';break}
-      pend.add(id)}}
-  writing=false;selo();
-  if(pend.size&&dbOK)wTimer=setTimeout(flush,4000)}
+  if(writing||!S.fam||!FB_OK||!S.pend.length)return;
+  if(!navigator.onLine){nuvem='offline';selo();return}
+  writing=true;let falhou=false,mudou=false;nuvem='enviando';selo();
+  try{const B=await fbBase(),fam=S.fam;
+    for(const id of [...S.pend]){
+      if(S.fam!==fam)break;
+      const ref=B.D.doc(B.db,'familias',fam,'perfis',id),p=S.perfis.find(x=>x.id===id);
+      if(!p){/* apagado aqui: deixa uma marca para os outros aparelhos apagarem também */
+        if(S.apagados.includes(id))await B.D.setDoc(ref,{id,apagado:true,upd:Date.now()});
+        S.pend=S.pend.filter(x=>x!==id);localSave();continue}
+      const base=stable(clean(p));
+      const m=await B.D.runTransaction(B.db,async t=>{
+        const sn=await t.get(ref),r=sn.exists()?sn.data():null;
+        if(r&&r.apagado)return null;
+        const m=r&&typeof r==='object'&&r.id===id?mergeP(p,sanit(r)):clean(p);
+        t.set(ref,clean(m));return m});
+      if(m===null){tirarLocal(id);mudou=true;localSave();continue}
+      const i=S.perfis.findIndex(x=>x.id===id);if(i<0)continue;
+      const atual=S.perfis[i],novo=stable(clean(atual))===base?m:mergeP(atual,m);
+      if(stable(novo)!==stable(clean(atual))){S.perfis[i]=novo;mudou=true}
+      /* se a pessoa estudou durante o envio, continua na fila */
+      if(stable(clean(S.perfis[i]))===stable(clean(m)))S.pend=S.pend.filter(x=>x!==id);
+      localSave()}
+    nuvem=S.pend.length?'enviando':'ok'}
+  catch(e){falhou=true;console.warn('nuvem',e);nuvem=e&&e.code==='permission-denied'?'negado':navigator.onLine?'erro':'offline'}
+  writing=false;selo();if(mudou&&podeRender())render();
+  if(S.pend.length&&navigator.onLine)wTimer=setTimeout(flush,falhou?20000:500)}
 function save(){const p=P();if(!p)return;p.upd=Date.now();localSave();agenda(p.id);lemAgenda(p)}
 const podeRender=()=>!(L&&!L.res)&&!(F&&F.st&&F.st!=='idle')&&!(G&&G.fase==='ex'&&!G.res)&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
 function onRemote(snap){
-  clearTimeout(loadT);let mudou=false;
-  snap.docs.forEach(d=>{const raw=d.data();if(!raw||typeof raw!=='object'||typeof raw.id!=='string'||raw.id!==d.id)return;
+  clearTimeout(loadT);let mudou=false;const vivos=new Set();
+  snap.docs.forEach(d=>{const raw=d.data();if(!raw||typeof raw!=='object'||raw.id!==d.id)return;
+    if(raw.apagado){if(S.perfis.some(p=>p.id===d.id)){tirarLocal(d.id);mudou=true}return}
+    vivos.add(d.id);
     const r=sanit(raw),i=S.perfis.findIndex(p=>p.id===r.id);
-    if(i<0){S.perfis.push(r);mudou=true;return}
+    if(i<0){if(!S.apagados.includes(r.id)){S.perfis.push(r);mudou=true}return}
     const m=mergeP(S.perfis[i],r);
     if(stable(m)!==stable(S.perfis[i])){S.perfis[i]=m;mudou=true}
     if(meu(m.id)&&stable(clean(m))!==stable(clean(r)))agenda(m.id)});
-  S.perfis.forEach(p=>{if(meu(p.id)&&!snap.docs.some(d=>d.id===p.id))agenda(p.id)});
-  if(!snap.metadata.fromCache){const n0=S.perfis.length;S.perfis=S.perfis.filter(p=>meu(p.id)||snap.docs.some(d=>d.id===p.id));if(S.perfis.length!==n0)mudou=true}
-  if(!snap.metadata.fromCache&&nuvem!=='ro'&&nuvem!=='cheio')nuvem='ok';
+  if(!snap.metadata.fromCache){
+    S.perfis.forEach(p=>{if(meu(p.id)&&!vivos.has(p.id))agenda(p.id)});
+    const n0=S.perfis.length;S.perfis=S.perfis.filter(p=>meu(p.id)||vivos.has(p.id));if(S.perfis.length!==n0)mudou=true;
+    nuvem=S.pend.length?'enviando':'ok'}
   localSave();if(mudou&&podeRender())render();else selo()}
-const SELO={ok:'✓ Progresso salvo na nuvem e visível no ranking.',carregando:'Conectando à nuvem…',lento:'Ainda não consegui falar com a nuvem. O progresso continua salvo neste aparelho.',ro:'Este acesso não pode salvar na nuvem. O progresso fica salvo só neste aparelho.',cheio:'O espaço na nuvem acabou. O progresso fica salvo neste aparelho.',local:'Salvando só neste aparelho.',erro:'A conexão com a nuvem caiu. O progresso continua salvo neste aparelho.'};
+const SELO={ok:'✓ Tudo salvo na nuvem.',carregando:'Conectando à nuvem…',enviando:'Enviando o progresso para a nuvem…',
+  lento:'Ainda não consegui falar com a nuvem. O progresso continua salvo neste aparelho.',
+  offline:'Sem internet. O progresso fica salvo neste aparelho e vai para a nuvem quando a conexão voltar.',
+  erro:'Não consegui falar com a nuvem agora. O progresso continua salvo neste aparelho.',
+  negado:'A nuvem recusou o acesso. Confira o código da família na tela Nuvem.',
+  local:'Salvando só neste aparelho.'};
 function selo(){document.querySelectorAll('[data-selo]').forEach(e=>{e.textContent=SELO[nuvem]||SELO.local;e.dataset.st=nuvem})}
-(async()=>{
-  try{if(!window.claude||typeof window.claude.use!=='function')return;nuvem='carregando';selo();DB=await window.claude.use('db')}catch(e){DB=null}
-  if(!DB){nuvem='local';selo();return}
-  loadT=setTimeout(()=>{nuvem='lento';selo()},10000);
-  try{DB.collection('perfis').onSnapshot(onRemote,e=>{clearTimeout(loadT);nuvem=e&&e.code==='revoked'?'local':'erro';selo()})}
-  catch(e){clearTimeout(loadT);nuvem='local';selo()}
-})();
+function desconectar(){if(unsub){try{unsub()}catch(e){}unsub=null}clearTimeout(loadT);clearTimeout(wTimer)}
+async function conectar(){
+  if(!FB_OK||!S.fam||unsub)return;
+  if(nuvem!=='enviando')nuvem=navigator.onLine?'carregando':'offline';selo();
+  clearTimeout(loadT);loadT=setTimeout(()=>{if(nuvem==='carregando'){nuvem='lento';selo()}},10000);
+  try{const B=await fbBase(),fam=S.fam;if(unsub||S.fam!==fam)return;
+    unsub=B.D.onSnapshot(B.D.collection(B.db,'familias',fam,'perfis'),onRemote,e=>{
+      console.warn('nuvem',e);clearTimeout(loadT);unsub=null;nuvem=e&&e.code==='permission-denied'?'negado':'erro';selo();
+      setTimeout(conectar,30000)});
+    flush()}
+  catch(e){console.warn('nuvem',e);clearTimeout(loadT);nuvem=navigator.onLine?'erro':'offline';selo();
+    if(navigator.onLine)setTimeout(conectar,30000)}}
+addEventListener('online',()=>{if(!S.fam)return;if(!unsub)conectar();else flush()});
+addEventListener('offline',()=>{if(S.fam&&FB_OK){nuvem='offline';selo()}});
+function entrarFamilia(cod){desconectar();S.fam=cod;S.pend=[...S.meus];S.apagados=[];localSave();nuvem='carregando';conectar()}
+function sairFamilia(){desconectar();S.fam=null;S.pend=[];S.perfis=S.perfis.filter(p=>meu(p.id));nuvem='local';localSave()}
+{const q=new URLSearchParams(location.search).get('familia');
+  if(q){const c=normCodigo(q);history.replaceState(null,'',location.pathname);
+    if(FB_OK&&CODIGO.test(c)&&c!==S.fam){if(S.fam){pickMode='nuvem';famMsg='Este aparelho já está em outra família. Para trocar, toque em Desconectar e depois abra o link de novo.'}
+      else{S.fam=c;S.pend=[...S.meus];localSave();pickMode='outros';famMsg=''}}}}
+setTimeout(conectar,0);
 
 /* ================= UTIL ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -840,16 +903,31 @@ const AVK=Object.keys(AV);
 const AVN={gato:'Gato',raposa:'Raposa',coruja:'Coruja',lhama:'Lhama',panda:'Panda',sapo:'Sapo',urso:'Urso',coelho:'Coelho',pinguim:'Pinguim',sol:'Sol'};
 const avatar=(p,sz)=>`<svg class="avt" viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${CORES.includes(p.cor)?p.cor:'#7b3fd0'}"/>${AV[p.av]||AV.gato}</svg>`;
 
+function vNuvem(){
+  let c;
+  if(!FB_OK)c='<p class="mut">A nuvem ainda não foi configurada neste site.</p>';
+  else if(S.fam)c=`<div class="card" style="text-align:center;width:min(340px,100%);margin:0 auto"><span class="small">Código da família</span><p class="codigo">${esc(S.fam)}</p>
+    <button class="btn pk wide" data-act="famShare">Enviar link para outro aparelho</button></div>
+    <p class="small" style="max-width:34ch;margin:0 auto">Quem tem esse código vê e pode mudar os perfis da família. Mande só para quem é da família.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" data-act="famSair">Desconectar este aparelho</button></div>`;
+  else c=`<div class="stack" style="width:min(340px,100%);margin:0 auto"><button class="btn pk wide" data-act="famCriar">Criar código da família</button>
+    <p class="small" style="margin:10px 0 0">Já criou em outro aparelho? Digite o código:</p>
+    <input id="famCod" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" enterkeyhint="go" style="text-align:center;letter-spacing:.08em">
+    <button class="btn wide" data-act="famEntrar">Entrar na família</button></div>`;
+  return `<div class="pick"><div><p class="logo">Nuvem</p><p class="mut" style="margin:8px auto 0;max-width:32ch">Os perfis e todo o progresso ficam salvos online e aparecem em todos os aparelhos com o mesmo código da família. Sem internet, tudo continua salvo no aparelho e sobe quando a conexão voltar.</p></div>
+  ${c}${famMsg?`<p class="small" role="alert" style="color:var(--amber);max-width:34ch;margin:0 auto">${esc(famMsg)}</p>`:''}<p class="selo" data-selo></p>
+  <div class="row" style="justify-content:center"><button class="btn ghost" data-act="pmode" data-v="lista">Voltar</button></div></div>`}
 function vPick(){
+  if(pickMode==='nuvem')return vNuvem();
   const meus=S.perfis.filter(p=>meu(p.id)),outros=S.perfis.filter(p=>!meu(p.id));
   if(pickMode==='outros')return `<div class="pick"><div><p class="logo">Hablemos</p><p class="mut" style="margin:8px auto 0;max-width:30ch">Escolha o seu perfil para usar também neste aparelho.</p></div>
-    ${outros.length?`<div class="who">${outros.map(p=>`<button data-act="adotar" data-v="${esc(p.id)}">${avatar(p,96)}<b>${esc(p.nome)}</b><span class="small">${p.xp} XP</span></button>`).join('')}</div>`:'<p class="mut">Nenhum outro perfil encontrado na nuvem.</p>'}
+    ${outros.length?`<div class="who">${outros.map(p=>`<button data-act="adotar" data-v="${esc(p.id)}">${avatar(p,96)}<b>${esc(p.nome)}</b><span class="small">${p.xp} XP</span></button>`).join('')}</div>`:`<p class="mut">${S.fam?'Procurando perfis na nuvem…':'Nenhum outro perfil encontrado na nuvem.'}</p>`}
     <div class="row" style="justify-content:center"><button class="btn ghost" data-act="pmode" data-v="lista">Voltar</button></div><p class="selo" data-selo></p></div>`;
   const ger=pickMode==='gerenciar';
   return `<div class="pick"><div><p class="logo">Hablemos</p><p class="mut" style="margin:8px 0 0">${meus.length?(ger?'Toque num perfil para editar':'¿Quién va a estudiar hoy?'):'Crie seu perfil para começar'}</p></div>
   <div class="who">${meus.map(p=>`<button data-act="entrar" data-v="${esc(p.id)}" class="${ger?'ger':''}">${avatar(p,96)}<b>${esc(p.nome)}</b><span class="small">${ger?'Editar':p.xp+' XP'}</span></button>`).join('')}
   ${ger?'':`<button data-act="novoPerfil"><span class="addp">+</span><b>Adicionar</b><span class="small">novo perfil</span></button>`}</div>
-  <div class="row" style="justify-content:center">${meus.length?`<button class="btn ghost" data-act="pmode" data-v="${ger?'lista':'gerenciar'}">${ger?'Pronto':'Gerenciar perfis'}</button>`:''}${!ger&&outros.length?'<button class="btn ghost" data-act="pmode" data-v="outros">Já tenho perfil</button>':''}</div>
+  <div class="row" style="justify-content:center">${meus.length?`<button class="btn ghost" data-act="pmode" data-v="${ger?'lista':'gerenciar'}">${ger?'Pronto':'Gerenciar perfis'}</button>`:''}${!ger&&outros.length?'<button class="btn ghost" data-act="pmode" data-v="outros">Já tenho perfil</button>':''}${ger?'':`<button class="btn ghost" data-act="pmode" data-v="nuvem">☁ Nuvem${S.fam?'':' (desligada)'}</button>`}</div>
   <p class="selo" data-selo></p></div>`}
 
 function vEditor(){const novoP=!PE.id;
@@ -1190,8 +1268,7 @@ function vEvolucao(){
   <p class="small" style="margin-top:16px">Aprendida: acertada pelo menos uma vez e ainda lembrada. Dominada: acertada em quatro revisões seguidas.</p></div>`}
 
 /* ================= LEMBRETES (notificação push via Firebase) ================= */
-const FBC=window.HABLEMOS_FIREBASE||{},FBV='13.4.0',FBURL=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
-const LEM_CFG=!!(FBC.apiKey&&FBC.projectId&&FBC.messagingSenderId&&FBC.appId&&FBC.vapidKey);
+const LEM_CFG=FB_OK&&!!(FBC.messagingSenderId&&FBC.vapidKey);
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INSTALADO=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(!S.lem||typeof S.lem!=='object')S.lem={};
@@ -1205,13 +1282,10 @@ function lemSuporte(){
   return 'ok'}
 async function fb(){
   if(FBX)return FBX;
-  const[A,M,U,D]=await Promise.all(['app','messaging','auth','firestore'].map(m=>import(FBURL(m))));
+  const[B,M]=await Promise.all([fbBase(),import(FBURL('messaging'))]);
   if(!(await M.isSupported()))throw Object.assign(new Error('Push não suportado'),{code:'nao'});
-  const app=A.initializeApp({apiKey:FBC.apiKey,authDomain:FBC.authDomain||FBC.projectId+'.firebaseapp.com',projectId:FBC.projectId,messagingSenderId:FBC.messagingSenderId,appId:FBC.appId});
-  const auth=U.getAuth(app);await auth.authStateReady();
-  if(!auth.currentUser)await U.signInAnonymously(auth);
   const reg=await navigator.serviceWorker.ready;
-  FBX={M,D,db:D.getFirestore(app),msg:M.getMessaging(app),reg,uid:auth.currentUser.uid};return FBX}
+  FBX={M,D:B.D,db:B.db,msg:M.getMessaging(B.app),reg,uid:B.uid};return FBX}
 const lemToken=F=>F.M.getToken(F.msg,{vapidKey:FBC.vapidKey,serviceWorkerRegistration:F.reg});
 const lemRef=(F,id)=>F.D.doc(F.db,'lembretes',F.uid+'_'+id);
 /* último dia em que o perfil estudou: ganhou XP, fez sessão ou respondeu alguma frase */
@@ -1304,7 +1378,16 @@ function act(a,d,el){
   switch(a){
   case 'entrar':if(pickMode==='gerenciar'){const p=S.perfis.find(x=>x.id===d.v);if(p)PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};break}
     S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;AA=null;up=true;break;
-  case 'pmode':pickMode=d.v;break;
+  case 'pmode':pickMode=d.v;famMsg='';break;
+  case 'famCriar':if(!FB_OK)return;entrarFamilia(novoCodigo());famMsg='';toast('Família criada. Envie o link para o outro aparelho.');break;
+  case 'famEntrar':{const c=normCodigo($('famCod')&&$('famCod').value);
+    if(!CODIGO.test(c)){famMsg='Código inválido. Ele tem 12 letras e números, como ABCD-EFGH-JK23.';break}
+    entrarFamilia(c);famMsg='';pickMode='outros';toast('Conectado! Escolha o seu perfil, se ele já existir.');break}
+  case 'famShare':{const url=location.origin+location.pathname+'?familia='+S.fam,txt='Entre na nossa família no Hablemos. Código: '+S.fam;
+    if(navigator.share)navigator.share({title:'Hablemos',text:txt,url}).catch(()=>{});
+    else if(navigator.clipboard)navigator.clipboard.writeText(txt+'\n'+url).then(()=>toast('Link copiado.'),()=>toast(url));
+    else toast(url);return}
+  case 'famSair':sairFamilia();toast('Este aparelho saiu da nuvem. Os seus perfis continuam aqui.');break;
   case 'novoPerfil':PE={id:null,nome:'',av:AVK[Math.floor(Math.random()*AVK.length)],cor:CORES[Math.floor(Math.random()*CORES.length)]};up=true;break;
   case 'peAv':PE.av=d.v;break;
   case 'peCor':PE.cor=d.v;break;
@@ -1317,7 +1400,7 @@ function act(a,d,el){
   case 'peApagar':PE.apagar=true;break;
   case 'peApagarNao':PE.apagar=false;break;
   case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
-    localSave();pend.delete(id);if(DB&&dbOK){try{DB.doc('perfis/'+id).delete().catch(()=>{})}catch(e){}}PE=null;pickMode='lista';toast('Perfil apagado.');break}
+    if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
   case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
@@ -1382,6 +1465,7 @@ document.addEventListener('input',e=>{if(e.target.id==='peNome'&&PE){PE.nome=e.t
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   if(e.target.id==='peNome'){e.preventDefault();act('peSalvar',{});return}
+  if(e.target.id==='famCod'){e.preventDefault();act('famEntrar',{});return}
   if(e.target.id==='resp'){e.preventDefault();act(G?'gverificar':'verificar',{})}
   else if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
 render();
