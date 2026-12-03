@@ -337,5 +337,100 @@ const AV = {
   'montevideo-fiesta': () => C(40, 40, 40, '#3aa45f') + ombros('#f5c518') + rosto('#e0a878', '#8a4a1a', 'cacheado') + cuia(58, 64),
 };
 
-return { D, bandeira, DLG, AV };
+/* ---------- Novela "El secreto de Rosa": capas das temporadas e uma cena por capítulo (200x120), conforme o campo "cena" ---------- */
+/* gente: pessoa de corpo inteiro (cabelo: longo, cacheado, coque, curto, branco; chapeu; bengala) */
+const gente = (x, base, s = 1, roupa = '#e94f64', cab = '#3a2a1a', o = {}) => {
+  const pele = o.pele || '#e0a878', hy = base - 27 * s, b = [];
+  if (o.cab === 'longo') b.push(P(`M${x - 5 * s} ${hy}q-1 ${9 * s} 1 ${12 * s}h${8 * s}q2 -${3 * s} 1 -${12 * s}z`, cab));
+  if (o.cab === 'cacheado') b.push(rep(5, i => C(x - 5 * s + i * 2.5 * s, hy - 2 * s + (i % 2) * 3 * s, 3.2 * s, cab)) + C(x - 5 * s, hy + 4 * s, 3 * s, cab) + C(x + 5 * s, hy + 4 * s, 3 * s, cab));
+  b.push(R(x - 3.2 * s, base - 9 * s, 2.4 * s, 9 * s, o.calca || '#3a3a4a') + R(x + .8 * s, base - 9 * s, 2.4 * s, 9 * s, o.calca || '#3a3a4a'));
+  b.push(P(`M${x - 5 * s} ${base - 7 * s}l${1.5 * s} -${13 * s}q${3.5 * s} -${3 * s} ${7 * s} 0l${1.5 * s} ${13 * s}z`, roupa));
+  b.push(R(x - 1.3 * s, hy + 3 * s, 2.6 * s, 3 * s, pele) + C(x, hy, 4.6 * s, pele));
+  if (o.cab === 'longo' || o.cab === 'curto' || o.cab === 'branco') b.push(P(`M${x - 4.8 * s} ${hy}q0 -${5.5 * s} ${4.8 * s} -${5.5 * s}t${4.8 * s} ${5.5 * s}q-${4 * s} -${2.5 * s} -${9.6 * s} 0z`, o.cab === 'branco' ? '#e8e4dc' : cab));
+  if (o.cab === 'coque') b.push(P(`M${x - 4.8 * s} ${hy}q0 -${5.5 * s} ${4.8 * s} -${5.5 * s}t${4.8 * s} ${5.5 * s}q-${4 * s} -${2.5 * s} -${9.6 * s} 0z`, cab) + C(x, hy - 6 * s, 2.4 * s, cab));
+  if (o.chapeu) b.push(E(x, hy - 3.5 * s, 7 * s, 1.6 * s, o.chapeu) + R(x - 3.8 * s, hy - 8 * s, 7.6 * s, 4.6 * s, o.chapeu));
+  if (o.oculos) b.push(L(`M${x - 3.4 * s} ${hy}h${6.8 * s}`, '#333', .9 * s));
+  if (o.bengala) b.push(L(`M${x + 6 * s} ${base}v-${14 * s}q0 -${2 * s} -${2 * s} -${2 * s}`, '#6b4a2a', 1.4 * s));
+  if (o.violao) b.push(E(x + 3 * s, base - 11 * s, 4 * s, 3.2 * s, '#c98a3a') + L(`M${x + 5 * s} ${base - 12 * s}l${7 * s} -${6 * s}`, '#6b4a2a', 1.2 * s));
+  return b.join('');
+};
+/* as irmãs: Clara (cabelo liso escuro, óculos) e Bia (cacheada) */
+const clara = (x, base, s = 1) => gente(x, base, s, '#2f6fb8', '#3a2418', { cab: 'longo', oculos: 1 });
+const bia = (x, base, s = 1) => gente(x, base, s, '#ff6fb5', '#5a3018', { cab: 'cacheado', pele: '#c98a5a' });
+const mala = (x, base, w = 22, h = 14, c = '#8a5a2a') => R(x, base - h, w, h, c, ' rx="2"') + R(x, base - h * .55, w, 2, '#5a3a1a') + L(`M${x + w * .35} ${base - h}v-3h${w * .3}v3`, '#5a3a1a', 1.6) + R(x + 3, base - h + 2, 3, 3, '#e0b030') + R(x + w - 6, base - h + 2, 3, 3, '#e0b030');
+const tambor = (x, base, c) => P(`M${x - 5} ${base}l-1 -18q6 -3 12 0l-1 18z`, c) + E(x, base - 18, 6, 1.6, '#f4ead8') + L(`M${x - 5} ${base - 6}l10 -6M${x - 5} ${base - 12}l10 6`, '#fff', .8, ' opacity=".7"');
+const nota = (x, y, c = '#fff') => C(x, y, 2, c) + L(`M${x + 1.8} ${y}v-8l4 2`, c, 1.2);
+const xicara = (x, base, c = '#fff') => P(`M${x - 6} ${base - 9}h12l-2 9h-8z`, c) + P(`M${x + 6} ${base - 7}q4 0 3 3q-1 2 -4 2`, 'none', ` stroke="${c}" stroke-width="1.4"`) + E(x, base, 9, 1.5, c, ' opacity=".7"') + L(`M${x - 2} ${base - 12}q-2 -4 1 -7M${x + 2} ${base - 12}q-2 -4 1 -7`, '#fff', 1, ' opacity=".7"');
+const vela = (x, base, h = 10) => R(x - 1.5, base - h, 3, h, '#f4ead8') + E(x, base - h - 3, 1.6, 3, '#ffb020') + C(x, base - h - 3, 5, '#ffd24a', ' opacity=".2"');
+const cempa = (x, y, r = 3) => C(x, y, r, '#ff8a1a') + C(x, y, r * .5, '#ffb020');
+const mapaAL = (x, y, s = 1, c = '#9cc58a') => P(`M${x + 2 * s} ${y}q8 ${2 * s} 10 ${8 * s}q2 ${4 * s} 6 ${6 * s}q${8 * s} -${2 * s} ${14 * s} ${4 * s}q${8 * s} ${6 * s} ${6 * s} ${14 * s}q-${4 * s} ${10 * s} -${12 * s} ${16 * s}q-${4 * s} ${8 * s} -${8 * s} ${20 * s}q-${3 * s} -${8 * s} -${4 * s} -${18 * s}q-${6 * s} -${10 * s} -${8 * s} -${22 * s}q-${4 * s} -${4 * s} -${4 * s} -${10 * s}q-${6 * s} -${4 * s} -${10 * s} -${12 * s}z`, c);
+const chave = (x, y, s = 1, c = '#e0b030') => C(x, y, 7 * s, 'none', ` stroke="${c}" stroke-width="${3 * s}"`) + C(x, y, 2 * s, c) + R(x + 6 * s, y - 1.5 * s, 26 * s, 3 * s, c) + R(x + 24 * s, y + 1 * s, 3 * s, 6 * s, c) + R(x + 29 * s, y + 1 * s, 3 * s, 4 * s, c);
+const rosa = (x, y, s = 1) => L(`M${x} ${y}q${6 * s} ${10 * s} ${4 * s} ${22 * s}`, '#2f7a3a', 1.6 * s) + P(`M${x + 3 * s} ${y + 10 * s}q${6 * s} -${4 * s} ${8 * s} 0q-${4 * s} ${3 * s} -${8 * s} 0z`, '#3a9a4a') + C(x, y, 5 * s, '#d7263d') + P(`M${x - 3 * s} ${y - 1 * s}q${3 * s} -${4 * s} ${6 * s} 0q-${3 * s} ${3 * s} -${6 * s} 0z`, '#a3122a');
+const vinil = (x, y, r, rotulo = '#e94f64') => C(x, y, r, '#1a1a1a') + rep(3, i => C(x, y, r * (.85 - i * .15), 'none', ' stroke="#333" stroke-width=".8"')) + C(x, y, r * .32, rotulo) + C(x, y, r * .06, '#1a1a1a');
+const microfone = (x, base, h = 40) => L(`M${x} ${base}v-${h}`, '#555', 2) + R(x - 7, base - 2, 14, 2, '#444') + R(x - 4, base - h - 12, 8, 12, '#8a8a8a', ' rx="4"') + rep(3, i => L(`M${x - 4} ${base - h - 9 + i * 3}h8`, '#666', .6));
+const vulcaoV = (cx, base, w, h, c, o = {}) => vulcao(cx, base, w, h, c, o);
+const NOV = {
+  capa1: () => ceu('#f6e7c8', '#ead2a4') + R(0, 96, 200, 24, '#8a5a3a') + rep(3, i => L(`M0 ${102 + i * 6}h200`, '#7a4a2a', .8)) +
+    P('M46 80l6 -62h96l6 62z', '#7a4a24') + P('M54 24h92l-4 52h-84z', '#efe2c4') + mapaAL(86, 28, .72, '#a9cf96') +
+    L('M90 32l10 14l-1 12l2 9l8 -6l6 -10', '#d7263d', 1, ' stroke-dasharray="2 2"') + [[90, 32], [100, 46], [99, 58], [101, 67], [109, 61], [115, 51]].map(([x, y]) => C(x, y, 2, '#d7263d')).join('') +
+    P('M40 80h120l-6 18h-108z', '#6b3e1c') + P('M46 80h108l-3 8h-102z', '#b0303a') + R(94, 90, 12, 5, '#e0b030') +
+    P('M128 104l26 -10l18 8l-26 10z', '#fbf4e4') + L('M132 104l20 -7M136 106l20 -7', '#b9a98a', .8) + rosa(30, 92, 1) + rosa(38, 97, .8),
+  capa2: () => ceu('#ff8a5a', '#ffd6a0') + sol(150, 60, 16, '#ffe27a', false) + mar(66, '#2f6fa8') + R(0, 84, 200, 8, '#d9d2c4') +
+    casasCor(84, [['#ff6fb5', 0, 26, 50], ['#2fa4d9', 26, 24, 42], ['#f5c518', 50, 22, 54]], '#b0583a') + palmeira(180, 86, 38, -4) +
+    R(0, 92, 200, 28, '#5a3a2a') + vinil(150, 104, 15, '#2fb6a8') + chave(40, 104, 1.3) + rosa(112, 96, .9),
+  1: () => R(0, 0, 200, 120, '#1b1640') + rep(12, i => C(8 + i * 17, 6 + (i * 13) % 26, .8, '#fff')) +
+    predios(96, [[0, 40, 70, '#3a2f5a'], [150, 50, 76, '#3a2f5a']]) + R(40, 22, 110, 74, '#4a3a6a') + rep(3, i => R(50 + i * 34, 30, 20, 16, '#ffcf6a', ' opacity=".7"')) +
+    R(80, 58, 40, 38, '#ffcf6a') + C(100, 72, 40, '#ffcf6a', ' opacity=".18"') + gente(94, 92, .9, '#e94f64', '#222', { cab: 'coque' }) + gente(106, 92, .9, '#222', '#222', { cab: 'curto' }) +
+    R(74, 48, 52, 9, '#d7263d') + `<text x="100" y="55" text-anchor="middle" font-size="6.5" font-family="sans-serif" font-weight="700" fill="#fff">MILONGA</text>` +
+    pedras(96, '#3a3448') + clara(44, 114, 1.2) + bia(62, 114, 1.2) + mala(22, 114, 18, 12),
+  2: () => ceu('#ffb38a', '#ffe8c8') + sol(40, 40, 9, '#ffe27a', false) + mar(36, '#6a8fb0') + barco(70, 46, '#fff', '#fff') +
+    P('M0 64h200v56h-200z', '#e8d9c0') + predios(70, [[0, 30, 6, '#d9d2c4']]) + casasCor(76, [['#f5c518', 0, 40, 18], ['#2fa4d9', 160, 40, 18]], '#b0583a') + pedras(76) +
+    gente(52, 108, 1.1, '#fff', '#222', { cab: 'curto', pele: '#8a5a3a' }) + gente(88, 110, 1.1, '#f5c518', '#222', { cab: 'curto', pele: '#6a4028' }) + gente(124, 108, 1.1, '#fff', '#222', { cab: 'curto', pele: '#8a5a3a' }) + gente(160, 110, 1.1, '#e94f64', '#222', { cab: 'coque', pele: '#6a4028' }) +
+    tambor(60, 114, '#e94f64') + tambor(96, 116, '#f5c518') + tambor(132, 114, '#3aa45f') + tambor(168, 116, '#2fa4d9'),
+  3: () => ceu('#9fd2f5', '#e8f5fd') + serra([[0, 56], [40, 24], [80, 46], [120, 16], [160, 40], [200, 22]], '#8a8aa8') + neve(40, 24, 10) + neve(120, 16, 12) + neve(200, 22, 8) +
+    casasCor(100, [['#ff6fb5', 0, 40, 50], ['#f5c518', 150, 50, 54]], '#b0583a') + R(40, 44, 110, 56, '#2fb6a8') + R(40, 44, 110, 10, '#1f8a7a') +
+    `<text x="95" y="52" text-anchor="middle" font-size="7" font-family="serif" font-weight="700" fill="#fff">LIBRERÍA</text>` +
+    R(50, 60, 50, 32, '#f6ecd8') + rep(3, i => R(52, 63 + i * 10, 46, 1.5, '#8a5a3a') + rep(8, j => R(54 + j * 5.5, 64 + i * 10 - 1 + 0, 4, 8, ['#e94f64', '#2f6fb8', '#f5c518', '#3aa45f', '#9d4edd'][(i + j) % 5]))) +
+    R(110, 62, 26, 38, '#6b4a2a') + C(130, 82, 1.4, '#e0b030') + pedras(100) + clara(150, 116, 1) + bia(166, 116, 1),
+  4: () => R(0, 0, 200, 120, '#fbe9d0') + rep(10, i => R(i * 20, 0, 20, 60, i % 2 ? '#f6dcb8' : '#fbe9d0')) + R(20, 12, 50, 34, '#9fd2f5') + L('M45 12v34M20 29h50', '#fff', 2) +
+    gente(140, 92, 1.7, '#e94f64', '#2a1a10', { cab: 'coque', pele: '#b07a4a' }) + P('M131 60q9 6 18 0', 'none', ' stroke="#7a2a2a" stroke-width="1.4"') +
+    R(10, 84, 180, 8, '#a0704a') + R(10, 92, 180, 28, '#8a5a3a') +
+    rep(6, i => C(26 + i * 9, 80 + (i % 2) * 2, 4, i % 3 ? '#c9e26a' : '#f5e05a')) + peixe(84, 80, '#9ab0c0', 2) +
+    rep(5, i => P(`M${110 + i * 9} 82q3 -10 6 -2z`, ['#e94f64', '#f5c518', '#ff8a1a', '#3aa45f', '#d7263d'][i])) + E(170, 82, 12, 3, '#fff') + E(170, 80, 9, 2, '#f6e6c0'),
+  5: () => R(0, 0, 200, 120, '#2a2236') + R(0, 0, 110, 120, '#1c1828') + R(10, 30, 90, 56, '#3a3450') + R(12, 32, 86, 52, '#9fc3e0', ' opacity=".18"') +
+    C(55, 58, 30, '#ffd24a', ' opacity=".12"') + P('M24 70h62l-6 8h-50z', '#e0b030') + rep(5, i => gente(36 + i * 9, 70, .55, '#e0b030', '#e0b030', { pele: '#e0b030' })) + R(10, 86, 90, 34, '#3a3046') +
+    R(118, 10, 74, 60, '#6a8aa8') + rep(14, i => L(`M${122 + (i * 11) % 70} ${14 + (i * 7) % 50}l-3 8`, '#d6ecff', 1, ' opacity=".7"')) + L('M155 10v60M118 40h74', '#4a3a3a', 3) +
+    R(110, 86, 90, 34, '#8a5a3a') + R(110, 84, 90, 4, '#a0704a') + xicara(136, 84) + xicara(168, 84, '#f6e6c0'),
+  6: () => R(0, 0, 200, 120, '#2f6fd8') + R(0, 0, 200, 120, '#1f4fb0', ' opacity=".35"') + papelPicado(8, 200, ['#ff6fb5', '#f5c518', '#3aa45f', '#ff8a1a', '#9d4edd']) + papelPicado(26, 200, ['#f5c518', '#e94f64', '#2fa4d9', '#3aa45f']) +
+    R(40, 66, 120, 10, '#f4ead8') + R(52, 56, 96, 10, '#e9dcc4') + R(64, 46, 72, 10, '#f4ead8') + R(40, 76, 120, 44, '#7a3a8a') +
+    R(90, 34, 20, 14, '#fff') + R(92, 36, 16, 10, '#c9a27a') + C(100, 40, 3, '#5a3a2a') +
+    rep(9, i => cempa(46 + i * 13.5, 64, 3.4)) + rep(6, i => cempa(58 + i * 17, 54, 3)) + vela(70, 46) + vela(130, 46) + vela(56, 66) + vela(144, 66) +
+    E(100, 64, 8, 4, '#d9a05a') + C(100, 61, 2, '#c07a3a') + rep(4, i => C(80 + i * 13, 52, 2.4, '#fff') + C(80 + i * 13, 52, .7, '#222')),
+  7: () => ceu('#8fd8f5', '#eaf7fd') + sol(30, 24, 8) + R(80, 14, 120, 90, '#2fa4d9') + rep(3, i => R(88 + i * 38, 26, 22, 26, '#1d6f9a') + R(84 + i * 38, 50, 30, 3, '#f4ead8') + rep(6, j => L(`M${86 + i * 38 + j * 5} 50v-6`, '#f4ead8', 1))) +
+    R(98, 64, 26, 40, '#6b3a2a') + R(150, 66, 26, 38, '#6b3a2a') + nota(130, 70, '#fff') + nota(140, 60, '#f5c518') + nota(186, 58, '#fff') +
+    R(0, 50, 80, 54, '#f5c518') + janelas(4, 56, 70, 40, 3, 2, '#fff', '.7') + pedras(104, '#bfb3a0') + carro(46, 114, '#ff8ac0') + gente(170, 116, .9, '#ff6fb5', '#5a3018', { cab: 'cacheado', pele: '#c98a5a' }),
+  8: () => R(0, 0, 200, 120, '#3a2a28') + R(0, 0, 130, 120, '#4a3530') + rep(6, i => vinil(16 + (i % 3) * 32, 20 + Math.floor(i / 3) * 30, 11, ['#e94f64', '#f5c518', '#2fa4d9'][i % 3])) +
+    R(4, 80, 122, 40, '#2a1e1c') + R(10, 84, 60, 16, '#5a4a40') + rep(8, i => C(16 + i * 7, 92, 1.8, ['#e94f64', '#3aa45f', '#f5c518'][i % 3])) + microfone(96, 112, 46) +
+    R(136, 10, 56, 92, '#9fd2f5') + R(136, 64, 56, 38, '#d9c9a8') + casa(140, 70, 24, 26, '#f08a24', '#b0583a') + casa(166, 70, 24, 22, '#ffe08a', '#b0583a') + pedras(92, '#a89f8a').replace('<rect x="0" y="92" width="200"', '<rect x="136" y="92" width="56"') + R(130, 4, 6, 112, '#2a1e1c') + R(192, 4, 8, 112, '#2a1e1c') + R(130, 4, 70, 6, '#2a1e1c'),
+  9: () => ceu('#bfe3f7', '#eef8fd') + serra([[0, 40], [60, 30], [140, 42], [200, 28]], '#4f8a4a') + R(0, 46, 200, 74, '#cfc6b4') +
+    R(10, 50, 80, 30, '#3b8fc4') + R(96, 62, 100, 30, '#3b8fc4') + R(90, 50, 6, 44, '#8a8070') + R(10, 80, 80, 14, '#8a8070') +
+    P('M20 48h60l-4 10h-52z', '#e94f64') + R(30, 30, 30, 18, '#f4f1ea') + rep(4, i => R(33 + i * 7, 34, 4, 4, '#2f6fb8')) + rep(6, i => R(22 + i * 10, 40, 8, 8, ['#2fa4d9', '#f5c518', '#3aa45f', '#e94f64'][i % 4])) + R(58, 22, 4, 10, '#333') +
+    R(0, 100, 200, 20, '#9a8f7a') + L('M0 98h200', '#555', 1.5) + rep(20, i => L(`M${i * 10 + 5} 98v-8`, '#555', 1)) + L('M0 90h200', '#555', 1.5) +
+    gente(150, 116, 1.3, '#f4ead8', '#ddd', { cab: 'branco', chapeu: '#e9dcc4', bengala: 1, pele: '#c98a5a' }),
+  10: () => R(0, 0, 200, 120, '#cfe0d6') + R(0, 0, 100, 120, '#bcd6c8') + rep(5, i => arvore(8 + i * 22, 70 + (i % 2) * 8, 16, ['#2f6f4f', '#3f8a5a'][i % 2])) +
+    L('M0 44q50 22 100 0', '#7a5a3a', 1.6) + L('M0 50q50 22 100 0', '#8a5a3a', 3) + rep(10, i => L(`M${5 + i * 10} ${50 + Math.sin(i / 9 * Math.PI) * 11}v-7`, '#7a5a3a', 1)) +
+    rep(4, i => E(20 + i * 24, 30 + (i % 2) * 40, 26, 6, '#fff', ' opacity=".55"')) +
+    R(100, 0, 100, 120, '#1c1a3a') + rep(8, i => C(106 + i * 12, 8 + (i * 7) % 20, .8, '#fff')) + C(152, 28, 10, '#ff7a3a', ' opacity=".35"') + vulcao(152, 80, 46, 52, '#3a3040', { fumo: 1 }) + R(148, 28, 8, 3, '#ff7a3a') + R(100, 80, 100, 40, '#2a3a2a') +
+    E(150, 98, 40, 10, '#4ab0c8') + rep(5, i => L(`M${126 + i * 12} 92q-4 -8 0 -14`, '#fff', 1.4, ' opacity=".5"')) + clara(140, 104, .8) + bia(156, 104, .8),
+  11: () => ceu('#ffb07a', '#ffe0b8') + vulcao(150, 72, 70, 56, '#5a6a7a') + vulcao(40, 72, 40, 30, '#7a8a9a') + C(150, 36, 30, '#fff', ' opacity=".08"') +
+    R(0, 64, 200, 56, '#e9c46a') + casasCor(98, [['#ff8a5a', 0, 40, 30], ['#2fa4d9', 160, 40, 30]], '#9a4a2a') +
+    P('M40 98v-44h120v44h-36v-18a24 18 0 0 0 -48 0v18z', '#f5c518') + R(36, 50, 128, 6, '#e0a810') + R(86, 30, 28, 22, '#f5c518') + P('M84 30h32l-16 -10z', '#e0a810') + C(100, 41, 6, '#fff') + L('M100 41v-4M100 41h3', '#333', .9) +
+    pedras(98, '#a89f8a') + gente(70, 116, 1, '#e94f64', '#1a1a1a', { cab: 'longo', pele: '#b07a4a' }) + clara(118, 116, 1) + bia(134, 116, 1),
+  12: () => ceu('#9fd2f5', '#e8f5fd') + vulcao(40, 60, 46, 34, '#4a7a6a') + vulcao(110, 60, 52, 44, '#3f6a5a') + vulcao(172, 60, 40, 30, '#5a8a7a') + mar(58, '#2f7fc4') +
+    P('M30 96h130l-14 12h-104z', '#f4ead8') + R(30, 92, 130, 5, '#e94f64') +
+    gente(52, 94, .9, '#2f6fb8', '#3a2418', { cab: 'longo', oculos: 1 }) + gente(70, 94, .9, '#ff6fb5', '#5a3018', { cab: 'cacheado', pele: '#c98a5a' }) + gente(88, 94, .9, '#9d4edd', '#6a4a2a', { cab: 'coque' }) +
+    gente(108, 94, .9, '#f4ead8', '#ddd', { cab: 'branco', chapeu: '#e9dcc4', violao: 1, pele: '#c98a5a' }) + gente(128, 94, .9, '#3aa45f', '#222', { cab: 'curto', pele: '#b07a4a' }) + ondas(112),
+};
+
+return { D, bandeira, DLG, AV, NOV };
 })();

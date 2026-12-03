@@ -22,6 +22,10 @@ DLG.filter(d => d.pais === 'argentina').forEach(d => {
   d.passos.forEach(ps => { add(ps.fala[0], 'dialogo'); ps.ops.forEach(o => o.reacao && add(o.reacao[0], 'dialogo')); });
   d.vocab.forEach(v => add(v[0], 'dialogo'));
 });
+// novela: capítulos na Argentina (parágrafos, palavras novas e a frase de exemplo de cada palavra)
+const NOV = new Function(readFileSync(new URL('../novela.js', import.meta.url), 'utf8') + '\nreturn NOVELA;')();
+const fraseNov = (c, w) => { for (const [es] of c.paragrafos) { const m = es.match(new RegExp('[^.!?«»]*(?<![\\p{L}])' + w + '(?![\\p{L}])[^.!?]*[.!?]?', 'iu')); if (m) { const f = m[0].trim(); return (f.split('«').length === f.split('»').length ? f : f.replace(/[«»]/g, '')).trim(); } } return ''; };
+NOV.filter(c => c.pais === 'argentina').forEach(c => { c.paragrafos.forEach(x => add(x[0], 'novela')); c.palavras.forEach(([w]) => { add(w, 'novela'); add(fraseNov(c, w), 'novela'); }); });
 GR.forEach(g => { g.exp.forEach(e => { if (e[0] === 'ex') add(e[1], 'gramatica'); }); g.ex.forEach(e => add(e[0].replace('___', e[2]), 'gramatica')); });
 const m = new Map(); o.forEach(([t, c]) => { if (!m.has(t)) m.set(t, c); });
 console.log(JSON.stringify([...m].map(([texto, cat]) => ({ texto, cat }))));

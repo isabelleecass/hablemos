@@ -11,6 +11,8 @@
 <script src="ilustracoes.js"></script>
 <script src="nivelamento.js"></script>
 <script src="dialogos.js"></script>
+<script src="novela.js"></script>
+<script src="novela_t2.js"></script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -188,6 +190,20 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .dtf{font-weight:800;font-size:19px;line-height:1.5;margin:10px 0 4px}.dt-ok{color:var(--ok)}.dt-no{color:var(--pink);text-decoration:underline}.dt-acento{color:var(--pink);text-decoration:underline dotted}.dt-falta{color:#9a93ad}.dtleg span{font-weight:800}
 .heard{min-height:26px;font-weight:800;margin:10px 0 0}.wok{color:var(--ok)}.wno{color:var(--pink);text-decoration:underline}
 .qa i svg{display:block}
+.nlhero{position:relative;border-radius:22px;overflow:hidden}.nlhero svg{display:block;width:100%;height:200px}.nlhero .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(20,8,36,.92));display:grid;gap:2px}.nlhero h2{margin:0;font:800 28px/1.1 Rubik,sans-serif;color:#fff}.nlhero .small{color:#ffe3f0}
+.nltemp{margin-top:22px}.nlth{display:block;background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:12px}.nlth svg{display:block;width:100%;height:120px}.nlth .in{display:grid;gap:3px;padding:12px 14px}.nlth .step{margin:0;justify-self:start}.nlth.bloq svg{filter:grayscale(.85) brightness(.7)}
+.nlc{display:flex;gap:12px;align-items:center;width:100%;border:0;background:var(--card);border-radius:18px;padding:10px;text-align:left;color:inherit;font:inherit}.nlc .in{display:grid;gap:2px;min-width:0}.nlimg{position:relative;flex:none;width:96px;height:64px;border-radius:12px;overflow:hidden}.nlimg svg{display:block;width:100%;height:100%}
+.nlnum{position:absolute;left:5px;top:5px;min-width:22px;height:22px;border-radius:11px;background:rgba(20,8,36,.8);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 5px}.nlcad{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;background:rgba(20,8,36,.45)}
+.nlc.bloq .nlimg svg{filter:grayscale(.9) brightness(.6)}.nlc.bloq b{opacity:.7}.nlok{color:var(--ok);font-weight:800}.nlnovo{color:var(--soft);font-weight:800}.nllock{color:#c8b2e8}
+.nlhome{display:flex;gap:12px;align-items:center;width:100%;border:0;background:linear-gradient(135deg,#4a1f6e,#2c1550);border-radius:20px;padding:10px;text-align:left;color:inherit;font:inherit;margin-top:14px}.nlhome svg{flex:none;width:104px;height:72px;border-radius:14px;display:block}.nlhome .in{display:grid;gap:2px;flex:1;min-width:0}.nlhome b{font-size:17px}
+.nlcab{margin:14px 0 6px}.nlcab h1{margin:8px 0 2px}.nlpais svg{width:16px;height:11px;display:inline;vertical-align:-1px;border-radius:2px}
+.nlp{margin:14px 0 0}.nlp p{margin:0;font-size:18px;line-height:1.6}.nltr{font-size:15px!important;line-height:1.5!important;color:var(--mut);margin-top:6px!important;padding-left:10px;border-left:3px solid var(--line)}
+.nw{border:0;background:rgba(255,95,168,.18);color:inherit;font:inherit;font-weight:800;padding:0 2px;border-radius:6px;border-bottom:2px dotted var(--pink);cursor:pointer}.nw.demo{cursor:default}
+.nw.on::after{content:attr(data-pt);display:inline-block;margin-left:6px;font-size:13px;font-weight:700;background:var(--pink);color:#1e0d33;border-radius:8px;padding:1px 7px;vertical-align:1px}
+.nlpal.chips{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;line-height:1.9}.nlpal.chips .small{margin-right:4px}
+.nlcap .card.nlq{margin-top:10px}.nlpal:not(.chips){background:var(--card);border-radius:16px;padding:4px 14px;text-align:left;margin-top:10px}
+.nlteaser{background:var(--card);border-radius:20px;overflow:hidden;text-align:left}.nlteaser svg{display:block;width:100%;height:130px}.nlteaser .in{display:grid;gap:4px;padding:12px 14px 14px}.nltz{font-style:italic;margin:6px 0;color:var(--mut)}
+.nlstats div b{font-size:20px}
 .qa button:last-child:nth-child(odd){grid-column:span 2;min-height:0}
 .avt{display:block;border-radius:50%;flex:none}
 .av{padding:0;overflow:hidden;background:none}
@@ -702,7 +718,7 @@ const meu=id=>S.meus.includes(id);
 const P=()=>S.perfis.find(p=>p.id===S.atualId);
 const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 localSave();
-let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,AA=null,arSec='dados',SAY=[],toastT=0;
+let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,NO=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
 /* ================= NUVEM (Firebase Firestore) =================
    Cada perfil fica em localStorage (funciona sem internet) e em
@@ -748,6 +764,8 @@ function mergeP(a,b){
   m.gram={...a.gram};for(const[k,v] of Object.entries(b.gram||{}))m.gram[k]=Math.max(m.gram[k]||0,v);
   m.comp={...a.comp};for(const[k,v] of Object.entries(b.comp||{}))m.comp[k]=Math.max(m.comp[k]??0,v);
   m.lidos={...b.lidos,...a.lidos};
+  /* novela: vale o dia mais antigo (início e capítulos terminados), para a liberação ser a mesma em todos os aparelhos */
+  for(const[k,v] of Object.entries(b.lidos||{}))if(k.startsWith('nov-')&&m.lidos[k]&&v<m.lidos[k])m.lidos[k]=v;
   const nv2=[a.niv,b.niv].filter(Boolean).sort((x,y)=>(y.ts||0)-(x.ts||0))[0];if(nv2)m.niv=nv2;
   const vis=new Set();m.ses=[...(a.ses||[]),...(b.ses||[])].filter(s=>{const id=s.ts||(s.d+s.t+s.ok+s.n);if(vis.has(id))return false;vis.add(id);return true}).sort((x,y)=>(x.ts||0)-(y.ts||0)).slice(-40);
   return m}
@@ -755,7 +773,7 @@ function agenda(id){if(!S.fam)return;if(!S.pend.includes(id)){S.pend.push(id);lo
   if(!FB_OK)return;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
 function tirarLocal(id){S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
   if(S.lem&&S.lem[id])lemApagarPerfil(id);
-  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;toast('Este perfil foi apagado em outro aparelho.')}}}
+  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;toast('Este perfil foi apagado em outro aparelho.')}}}
 async function flush(){
   if(writing||!S.fam||!FB_OK||!S.pend.length)return;
   if(!navigator.onLine){nuvem='offline';selo();return}
@@ -901,6 +919,7 @@ function bl(es,pt){const m=S.lang;
   return m==='es'?e+`<details class="tr"><summary>Ver em português</summary><p>${esc(pt)}</p></details>`:e+`<p class="tpt">${esc(pt)}</p>`}
 const langSeg=()=>`<div class="seg">${[['ambos','Español + Português'],['es','Só español'],['pt','Só português']].map(([k,t])=>`<button data-act="lang" data-v="${k}" aria-pressed="${S.lang===k}">${t}</button>`).join('')}</div>`;
 const DLGICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v7H8l-3 3v-3H3z"/><path d="M14 9h7v7h-2v3l-3-3h-4v-3"/></svg>';
+const NOVICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3-1.5 6-1.5 10 1v14c-4-2.5-7-2.5-10-1z"/><path d="M22 5c-3-1.5-6-1.5-10 1v14c4-2.5 7-2.5 10-1z"/></svg>';
 const DITICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16"/><path d="M15 19l5-5-2-2-5 5v2z"/></svg>';
 const KEYS=()=>`<div class="keys">${['á','é','í','ó','ú','ñ','¿','¡'].map(c=>`<button data-act="ac" data-c="${c}" aria-label="Inserir ${c}">${c}</button>`).join('')}</div>`;
 
@@ -988,7 +1007,7 @@ const bar=(t,back)=>`<div class="bar">${back?`<button class="back" data-act="${b
 
 function vInicio(){
   const p=P(),x=p.dias[hoje()]||0,pc=Math.min(1,x/META),sq=seq(p),C=2*Math.PI*40,due=pendentes().length;
-  const nf=ALL.filter(a=>!a.v&&sabe(a.k)).length,nv=ALL.filter(a=>a.v&&sabe(a.k)).length,tf=ALL.filter(a=>!a.v).length,tv=ALL.filter(a=>a.v).length;
+  const nf=ALL.filter(a=>!a.v&&sabe(a.k)).length,nv=ALL.filter(a=>a.v&&!a.nov&&sabe(a.k)).length,tf=ALL.filter(a=>!a.v).length,tv=ALL.filter(a=>a.v&&!a.nov).length;
   const px=proxPasso(),nv0=nivelAtual();
   const dia=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5),art=ART[dia%ART.length];
   return bar('¡Hola, '+p.nome+'!')+`<div class="scr">
@@ -997,11 +1016,13 @@ function vInicio(){
   <div class="rev ${due?'':'zero'}"><div><b>${due?due+(due===1?' item para revisar':' itens para revisar'):'Nada para revisar hoje'}</b><span class="small">${due?'Revisar na hora certa é o que fixa na memória.':'As frases voltam aqui no dia certo de revisar.'}</span></div>${due?'<button class="btn pk" data-act="revisar">Revisar</button>':''}</div>
   <p class="sec-t">Continuar na trilha · nível ${nv0}</p>
   ${px?`<button class="item" ${px.act}><span class="badge s">${px.nivel}</span><span class="tx"><span class="small">${px.tipo}</span><b>${esc(px.nome)}</b><span class="small">${esc(px.info)}</span></span><span class="chev">›</span></button>`:'<div class="empty">Trilha completa. ¡Felicidades!</div>'}
+  ${cardNovela(p)}
   ${cardRanking()}
   <p class="sec-t">Atalhos</p>
   <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">${SR?'fale e confira':'ouvir e repetir'}</span></b></button>
   <button data-act="ditado" data-t="mix"><i>${DITICO}</i><b>Ditado<br><span class="small">ouça e escreva</span></b></button>
   <button data-act="tab" data-v="dialogos"><i>${DLGICO}</i><b>Diálogos<br><span class="small">${DIALOGOS.filter(d=>melhorDg(p,d.id)!=null).length} de ${DIALOGOS.length} conversas</span></b></button>
+  <button data-act="tab" data-v="novela"><i>${NOVICO}</i><b>Novela<br><span class="small">${novLidos(p).length} de ${NOV.length} capítulos</span></b></button>
   <button data-act="quiz" data-t="mix"><i>Q</i><b>Quiz rápido<br><span class="small">8 perguntas</span></b></button>
   <button data-act="ler" data-v="${art.id}"><i>L</i><b>Leitura do dia<br><span class="small">${esc(art.es)}</span></b></button>
   <button data-act="tab" data-v="estudar" data-s="trilha"><i>A1</i><b>Trilha por nível<br><span class="small">você está no ${nv0}</span></b></button>
@@ -1228,7 +1249,7 @@ function dgCard(d){const p=P(),b=melhorDg(p,d.id),pa=paisDe(d);
   <span class="small">${b!=null?estrelasTxt(estrelas(b))+` melhor nota: ${b} de ${dgMax(d)}`:'ainda não feito'}</span></span></button>`}
 const vDialogos=()=>bar('Diálogos','tabInicio')+`<div class="scr"><p class="small" style="margin:0 0 14px">Conversas em situações reais. Escolha a resposta mais natural: o que um nativo diria vale 3 pontos.</p><div class="stack">${DIALOGOS.map(dgCard).join('')}</div></div>`;
 function dgAbrir(id){const d=DIALOGOS.find(x=>x.id===id);if(!d)return;
-  DG={id,fase:'intro',i:0,log:[],ops:d.passos.map(ps=>shuf(ps.ops.map((o,k)=>k))),res:null,pts:0,tr:{}};L=null;Q=null;G=null;F=null;DT=null;NV=null}
+  NO=null;DG={id,fase:'intro',i:0,log:[],ops:d.passos.map(ps=>shuf(ps.ops.map((o,k)=>k))),res:null,pts:0,tr:{}};L=null;Q=null;G=null;F=null;DT=null;NV=null}
 const dgD=()=>DIALOGOS.find(x=>x.id===DG.id);
 function dgFala(es,pt){DG.log.push({q:'p',es,pt});falar(es,false,dgVoz())}
 function dgEscolher(k){const d=dgD(),ps=d.passos[DG.i],o=ps.ops[k];
@@ -1274,11 +1295,119 @@ const dgRolar=()=>{const e=$('dgops')||$('dgfim');if(e)e.scrollIntoView({block:'
 function cardDialogos(p){const feitos=DIALOGOS.filter(d=>melhorDg(p,d.id)!=null);
   return `<p class="sec-t">Diálogos · ${feitos.length} de ${DIALOGOS.length} concluídos</p>${feitos.length?`<div class="stack">${feitos.map(d=>{const b=melhorDg(p,d.id);return `<button class="li" data-act="dgAbrir" data-v="${d.id}" style="text-align:left"><span lang="es">${esc(d.titulo)}</span><span class="small num">${estrelasTxt(estrelas(b))} ${b}/${dgMax(d)}</span></button>`}).join('')}</div>`:'<div class="card"><p class="small" style="margin:0">Nenhum diálogo concluído ainda.</p><button class="btn pk wide" style="margin-top:12px" data-act="tab" data-v="dialogos">Ver os diálogos</button></div>'}`}
 
+/* ================= NOVELA ================= */
+/* "El secreto de Rosa": regras no começo de novela.js (temporada 1) e novela_t2.js (temporada 2).
+   O progresso usa campos que a nuvem já aceita, sem mudar as regras do Firestore:
+   p.lidos['nov-ini'] = dia em que a pessoa abriu a novela pela primeira vez (libera o capítulo 1)
+   p.lidos['nov-<n>'] = dia em que terminou o capítulo n (entre aparelhos vale o mais antigo)
+   p.comp['nov-<n>']  = melhor número de acertos nas 3 perguntas
+   Liberação: o capítulo seguinte libera 7 dias depois do anterior OU quando a pessoa termina
+   o anterior, o que vier primeiro. A temporada 2 só libera quando o capítulo 6 for concluído. */
+const NOV=[...NOVELA.map(c=>({...c,temporada:c.temporada||1})),...(typeof NOVELA_T2!=='undefined'?NOVELA_T2:[])].sort((a,b)=>a.num-b.num);
+const TEMPS=[{n:1,nome:'Temporada 1',sub:'O mapa da avó Rosa',capa:'capa1'},{n:2,nome:'Temporada 2',sub:'A chave de Havana',capa:'capa2'}].filter(t=>NOV.some(c=>c.temporada===t.n));
+const NK=n=>'nov-'+n;
+const novC=n=>NOV.find(c=>c.num===+n);
+const novFim=(p,n)=>p.lidos[NK(n)]||null;
+const somaDias=(d,k)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return fmt(x)};
+const novIlu=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ILU_AL.NOV[k]?ILU_AL.NOV[k]():''}</svg>`;
+const novPais=c=>PAISES.find(x=>x.id===c.pais)||PAISES[0];
+const novVoz=()=>NO?novPais(novC(NO.n)).voz:'';
+/* palavras da novela na revisão espaçada: entram em ALL quando o capítulo é lido */
+const semParen=s=>s.replace(/\s*\([^)]*\)/g,'').trim();
+const novFrase=(c,w)=>{for(const[es] of c.paragrafos){const m=es.match(new RegExp('[^.!?«»]*(?<![\\p{L}])'+w+'(?![\\p{L}])[^.!?]*[.!?]?','iu'));if(m){const f=m[0].trim();return (f.split('«').length===f.split('»').length?f:f.replace(/[«»]/g,'')).trim()}}return ''};
+NOV.forEach(c=>c.palavras.forEach(([es,pt],i)=>ALL.push({k:'nov'+c.num+'_'+i,t:'nov'+c.num,v:1,nov:c.num,es,pt,
+  alt:[semParen(pt),...semParen(pt).split(',')].map(s=>s.trim()).filter(s=>s&&s!==pt).join('|'),ex:novFrase(c,es),exPt:'Novela, capítulo '+c.num+': '+c.titulo[1],tip:''})));
+/* data de liberação de cada capítulo (null = ainda sem data) */
+function novLib(p){const ini=p.lidos['nov-ini']||hoje(),r={};let ant=null;
+  for(const c of NOV){let d;
+    if(!ant)d=ini;
+    else if(c.temporada!==ant.temporada)d=novFim(p,ant.num);
+    else{const fa=novFim(p,ant.num);d=r[ant.num]?somaDias(r[ant.num],7):null;if(fa&&(!d||fa<d))d=fa}
+    r[c.num]=d;ant=c}
+  return r}
+const novAberto=(p,n,lib=novLib(p))=>!!(novFim(p,n)||(lib[n]&&lib[n]<=hoje()));
+function novQuando(p,c,lib){const ant=novC(c.num-1),dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+  if(lib[c.num])return 'Libera em '+dm(lib[c.num])+' ou ao terminar o capítulo '+ant.num;
+  if(ant&&ant.temporada!==c.temporada)return 'Libera ao terminar o capítulo '+ant.num;
+  return 'Libera uma semana após o capítulo '+ant.num}
+function novAtual(p){const lib=novLib(p);
+  return{lib,c:NOV.find(c=>novAberto(p,c.num,lib)&&!novFim(p,c.num))||NOV.find(c=>!novFim(p,c.num))}}
+function novIniciar(){const p=P();if(!p.lidos['nov-ini']){p.lidos['nov-ini']=hoje();save()}}
+const novLidos=p=>NOV.filter(c=>novFim(p,c.num));
+const novAcertos=p=>NOV.reduce((a,c)=>a+(p.comp[NK(c.num)]||0),0);
+/* destaca as palavras novas no texto (já escapado); tocar mostra a tradução */
+function novMarca(c,txt){const ws=c.palavras.map(([es,pt])=>[es,pt]).sort((a,b)=>b[0].length-a[0].length);
+  const re=new RegExp('(?<![\\p{L}])('+ws.map(w=>w[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','giu');
+  return txt.replace(re,m=>{const w=ws.find(x=>x[0].toLowerCase()===m.toLowerCase());return `<button class="nw" data-act="novW" data-es="${esc(w[0])}" data-pt="${esc(w[1])}" aria-label="${esc(m)}: ver tradução">${m}</button>`})}
+const novTags=c=>{const pa=novPais(c);return `<span class="tag">Temporada ${c.temporada}</span><span class="tag">${c.nivel}</span><span class="tag nlpais">${ILU_AL.bandeira(pa.id)} ${esc(c.cidade)}</span>`};
+function novItem(p,c,lib){const ab=novAberto(p,c.num,lib),f=novFim(p,c.num),ac=p.comp[NK(c.num)];
+  const est=f?`<span class="small nlok">✓ Lido · ${ac??0} de 3 acertos</span>`:ab?'<span class="small nlnovo">Liberado · toque para ler</span>':`<span class="small nllock">🔒 ${esc(novQuando(p,c,lib))}</span>`;
+  return `<button class="nlc${ab?'':' bloq'}" ${ab?`data-act="novAbrir" data-v="${c.num}"`:'data-act="novBloq"'} ${ab?'':'aria-disabled="true"'}>
+    <span class="nlimg">${novIlu(c.num)}<span class="nlnum">${c.num}</span>${ab?'':'<span class="nlcad" aria-hidden="true">🔒</span>'}</span>
+    <span class="in"><span class="small">Capítulo ${c.num} · ${esc(c.cidade)}</span><b lang="es">${esc(c.titulo[0])}</b><span class="small">${esc(c.titulo[1])}</span>${est}</span></button>`}
+function vNovela(){const p=P(),lib=novLib(p),lid=novLidos(p).length;
+  let h=`<div class="nlhero">${novIlu('capa1')}<div class="cap"><span class="small">Novela do Hablemos</span><h2 lang="es">El secreto de Rosa</h2><span class="small">${lid} de ${NOV.length} capítulos lidos</span></div></div>
+  <p class="small" style="margin:12px 0 4px">Clara e Bia seguem o mapa que a avó Rosa deixou numa mala velha. Um capítulo por país, com o espanhol ficando mais difícil aos poucos.</p>
+  <p class="small" style="margin:0 0 6px">Um capítulo novo a cada semana, ou assim que você terminar o anterior. Toque nas <span class="nw demo">palavras destacadas</span> para ver a tradução.</p>`;
+  for(const t of TEMPS){const cs=NOV.filter(c=>c.temporada===t.n),aberta=cs.some(c=>novAberto(p,c.num,lib)),lt=cs.filter(c=>novFim(p,c.num)).length,prim=cs[0],ant=novC(prim.num-1);
+    h+=`<section class="nltemp"><div class="nlth${aberta?'':' bloq'}">${t.n>1?novIlu(t.capa):''}<div class="in"><span class="step">${t.nome}${aberta?'':' · bloqueada'}</span><b>${esc(t.sub)}</b><span class="small">Capítulos ${prim.num} a ${cs[cs.length-1].num} · ${lt} de ${cs.length} lidos</span>${!aberta&&ant?`<span class="small nllock">🔒 Libera quando você terminar o capítulo ${ant.num}</span>`:''}</div></div>
+    <div class="stack">${cs.map(c=>novItem(p,c,lib)).join('')}</div></section>`}
+  return bar('Novela','tabInicio')+`<div class="scr">${h}</div>`}
+function novAbrir(n){const c=novC(n);if(!c||!novAberto(P(),c.num))return false;novIniciar();
+  NO={n:c.num,tr:{},ops:c.perguntas.map(q=>shuf(q[1].map((o,k)=>k))),r:c.perguntas.map(()=>null),fim:false};L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;return true}
+function novConcluir(){const c=novC(NO.n),p=P(),ac=NO.r.filter(x=>x===0).length,primeira=!novFim(p,c.num);
+  NO.ac=ac;NO.antes=p.comp[NK(c.num)];NO.primeira=primeira;
+  p.comp[NK(c.num)]=Math.max(p.comp[NK(c.num)]??0,ac);if(primeira)p.lidos[NK(c.num)]=hoje();
+  /* as 6 palavras entram na revisão espaçada (a primeira revisão é amanhã) */
+  const am=somaDias(hoje(),1);let novas=0;
+  ALL.filter(a=>a.nov===c.num).forEach(a=>{if(!p.srs[a.k]){p.srs[a.k]={b:0,due:am,t:Date.now()};novas++}});NO.novas=novas;
+  const ult=NOV[NOV.length-1],fimT2=c.num===ult.num&&c.temporada===2;
+  NO.xp=primeira?20:5;NO.bonus=primeira&&fimT2?50:0;
+  p.ses.push({d:hoje(),t:('Novela: capítulo '+c.num).slice(0,40),ok:ac,n:c.perguntas.length,ts:Date.now()});
+  ganhar(NO.xp+NO.bonus);NO.fim=fimT2?'temporada':'cap'}
+function vNovCap(){const c=novC(NO.n),p=P(),pa=novPais(c);
+  const topo=`<div class="top"><button class="back" data-act="novSair" aria-label="Sair">✕</button><div class="pbar"><i style="width:${NO.fim?100:NO.r.filter(x=>x!=null).length/c.perguntas.length*100}%"></i></div><span class="small num">Cap. ${c.num}</span></div>`;
+  if(NO.fim==='temporada'){const lid=novLidos(p).length,ac=novAcertos(p),tot=NOV.reduce((a,x)=>a+x.perguntas.length,0),pal=ALL.filter(a=>a.nov&&p.srs[a.k]).length;
+    return topo+`<div class="scr nvfim">${CONFETE()}<div class="lc" style="margin-top:12px"><div class="dghero">${novIlu('capa2')}</div><span class="step" style="margin-top:14px">Fim da temporada 2</span>
+    <p class="big" lang="es" style="margin-bottom:4px">¡Todos juntos!</p><p class="mut">Você acompanhou Clara e Bia de Buenos Aires até o Lago de Atitlán e descobriu o segredo de Rosa.</p>
+    <div class="nvfx nlstats"><div><b>${lid}/${NOV.length}</b><small>capítulos lidos</small></div><div><b>${ac}/${tot}</b><small>acertos nas perguntas</small></div><div><b>${Math.round(ac/tot*100)}%</b><small>de aproveitamento</small></div></div>
+    <p class="small" style="margin:0 0 6px">${pal} palavras da novela na sua revisão · neste capítulo: ${NO.ac} de 3 acertos</p>
+    <p class="big" style="color:var(--ok)">+${NO.xp+NO.bonus} XP</p><p class="small" style="margin-top:0">${NO.bonus?`${NO.xp} do capítulo e ${NO.bonus} de bônus por terminar a temporada`:'O bônus de fim de temporada já foi recebido antes'}</p>
+    <div class="stack" style="margin-top:14px"><button class="btn pk wide" data-act="novLista">Voltar para a novela</button><button class="btn ghost wide" data-act="novAbrir" data-v="${c.num}">Reler o capítulo ${c.num}</button></div></div></div>`}
+  if(NO.fim){const prox=novC(c.num+1),lib=novLib(p);
+    let tz='';
+    if(prox){const ab=novAberto(p,prox.num,lib),nt=prox.temporada!==c.temporada,t1=prox.paragrafos[0][0].split(/(?<=[.!?])\s/)[0];
+      tz=`<p class="sec-t" style="text-align:left">${nt?'Vem aí: temporada 2':'No próximo capítulo'}</p><div class="nlteaser">${novIlu(nt?'capa2':prox.num)}<div class="in">
+      <span class="small">${nt?'Temporada 2 · ':''}Capítulo ${prox.num} · ${esc(prox.cidade)}</span><b lang="es">${esc(prox.titulo[0])}</b><span class="small">${esc(prox.titulo[1])}</span>
+      <p lang="es" class="nltz">«${esc(t1)} …»</p>
+      ${ab?`<span class="small nlnovo">${nt?'Temporada 2 liberada!':'Já liberado!'}</span><button class="btn pk wide" data-act="novAbrir" data-v="${prox.num}">Ler o capítulo ${prox.num}</button>`:`<span class="small nllock">🔒 ${esc(novQuando(p,prox,lib))}</span>`}</div></div>`}
+    return topo+`<div class="scr"><div class="lc" style="margin-top:8px"><span class="step">Capítulo ${c.num} concluído</span><p class="big" lang="es" style="margin-bottom:2px">${esc(c.titulo[0])}</p>
+    <p class="mut" style="margin-top:0">${NO.ac} de 3 acertos${!NO.primeira&&NO.antes!=null?` · melhor: ${Math.max(NO.antes,NO.ac)} de 3`:''}</p><p class="big" style="color:var(--ok);margin:6px 0">+${NO.xp} XP</p>
+    <p class="small">${NO.novas?`As ${NO.novas} palavras novas entraram na sua revisão. A primeira revisão é amanhã.`:'As palavras deste capítulo já estão na sua revisão.'}</p>
+    <div class="nlpal">${c.palavras.map(([es,pt])=>`<div class="ph">${say(es,1)}<div class="tx"><div class="es" lang="es">${esc(es)}</div><div class="small">${esc(pt)}</div></div></div>`).join('')}</div>
+    ${tz}<div class="stack" style="margin-top:14px"><button class="btn ghost wide" data-act="novLista">Ver todos os capítulos</button></div></div></div>`}
+  const todas=NO.r.every(x=>x!=null);
+  let h=`<div class="dghero">${novIlu(c.num)}</div><div class="nlcab">${novTags(c)}<h1 class="big" lang="es">${esc(c.titulo[0])}</h1><p class="small" style="margin:0">Capítulo ${c.num} · ${esc(c.titulo[1])}</p></div>
+  <div class="nlpal chips"><span class="small">Palavras novas:</span> ${c.palavras.map(([es,pt])=>`<button class="nw" data-act="novW" data-es="${esc(es)}" data-pt="${esc(pt)}" lang="es">${esc(es)}</button>`).join(' ')}</div>`;
+  h+=c.paragrafos.map(([es,pt],i)=>`<div class="nlp"><p lang="es">${novMarca(c,esc(es))}</p>${NO.tr[i]?`<p class="nltr">${esc(pt)}</p>`:''}
+    <div class="bacts">${say(es,1)}<button class="lnk" data-act="novTr" data-v="${i}">${NO.tr[i]?'Esconder tradução':'Ver tradução'}</button></div></div>`).join('');
+  h+=`<p class="sec-t">Perguntas</p>`+c.perguntas.map(([q,ops],i)=>{const r=NO.r[i];
+    return `<div class="card nlq"><p lang="es" style="margin:0 0 10px;font-weight:800">${i+1}. ${esc(q)}</p><div class="stack">${NO.ops[i].map(k=>`<button class="opt${r!=null?(k===0?' ok':k===r?' no':''):''}" ${r!=null?'disabled':''} data-act="novResp" data-q="${i}" data-v="${k}" lang="es">${esc(ops[k])}</button>`).join('')}</div>
+    ${r!=null?`<p class="small" style="margin:8px 0 0;color:${r===0?'var(--ok)':'var(--pink)'}">${r===0?'¡Correcto!':'A resposta certa está em verde.'}</p>`:''}</div>`}).join('');
+  h+=`<button class="btn pk wide" style="margin-top:16px" data-act="novConcluir" ${todas?'':'disabled'}>Concluir capítulo</button>${todas?'':'<p class="small" style="text-align:center">Responda as 3 perguntas para concluir.</p>'}`;
+  return topo+`<div class="scr nlcap">${h}</div>`}
+function cardNovela(p,ev){const{c,lib}=novAtual(p),lid=novLidos(p).length;
+  if(ev)return `<p class="sec-t">Novela · ${lid} de ${NOV.length} capítulos lidos</p><div class="card"><div class="li" style="padding:0;background:none"><span lang="es">El secreto de Rosa</span><span class="small num">${novAcertos(p)} acertos</span><div class="meter"><i style="width:${lid/NOV.length*100}%"></i></div></div>
+    <p class="small" style="margin:10px 0 0">${TEMPS.map(t=>{const cs=NOV.filter(x=>x.temporada===t.n);return `${t.nome}: ${cs.filter(x=>novFim(p,x.num)).length} de ${cs.length}`}).join(' · ')}</p><button class="btn ${lid?'ghost':'pk'} wide" style="margin-top:12px" data-act="tab" data-v="novela">${lid?'Ver os capítulos':'Começar a novela'}</button></div>`;
+  if(!c)return `<button class="nlhome" data-act="tab" data-v="novela">${novIlu('capa2')}<span class="in"><span class="small">Novela · El secreto de Rosa</span><b>Novela completa!</b><span class="small">Você leu os ${NOV.length} capítulos. Releia quando quiser.</span></span><span class="chev">›</span></button>`;
+  const ab=novAberto(p,c.num,lib);
+  return `<button class="nlhome" ${ab?`data-act="novAbrir" data-v="${c.num}"`:'data-act="tab" data-v="novela"'}>${novIlu(c.num)}<span class="in"><span class="small">Novela · El secreto de Rosa</span><b>Novela: capítulo ${c.num}</b><span class="small" lang="es">${esc(c.titulo[0])}</span><span class="small ${ab?'nlnovo':'nllock'}">${ab?(c.num===1&&!lid?'Comece a história':'Liberado · continue a história'):'🔒 '+esc(novQuando(p,c,lib))}</span></span><span class="chev">›</span></button>`}
+
 /* ================= NIVELAMENTO ================= */
 /* regras no começo de nivelamento.js */
 const FAIXAS=['A1','A2','B1'];
 function nvIniciar(){NV={i:0,ops:NIVELAMENTO.map(q=>shuf(q.ops.map((o,k)=>k))),res:null,ac:[0,0,0],resp:0,ok:0,seg:0,fim:false,parou:false};
-  L=null;Q=null;G=null;F=null;DT=null;AA=null;TD=null}
+  L=null;Q=null;G=null;F=null;DT=null;AA=null;TD=null;NO=null}
 function nvResponder(k){const q=NIVELAMENTO[NV.i],ok=k===0,f=FAIXAS.indexOf(q.nivel);
   NV.res={k,ok};NV.resp++;if(ok){NV.ok++;NV.ac[f]++;NV.seg=0}else NV.seg++;
   if(NV.seg>=3)NV.parou=true}
@@ -1441,8 +1570,8 @@ function vAmerica(){
 
 /* Evolução */
 function vEvolucao(){
-  const p=P(),f=ALL.filter(x=>!x.v),v=ALL.filter(x=>x.v),nf=f.filter(x=>sabe(x.k)).length,nv=v.filter(x=>sabe(x.k)).length;
-  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado|Diálogo)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
+  const p=P(),f=ALL.filter(x=>!x.v),v=ALL.filter(x=>x.v&&!x.nov),nf=f.filter(x=>sabe(x.k)).length,nv=v.filter(x=>sabe(x.k)).length;
+  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado|Diálogo|Novela)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
   const caixas=[0,0,0];ALL.forEach(a=>{const b=box(a.k);if(!st(a.k))return;if(b>=4)caixas[2]++;else if(b>=1)caixas[1]++;else caixas[0]++});
   const dias=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,x:p.dias[fmt(d)]||0}});
   const mx=Math.max(META,...dias.map(d=>d.x)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1451,9 +1580,10 @@ function vEvolucao(){
   return bar('Evolução','tabInicio')+`<div class="scr"><p class="selo" data-selo style="text-align:left;margin:0 0 14px"></p>
   <div class="stats"><div class="stat"><b>${p.xp}</b><span>XP no total</span></div><div class="stat"><b>${sq} ${sq===1?'dia':'dias'}</b><span>seguidos</span></div>
   <div class="stat"><b>${nf}/${f.length}</b><span>frases aprendidas</span></div><div class="stat"><b>${nv}/${v.length}</b><span>palavras aprendidas</span></div>
-  <div class="stat"><b>${gramN(p)}/${GR.length}</b><span>lições de gramática</span></div><div class="stat"><b>${tot?Math.round(ac/tot*100)+'%':'—'}</b><span>acertos nos quizzes</span></div><div class="stat"><b>${Object.keys(p.comp).length}/${ART.length}</b><span>leituras concluídas</span></div><div class="stat"><b>${nivelAtual()}</b><span>nível na trilha</span></div></div>
+  <div class="stat"><b>${gramN(p)}/${GR.length}</b><span>lições de gramática</span></div><div class="stat"><b>${tot?Math.round(ac/tot*100)+'%':'—'}</b><span>acertos nos quizzes</span></div><div class="stat"><b>${ART.filter(a=>p.comp[a.id]!=null).length}/${ART.length}</b><span>leituras concluídas</span></div><div class="stat"><b>${nivelAtual()}</b><span>nível na trilha</span></div></div>
   ${cardNivel(p)}
   ${cardDialogos(p)}
+  ${cardNovela(p,true)}
   <p class="sec-t">Memória</p>
   <div class="card"><div class="mem">${[['Aprendendo',caixas[0],'#ff6b6b'],['Lembrando',caixas[1],'#ffb44d'],['Dominadas',caixas[2],'#34d08c']].map(([t,n,c])=>`<div><b style="color:${c}">${n}</b><span class="small">${t}</span></div>`).join('')}</div>
   <p class="small" style="margin:10px 0 0">${due?`${due} para revisar hoje.`:'Nada para revisar hoje.'} Cada acerto empurra a próxima revisão para mais longe: 1, 3, 7, 16, 35 e 90 dias.</p></div>
@@ -1547,7 +1677,7 @@ function cardLembrete(p){
   return `<p class="sec-t">Lembrete diário</p><div class="card">${corpo}${lemMsg?`<p class="small" role="alert" style="margin:10px 0 0;color:var(--amber)">${esc(lemMsg)}</p>`:''}</div>`}
 /* abrir pelo toque na notificação: entra direto no perfil */
 function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return false;
-  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;AA=null;return true}
+  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;AA=null;return true}
 {const q=new URLSearchParams(location.search).get('perfil');if(q){abrirPerfil(q);history.replaceState(null,'',location.pathname)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
   if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
@@ -1575,6 +1705,7 @@ function render(focar){
   else if(Q){h=vQuiz();full=true}
   else if(NV){h=vNivel();full=true}
   else if(DG){h=vDialogo();full=true}
+  else if(NO){h=vNovCap();full=true}
   else if(F){h=vFala();full=true}
   else if(DT){h=vDitado();full=true}
   else if(G){h=vGramatica();full=G.fase==='ex'}
@@ -1583,6 +1714,7 @@ function render(focar){
   else if(view==='estudar')h=TD?vTema():vEstudar();
   else if(view==='america')h=vAmerica();
   else if(view==='dialogos')h=vDialogos();
+  else if(view==='novela')h=vNovela();
   else if(view==='leituras')h=AA?vArtigo():vLeituras();
   else if(view==='ranking')h=vRanking();
   else h=vEvolucao();
@@ -1593,7 +1725,7 @@ function act(a,d,el){
   const q=Q&&!Q.fim?Q.it[Q.i]:null,cur=L&&L.i<L.items.length?L.items[L.i]:null,lp=cur&&cur.p;let focar=false,up=false;
   switch(a){
   case 'entrar':if(pickMode==='gerenciar'){const p=S.perfis.find(x=>x.id===d.v);if(p)PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};break}
-    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;AA=null;up=true;break;
+    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;AA=null;up=true;break;
   case 'pmode':pickMode=d.v;famMsg='';break;
   case 'famCriar':if(!FB_OK)return;entrarFamilia(novoCodigo());famMsg='';toast('Família criada. Envie o link para o outro aparelho.');break;
   case 'famEntrar':{const c=normCodigo($('famCod')&&$('famCod').value);
@@ -1619,18 +1751,18 @@ function act(a,d,el){
   case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
-  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;DG=null;L=null;Q=null;G=null;up=true;break;
+  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;DG=null;NO=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
-  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;if(d.s)estSec=d.s;up=true;break;
+  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;NO=null;if(d.v==='novela')novIniciar();if(d.s)estSec=d.s;up=true;break;
   case 'tabInicio':view='inicio';up=true;break;
   case 'est':estSec=d.v;TD=null;break;
-  case 'abrir':view=d.v;TD=d.t;AA=null;G=null;F=null;DT=null;up=true;break;
+  case 'abrir':view=d.v;TD=d.t;AA=null;G=null;F=null;DT=null;NO=null;up=true;break;
   case 'fechaTema':TD=null;up=true;break;
   case 'estudarT':DT=null;licao(d.t);up=true;focar=true;break;
   case 'revisar':DT=null;if(!revisao())return;up=true;focar=true;break;
   case 'voltar':L=null;up=true;break;
   case 'ouvir':case 'ouvirl':{const p=lp||(q&&q.p);if(p)falar(p.es,a==='ouvirl');return}
-  case 'dizer':falar(SAY[+d.n],false,DG?dgVoz():view==='america'?paisAtual().voz:'');return;
+  case 'dizer':falar(SAY[+d.n],false,NO?novVoz():DG?dgVoz():view==='america'?paisAtual().voz:'');return;
   case 'ac':{const i=$('resp');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.c+i.value.slice(en);i.focus();i.setSelectionRange(s+d.c.length,s+d.c.length);return}
   case 'verificar':{const v=$('resp')?$('resp').value.trim():'';if(!v){toast('Escreva sua resposta primeiro.');return}
     const s=nota(v,respostas(lp,cur.dir)),ok=s>=.85,prev=st(lp.k)?{...st(lp.k)}:null;
@@ -1657,7 +1789,7 @@ function act(a,d,el){
   case 'lang':{S.lang=d.v;localSave();const y=window.scrollY;render();window.scrollTo({top:y});return}
   case 'arsec':arSec=d.v;break;
   case 'pais':if(S.pais!==d.v){S.pais=d.v;localSave();arSec='dados'}render();{const e=document.querySelector('.pais[aria-selected="true"]');if(e)e.scrollIntoView({block:'nearest',inline:'center'})}window.scrollTo({top:0});return;
-  case 'ler':view='leituras';AA=d.v;G=null;F=null;DT=null;up=true;break;
+  case 'ler':view='leituras';AA=d.v;G=null;F=null;DT=null;NO=null;up=true;break;
   case 'fechaArt':AA=null;up=true;break;
   case 'aq':{const s=AQ[AA];if(!s||s.r[+d.v]!=null)return;s.r[+d.v]=+d.j;break}
   case 'lido':{const s=AQ[AA],p=P(),qs=AQS[AA]||[],ac=qs.filter((q,i)=>s.r[i]===0).length,xp=p.comp[AA]!=null?5:15+ac*5;
@@ -1686,6 +1818,14 @@ function act(a,d,el){
   case 'dgTr':if(!DG)return;DG.tr[d.v]=!DG.tr[d.v];{const y=window.scrollY;render();window.scrollTo({top:y})}return;
   case 'dgSair':DG=null;up=true;break;
   case 'dgLista':DG=null;view='dialogos';AA=null;TD=null;up=true;break;
+  case 'novAbrir':pararMic();if(!novAbrir(d.v)){toast('Este capítulo ainda está bloqueado.');return}up=true;break;
+  case 'novBloq':toast('Este capítulo ainda está bloqueado.');return;
+  case 'novW':el.classList.toggle('on');if(el.classList.contains('on'))falar(d.es,false,novVoz());return;
+  case 'novTr':if(!NO)return;NO.tr[d.v]=!NO.tr[d.v];{const y=window.scrollY;render();window.scrollTo({top:y})}return;
+  case 'novResp':if(!NO||NO.fim||NO.r[+d.q]!=null)return;NO.r[+d.q]=+d.v;{const y=window.scrollY;render();window.scrollTo({top:y})}return;
+  case 'novConcluir':if(!NO||NO.fim||NO.r.some(x=>x==null))return;novConcluir();up=true;break;
+  case 'novSair':NO=null;up=true;break;
+  case 'novLista':NO=null;view='novela';AA=null;TD=null;up=true;break;
   case 'nvComecar':pararMic();nvIniciar();up=true;break;
   case 'nvResp':if(!NV||NV.res||NV.fim)return;nvResponder(+d.v);break;
   case 'nvProx':if(!NV||!NV.res)return;if(NV.parou||NV.i+1>=NIVELAMENTO.length)nvFim();else{NV.i++;NV.res=null}up=true;break;

@@ -56,6 +56,24 @@ fica no perfil, dentro do campo `gram` com o nome `dlg-<id>`, que as regras do F
 aceitam. O diálogo da Argentina tem áudio gravado com a voz Daniela; os outros usam a voz do
 aparelho com o sotaque do país.
 
+### Novela
+
+"El secreto de Rosa", em [`novela.js`](novela.js) (temporada 1, capítulos 1 a 6) e
+[`novela_t2.js`](novela_t2.js) (temporada 2, capítulos 7 a 12), com as regras no começo de
+cada arquivo. As capas e as cenas dos capítulos estão em `ilustracoes.js` (`ILU_AL.NOV`).
+
+- O capítulo 1 libera no dia em que a pessoa abre a Novela pela primeira vez. Cada capítulo
+  seguinte libera 7 dias depois do anterior ou quando a pessoa termina o anterior, o que vier
+  primeiro. A temporada 2 só libera quando o capítulo 6 é concluído.
+- Concluir um capítulo dá 20 XP (reler dá 5) e põe as 6 palavras na revisão espaçada, com a
+  primeira revisão no dia seguinte. Terminar o capítulo 12 mostra o fim da temporada 2 e dá
+  50 XP de bônus, uma vez.
+- O progresso usa campos que as regras do Firestore já aceitam: `lidos['nov-ini']` (início),
+  `lidos['nov-<n>']` (dia em que terminou o capítulo; entre aparelhos vale o mais antigo) e
+  `comp['nov-<n>']` (melhor número de acertos).
+- O capítulo 1 (Buenos Aires) tem áudio gravado com a voz Daniela; os outros usam a voz do
+  aparelho com o sotaque do país.
+
 ### Aba América Latina
 
 Tem 18 países. Os textos de cada país ficam em [`paises.js`](paises.js) e os desenhos em
