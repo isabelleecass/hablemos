@@ -902,7 +902,7 @@ function vInicio(){
   ${px?`<button class="item" ${px.act}><span class="badge s">${px.nivel}</span><span class="tx"><span class="small">${px.tipo}</span><b>${esc(px.nome)}</b><span class="small">${esc(px.info)}</span></span><span class="chev">›</span></button>`:'<div class="empty">Trilha completa. ¡Felicidades!</div>'}
   ${cardRanking()}
   <p class="sec-t">Atalhos</p>
-  <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">ouvir e repetir</span></b></button>
+  <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">${SR?'fale e confira':'ouvir e repetir'}</span></b></button>
   <button data-act="quiz" data-t="mix"><i>Q</i><b>Quiz rápido<br><span class="small">8 perguntas</span></b></button>
   <button data-act="ler" data-v="${art.id}"><i>L</i><b>Leitura do dia<br><span class="small">${esc(art.es)}</span></b></button>
   <button data-act="tab" data-v="estudar" data-s="trilha"><i>A1</i><b>Trilha por nível<br><span class="small">você está no ${nv0}</span></b></button>
@@ -1040,20 +1040,41 @@ function vTrilha(){const cur=nivelAtual();
     <div class="path">${xs.map((x,i)=>`<button class="node ${x.ok?'done':''}" ${x.act}><span class="dot">${x.ok?'✓':i+1}</span><span class="tx"><span class="small">${TIPO[ps[i][0]]}</span><b>${esc(x.nome)}</b><span class="small">${esc(x.info)}</span></span><span class="chev">›</span></button>`).join('')}</div></div>`}).join('')}
 
 /* ================= FALA ================= */
-let DIC=null;
+/* reconhecimento de voz do navegador (Web Speech API); sem ele, modo ouvir e repetir */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MIC='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-(async()=>{
-  try{if(!window.claude||typeof window.claude.use!=='function')return;DIC=await window.claude.use('dictation')}catch(e){DIC=null}
-  if(!DIC)return;
-  try{
-  DIC.onPartial(({text})=>{if(!F)return;F.parc=text||'';const e=$('ftxt');if(e)e.textContent=((F.txt+' '+F.parc).trim())||'…'});
-  DIC.onFinal(({text})=>{if(!F)return;F.txt=(F.txt+(text||'')).trim();F.parc='';const e=$('ftxt');if(e)e.textContent=F.txt;DIC.stop().catch(()=>{})});
-  DIC.onState(({state,reason})=>{if(!F)return;F.st=state;
-    if(state==='idle'){if(F.txt)falaAvaliar();
-      else if(reason==='not_granted'||reason==='unavailable'){F.semMic=true;toast(reason==='not_granted'?'Sem permissão para o microfone. Use o modo ouvir e repetir.':'O ditado em espanhol não está disponível aqui. Use o modo ouvir e repetir.')}}
-    render()});
-  }catch(e){DIC=null}
-  if(chosen&&F)render()})();
+let OUVE=null;
+const parec=(a,b)=>a||b?1-lev(a,b)/Math.max(a.length,b.length):0;
+function semMic(msg){if(!F)return;F.semMic=true;F.semMicMsg=msg;toast(msg)}
+function micIniciar(){
+  if(!F||!SR||F.semMic)return;
+  const r=new SR();OUVE=r;let erro='';
+  r.lang='es-ES';r.interimResults=true;r.continuous=false;r.maxAlternatives=5;
+  r.onstart=()=>{if(OUVE===r&&F){F.st='ouvindo';render()}};
+  r.onresult=e=>{if(OUVE!==r||!F)return;
+    /* entre as alternativas do reconhecedor, fica a mais parecida com a frase */
+    const alvo=norm(F.items[F.i].es);let fin='',parc='';
+    for(let i=0;i<e.results.length;i++){const res=e.results[i];
+      if(res.isFinal){let best=res[0].transcript,bs=-1;
+        for(let j=0;j<res.length;j++){const s=parec(norm(res[j].transcript),alvo);if(s>bs){bs=s;best=res[j].transcript}}
+        fin+=' '+best}
+      else parc+=' '+res[0].transcript}
+    F.txt=fin.trim();F.parc=parc.trim();
+    const el=$('ftxt');if(el)el.textContent=(F.txt+' '+F.parc).trim()||'…'};
+  r.onerror=e=>{erro=e.error||'erro'};
+  r.onend=()=>{if(OUVE!==r)return;OUVE=null;if(!F)return;
+    F.st='idle';if(!F.txt&&F.parc)F.txt=F.parc;F.parc='';
+    if(F.txt)falaAvaliar();
+    else if(erro==='not-allowed'||erro==='service-not-allowed')semMic('Sem permissão para o microfone. Use o modo ouvir e repetir.');
+    else if(erro==='language-not-supported')semMic('Este aparelho não reconhece espanhol. Use o modo ouvir e repetir.');
+    else if(erro==='audio-capture')semMic('Não encontrei um microfone. Use o modo ouvir e repetir.');
+    else if(erro==='network')toast('O reconhecimento de voz precisa de internet. Tente de novo.');
+    else if(erro!=='aborted')toast('Não ouvi nada. Toque no microfone e fale a frase.');
+    render()};
+  F.txt='';F.parc='';F.res=null;F.st='iniciando';
+  try{r.start()}catch(e){OUVE=null;F.st='idle';semMic('Não consegui usar o microfone aqui. Use o modo ouvir e repetir.')}}
+/* para e descarta (ao sair ou pular) */
+function pararMic(){const r=OUVE;OUVE=null;if(F)F.st='idle';if(r){try{r.abort()}catch(e){}}}
 function fala(tid){
   let pool=tid==='mix'?ALL.filter(a=>!a.v&&sabe(a.k)):byT(tid);
   if(pool.length<5)pool=ALL.filter(a=>!a.v&&['sau','apr','dia'].includes(a.t));
@@ -1067,19 +1088,18 @@ function vFala(){const n=F.items.length;
   const topo=`<div class="top"><button class="back" data-act="sairf" aria-label="Sair">✕</button><div class="pbar"><i style="width:${Math.min(1,F.i/n)*100}%"></i></div><span class="small num">${Math.min(F.i+1,n)}/${n}</span></div>`;
   if(F.i>=n)return topo+`<div class="scr"><div class="lc"><span class="step">Treino de fala concluído</span><p class="big">${F.ok} de ${n}</p><p class="mut">+${F.xp} XP</p>
     <div class="stack"><button class="btn pk wide" data-act="falar" data-t="${F.tid}">Treinar de novo</button><button class="btn ghost wide" data-act="sairf">Voltar</button></div></div></div>`;
-  const it=F.items[F.i],mic=DIC&&!F.semMic,on=F.st&&F.st!=='idle',r=F.res;
+  const it=F.items[F.i],mic=SR&&!F.semMic,on=F.st&&F.st!=='idle',r=F.res;
   let h=`<span class="step">${mic?'Ouça e fale em voz alta':'Ouça, repita em voz alta e avalie'}</span><p class="big" lang="es">${esc(it.es)}</p><p class="small" style="margin-top:-6px">${esc(it.pt)}</p>
   <div class="row" style="justify-content:center"><button class="btn" data-act="fouvir">▶ Ouvir</button><button class="btn" data-act="fouvirl">Devagar</button></div>`;
   if(mic){
-    h+=`<button class="mic ${on?'on':''}" data-act="mic" aria-label="${on?'Parar':'Falar'}">${MIC}</button><p class="small" style="margin:0">${on?'Ouvindo… fale a frase':r?'Toque para tentar de novo':'Toque no microfone e fale'}</p><p id="ftxt" class="heard" lang="es">${on?esc((F.txt+' '+F.parc).trim()||'…'):''}</p>`;
+    h+=`<button class="mic ${on?'on':''}" data-act="mic" aria-label="${on?'Parar':'Falar'}">${MIC}</button><p class="small" style="margin:0">${F.st==='iniciando'?'Abrindo o microfone…':on?'Ouvindo… fale a frase':r?'Toque para tentar de novo':'Toque no microfone e fale'}</p><p id="ftxt" class="heard" lang="es">${on?esc((F.txt+' '+F.parc).trim()||'…'):''}</p>`;
     if(r&&!on)h+=`<div class="fb ${r.nota}"><b>${r.nota==='ok'?(F.cred[F.i]?'¡Excelente!':'¡Excelente!'):r.nota==='mid'?'Quase! Repita as palavras em rosa.':'Vamos tentar de novo?'}</b><p class="small">Entendi: ${esc(r.txt)}</p><p lang="es" style="font-weight:800">${r.pal.map(x=>`<span class="${x.ok?'wok':'wno'}">${esc(x.w)}</span>`).join(' ')}</p></div>`}
   else{
     if(!r)h+=`<div class="row" style="margin-top:18px"><button class="btn ghost" data-act="fself" data-v="no">Preciso treinar</button><button class="btn pk" data-act="fself" data-v="ok">Falei bem</button></div>
-      <p class="small" style="margin-top:12px">O microfone funciona quando o app é aberto no Chrome, no computador ou no Android. Aqui, ouça o modelo, repita em voz alta e avalie você mesma.</p>`;
+      <p class="small" style="margin-top:12px">${esc(F.semMicMsg||'Este navegador não reconhece voz.')} Ouça o modelo, repita em voz alta e avalie você mesma.</p>`;
     else h+=`<div class="fb ${r.self==='ok'?'ok':'mid'}"><b>${r.self==='ok'?'¡Muy bien! +5 XP':'Sem problema. Ouça de novo e repita devagar.'}</b></div>`}
   h+=`<button class="btn ${r?'pk':'ghost'} wide" style="margin-top:14px" data-act="fprox">${F.i+1<n?(r?'Próxima':'Pular'):'Ver resultado'}</button>`;
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
-function pararMic(){try{if(DIC&&F&&F.st&&F.st!=='idle')DIC.stop().catch(()=>{})}catch(e){}}
 
 /* ================= LEITURAS ================= */
 let AQ={};
@@ -1343,14 +1363,9 @@ function act(a,d,el){
     p.comp[AA]=Math.max(p.comp[AA]??0,ac);p.lidos[AA]=hoje();s.salvo=true;ganhar(xp);toast('+'+xp+' XP. ¡Muy bien!');break}
   case 'refazAq':delete AQ[AA];break;
   case 'falar':pararMic();fala(d.t);up=true;break;
-  case 'mic':{if(!F||!DIC||F.semMic)return;
-    if(F.st&&F.st!=='idle'){DIC.stop().catch(()=>{});return}
-    F.txt='';F.parc='';F.res=null;
-    DIC.start({language:'es'}).catch(e=>{const c=e&&e.code;
-      if(c==='not_granted'||c==='unavailable'){if(F){F.semMic=true;render()}toast(c==='not_granted'?'Sem permissão para o microfone. Use o modo ouvir e repetir.':'O ditado em espanhol não está disponível aqui. Use o modo ouvir e repetir.')}
-      else if(c==='rate_limited')toast('Microfone ocupado. Tente de novo em instantes.');
-      else if(c!=='stopped'&&c!=='dismissed')toast('Não consegui usar o microfone agora.')});
-    return}
+  case 'mic':if(!F||!SR||F.semMic)return;
+    if(OUVE){try{OUVE.stop()}catch(e){}return}
+    micIniciar();break;
   case 'fouvir':case 'fouvirl':if(F&&F.items[F.i])falar(F.items[F.i].es,a==='fouvirl');return;
   case 'fself':F.res={self:d.v};if(d.v==='ok'&&!F.cred[F.i]){F.cred[F.i]=1;F.ok++;F.xp+=5;ganhar(5)}break;
   case 'fprox':pararMic();F.i++;F.res=null;F.txt='';F.parc='';F.st='idle';
