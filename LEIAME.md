@@ -23,8 +23,8 @@ o aparelho está offline. O progresso sobe para a nuvem sozinho quando a conexã
 
 ### Áudios
 
-Frases, palavras, exemplos, leituras, gramática e a seção Argentina têm áudio gravado
-com a voz **Daniela** (espanhol da Argentina), gerada com o [Piper](https://github.com/rhasspy/piper),
+Frases, palavras, exemplos, leituras, gramática e a Argentina (na aba América Latina) têm
+áudio gravado com a voz **Daniela** (espanhol da Argentina), gerada com o [Piper](https://github.com/rhasspy/piper),
 um programa de voz gratuito e de código aberto. Os arquivos ficam em `audio/`, um por texto,
 e são baixados aos poucos para tocar sem internet. O botão "Devagar" toca o mesmo arquivo
 mais lento. Se algum texto não tiver áudio, o app usa a voz do celular.
@@ -40,6 +40,17 @@ node ferramentas/textos_falados.mjs > textos.json
 ```
 
 Precisa do `ffmpeg`. Áudios de textos que saíram do app podem ser apagados à mão.
+
+### Aba América Latina
+
+Tem 18 países. Os textos de cada país ficam em [`paises.js`](paises.js) e os desenhos em
+[`ilustracoes.js`](ilustracoes.js) (a Argentina usa os desenhos de sempre, que estão no
+`index.html`). O app lembra o último país escolhido.
+
+Nos outros países o ▶ usa a voz do aparelho com o sotaque do campo `voz` (por exemplo
+`es-MX`). Se o aparelho não tiver essa voz, usa `es-419` (espanhol latino-americano) e
+depois `es-ES`. Para ter mais sotaques no celular, instale vozes em espanhol nas
+configurações de idioma ou de leitura em voz alta.
 
 ---
 
@@ -164,6 +175,7 @@ só para quem é da família. Se ele vazar, crie outra família: em cada aparelh
 |---|---|
 | `firebase-config.js` | Dados públicos do projeto Firebase. Vazio = só no aparelho. |
 | `index.html` | O app, incluindo a sincronização (seção NUVEM) e os lembretes. |
+| `paises.js`, `ilustracoes.js` | Textos e desenhos da aba América Latina. |
 | `sw.js` | Funcionamento offline (guarda inclusive o Firebase) e notificações. |
 | `firestore.rules` | Regras de segurança explicadas acima. |
 | `functions/` | Função agendada dos lembretes. |
