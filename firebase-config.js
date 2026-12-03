@@ -1,6 +1,6 @@
-// Dados do projeto Firebase usados pelos lembretes (veja LEIAME.md).
+// Dados do projeto Firebase usados pela nuvem e pelos lembretes (veja LEIAME.md).
 // Estes valores não são segredos: o Firebase foi feito para que fiquem no site.
-// Enquanto estiverem vazios, o app funciona normalmente, só sem lembretes.
+// Sem a vapidKey, a nuvem funciona e só os lembretes ficam desligados.
 window.HABLEMOS_FIREBASE = {
   apiKey: 'AIzaSyBOLQ3-BeqV-0wOF1ARL4q4SuLDzwhCcZ4',
   authDomain: 'hablemos-208f7.firebaseapp.com',
