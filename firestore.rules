@@ -12,7 +12,7 @@ service cloud.firestore {
         return fam.matches('^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$');
       }
       function perfilValido(d) {
-        return d.keys().hasOnly(['id', 'nome', 'av', 'cor', 'xp', 'srs', 'dias', 'ses', 'lidos', 'gram', 'comp', 'upd'])
+        return d.keys().hasOnly(['id', 'nome', 'av', 'cor', 'xp', 'srs', 'dias', 'ses', 'lidos', 'gram', 'comp', 'niv', 'upd'])
           && d.keys().hasAll(['id', 'nome', 'xp', 'srs', 'dias', 'upd'])
           && d.id == pid
           && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 20
@@ -23,7 +23,8 @@ service cloud.firestore {
           && (!('ses' in d) || (d.ses is list && d.ses.size() <= 40))
           && (!('lidos' in d) || d.lidos is map)
           && (!('gram' in d) || d.gram is map)
-          && (!('comp' in d) || d.comp is map);
+          && (!('comp' in d) || d.comp is map)
+          && (!('niv' in d) || (d.niv is map && d.niv.size() <= 10));
       }
       // Marca de "perfil apagado", para os outros aparelhos apagarem também.
       function marcaApagado(d) {

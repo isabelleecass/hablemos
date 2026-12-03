@@ -9,6 +9,7 @@
 <script src="firebase-config.js"></script>
 <script src="paises.js"></script>
 <script src="ilustracoes.js"></script>
+<script src="nivelamento.js"></script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -163,9 +164,16 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .node{display:flex;gap:12px;align-items:center;width:100%;border:0;background:var(--card);border-radius:16px;padding:12px;text-align:left}
 .node .tx{flex:1;display:grid;gap:2px}.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:800;font-size:14px;flex:none}
 .node.done .dot{background:var(--ok);color:#06281a}
+.node.teste .dot{background:#8fd8f5;color:#062433}.tag.tt{background:rgba(143,216,245,.18);color:#bfe9fb;margin-left:4px}
 .mic{width:88px;height:88px;border-radius:50%;border:0;background:var(--pink);color:#2a0b22;margin:20px auto 10px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(255,95,168,.35)}
 .mic.on{background:#fff}
 @media(prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,95,168,.18)}}}
+.opt{width:100%;border:2px solid transparent;background:var(--card2);color:inherit;font:inherit;font-weight:700;font-size:17px;padding:14px;border-radius:14px;text-align:left}.opt.ok{border-color:var(--ok);background:rgba(52,208,140,.16)}.opt.no{border-color:var(--pink);background:rgba(255,95,168,.14)}.opt:disabled{opacity:1}.nvops{margin-top:16px}.lac{color:var(--soft)}
+.nvfim{position:relative;overflow:hidden}.nvbadge{width:110px;height:110px;margin:14px auto 0;border-radius:50%;display:grid;place-items:center;font:800 40px Rubik,sans-serif;background:linear-gradient(135deg,#ff5fa8,#b388ff);color:#fff;box-shadow:0 10px 30px rgba(255,95,168,.35)}
+.nvfx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}.nvfx div{background:var(--card2);border-radius:14px;padding:10px 4px;display:grid;gap:2px}.nvfx div.ok{background:rgba(52,208,140,.16)}.nvfx b{font-size:18px}.nvfx small{font-size:11px;opacity:.8}
+.nvres{display:flex;gap:12px;align-items:center}.nvres>div{display:grid;gap:2px}.nvmini{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:linear-gradient(135deg,#ff5fa8,#b388ff);color:#fff}
+.confete{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confete i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:2px;background:var(--c);transform:rotate(var(--r));opacity:0}
+@media(prefers-reduced-motion:no-preference){.confete i{animation:cai 2.6s ease-in var(--d) 2 forwards}@keyframes cai{0%{opacity:1;transform:translateY(0) rotate(var(--r))}100%{opacity:0;transform:translateY(90vh) rotate(calc(var(--r) + 540deg))}}}
 .dtf{font-weight:800;font-size:19px;line-height:1.5;margin:10px 0 4px}.dt-ok{color:var(--ok)}.dt-no{color:var(--pink);text-decoration:underline}.dt-acento{color:var(--pink);text-decoration:underline dotted}.dt-falta{color:#9a93ad}.dtleg span{font-weight:800}
 .heard{min-height:26px;font-weight:800;margin:10px 0 0}.wok{color:var(--ok)}.wno{color:var(--pink);text-decoration:underline}
 .qa i svg{display:block}
@@ -683,7 +691,7 @@ const meu=id=>S.meus.includes(id);
 const P=()=>S.perfis.find(p=>p.id===S.atualId);
 const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 localSave();
-let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,AA=null,arSec='dados',SAY=[],toastT=0;
+let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
 /* ================= NUVEM (Firebase Firestore) =================
    Cada perfil fica em localStorage (funciona sem internet) e em
@@ -708,7 +716,9 @@ if(!Array.isArray(S.apagados))S.apagados=[];
 if(S.fam&&!CODIGO.test(S.fam))S.fam=null;
 let nuvem=FB_OK&&S.fam?'carregando':'local',unsub=null,writing=false,wTimer=0,loadT=0,famMsg='';
 const stable=o=>Array.isArray(o)?'['+o.map(stable).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}':JSON.stringify(o);
-const clean=p=>({id:p.id,nome:p.nome,av:p.av,cor:p.cor,xp:p.xp,srs:p.srs,dias:p.dias,ses:(p.ses||[]).slice(-40),lidos:p.lidos,gram:p.gram,comp:p.comp||{},upd:p.upd});
+/* o resultado do nivelamento (niv) só sobe se as regras do Firestore já o aceitam; se forem as antigas, o resto continua sincronizando */
+const nivNaNuvem=()=>!(S.semNivAte>Date.now());
+const clean=p=>({id:p.id,nome:p.nome,av:p.av,cor:p.cor,xp:p.xp,srs:p.srs,dias:p.dias,ses:(p.ses||[]).slice(-40),lidos:p.lidos,gram:p.gram,comp:p.comp||{},...(p.niv&&nivNaNuvem()?{niv:p.niv}:{}),upd:p.upd});
 const num=x=>Number.isFinite(+x)?+x:0;
 function sanit(r){const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
   const srs={};for(const[k,s] of Object.entries(o(r.srs)))if(s&&typeof s==='object')srs[k]={b:Math.max(0,Math.min(6,num(s.b))),due:String(s.due||hoje()).slice(0,10),t:num(s.t)};
@@ -717,7 +727,8 @@ function sanit(r){const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
   const comp={};for(const[k,v] of Object.entries(o(r.comp)))comp[k]=Math.max(0,Math.min(3,num(v)));
   const lidos={};for(const[k,v] of Object.entries(o(r.lidos)))lidos[k]=String(v).slice(0,10);
   const ses=(Array.isArray(r.ses)?r.ses:[]).filter(s=>s&&typeof s==='object').map(s=>({d:String(s.d||'').slice(0,10),t:String(s.t||'').slice(0,40),ok:num(s.ok),n:num(s.n),ts:num(s.ts)}));
-  return{id:String(r.id).slice(0,40),nome:String(r.nome||'Sem nome').slice(0,20),av:AVK.includes(r.av)?r.av:'gato',cor:CORES.includes(r.cor)?r.cor:'#7b3fd0',xp:num(r.xp),srs,dias,ses,lidos,gram,comp,upd:num(r.upd)}}
+  const n=o(r.niv),niv=['A1','A2','B1'].includes(n.nivel)?{nivel:n.nivel,data:String(n.data||'').slice(0,10),ok:num(n.ok),resp:num(n.resp),faixas:(Array.isArray(n.faixas)?n.faixas:[]).slice(0,3).map(num),tudo:!!n.tudo,ts:num(n.ts)}:null;
+  return{id:String(r.id).slice(0,40),nome:String(r.nome||'Sem nome').slice(0,20),av:AVK.includes(r.av)?r.av:'gato',cor:CORES.includes(r.cor)?r.cor:'#7b3fd0',xp:num(r.xp),srs,dias,ses,lidos,gram,comp,...(niv?{niv}:{}),upd:num(r.upd)}}
 function mergeP(a,b){
   const m={id:a.id},nv=(b.upd||0)>(a.upd||0)?b:a;
   m.nome=nv.nome;m.av=nv.av||a.av;m.cor=nv.cor||a.cor;m.upd=Math.max(a.upd||0,b.upd||0);m.xp=Math.max(a.xp||0,b.xp||0);
@@ -726,13 +737,14 @@ function mergeP(a,b){
   m.gram={...a.gram};for(const[k,v] of Object.entries(b.gram||{}))m.gram[k]=Math.max(m.gram[k]||0,v);
   m.comp={...a.comp};for(const[k,v] of Object.entries(b.comp||{}))m.comp[k]=Math.max(m.comp[k]??0,v);
   m.lidos={...b.lidos,...a.lidos};
+  const nv2=[a.niv,b.niv].filter(Boolean).sort((x,y)=>(y.ts||0)-(x.ts||0))[0];if(nv2)m.niv=nv2;
   const vis=new Set();m.ses=[...(a.ses||[]),...(b.ses||[])].filter(s=>{const id=s.ts||(s.d+s.t+s.ok+s.n);if(vis.has(id))return false;vis.add(id);return true}).sort((x,y)=>(x.ts||0)-(y.ts||0)).slice(-40);
   return m}
 function agenda(id){if(!S.fam)return;if(!S.pend.includes(id)){S.pend.push(id);localSave()}
   if(!FB_OK)return;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
 function tirarLocal(id){S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
   if(S.lem&&S.lem[id])lemApagarPerfil(id);
-  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;toast('Este perfil foi apagado em outro aparelho.')}}}
+  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;toast('Este perfil foi apagado em outro aparelho.')}}}
 async function flush(){
   if(writing||!S.fam||!FB_OK||!S.pend.length)return;
   if(!navigator.onLine){nuvem='offline';selo();return}
@@ -758,7 +770,9 @@ async function flush(){
       if(stable(clean(S.perfis[i]))===stable(clean(m)))S.pend=S.pend.filter(x=>x!==id);
       localSave()}
     nuvem=S.pend.length?'enviando':'ok'}
-  catch(e){falhou=true;console.warn('nuvem',e);nuvem=e&&e.code==='permission-denied'?'negado':navigator.onLine?'erro':'offline'}
+  catch(e){falhou=true;console.warn('nuvem',e);nuvem=e&&e.code==='permission-denied'?'negado':navigator.onLine?'erro':'offline';
+    /* regras antigas recusam o campo do nivelamento: tenta de novo sem ele e volta a tentar com ele daqui a 6 horas */
+    if(e&&e.code==='permission-denied'&&nivNaNuvem()&&S.perfis.some(p=>p.niv&&S.pend.includes(p.id))){S.semNivAte=Date.now()+6*3600e3;localSave();nuvem='enviando';falhou=false}}
   writing=false;selo();if(mudou&&podeRender())render();
   if(S.pend.length&&navigator.onLine)wTimer=setTimeout(flush,falhou?20000:500)}
 function save(){const p=P();if(!p)return;p.upd=Date.now();localSave();agenda(p.id);lemAgenda(p)}
@@ -936,7 +950,7 @@ function vEditor(){const novoP=!PE.id;
   <div class="cores">${CORES.map(c=>`<button data-act="peCor" data-v="${c}" aria-pressed="${PE.cor===c}" style="--c:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>
   <p class="small" style="margin-top:18px">Seu nome, personagem e progresso aparecem no ranking para quem usa este app.</p>
   <button class="btn pk wide" style="margin-top:10px" data-act="peSalvar">${novoP?'Criar perfil':'Salvar'}</button>
-  ${novoP?'':'<button class="btn ghost wide" style="margin-top:10px" data-act="peApagar">Apagar perfil</button>'}</div></div>`}
+  ${novoP?'':`<button class="btn ghost wide" style="margin-top:10px" data-act="peSalvar" data-nv="1">${(S.perfis.find(x=>x.id===PE.id)||{}).niv?'Refazer teste de nivelamento':'Fazer teste de nivelamento'}</button><button class="btn ghost wide" style="margin-top:10px" data-act="peApagar">Apagar perfil</button>`}</div></div>`}
 
 /* ================= RANKING ================= */
 function inicioSemana(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return fmt(d)}
@@ -1096,7 +1110,13 @@ function gFim(){const g=GR.find(x=>x.id===G.id),pc=Math.round(G.ok/g.ex.length*1
 
 /* ================= TRILHA ================= */
 const TIPO={f:'Frases',v:'Vocabulário',g:'Gramática',a:'Leitura'};
-function passo([t,id]){const p=P();
+const NIVDE={};TRI.forEach(([n,,ps])=>ps.forEach(([t,id])=>NIVDE[t+':'+id]=n));
+/* faixas que o teste de nivelamento deu como concluídas */
+const pulados=p=>!p.niv?[]:p.niv.nivel==='B1'?['A1','A2']:p.niv.nivel==='A2'?['A1']:[];
+function passo(s){const x=passo0(s),p=P();
+  if(!x.ok&&pulados(p).includes(NIVDE[s[0]+':'+s[1]]))return{...x,ok:true,teste:true};
+  return x}
+function passo0([t,id]){const p=P();
   if(t==='f'||t==='v'){const th=TH.find(x=>x.id===id),ps=byT(id),n=ps.filter(a=>sabe(a.k)).length;
     return{nome:th.nome,ok:n>=12,info:n+' de '+ps.length+' aprendidas',act:`data-act="abrir" data-v="${t==='f'?'frases':'estudar'}" data-t="${id}"`}}
   if(t==='g'){const g=GR.find(x=>x.id===id),b=p.gram[id];
@@ -1106,10 +1126,10 @@ function passo([t,id]){const p=P();
 function nivelAtual(){for(const [n,,ps] of TRI)if(ps.some(s=>!passo(s).ok))return n;return 'B1+'}
 function proxPasso(){for(const [n,,ps] of TRI)for(const s of ps){const x=passo(s);if(!x.ok)return{...x,tipo:TIPO[s[0]],nivel:n}}return null}
 function vTrilha(){const cur=nivelAtual();
-  return `<p class="small" style="margin:6px 0 14px">Siga de cima para baixo. Uma etapa fica pronta com 12 de 15 frases ou palavras aprendidas, 70% na gramática ou as perguntas da leitura respondidas.</p>`+
+  return `<p class="small" style="margin:6px 0 14px">Siga de cima para baixo. Uma etapa fica pronta com 12 de 15 frases ou palavras aprendidas, 70% na gramática ou as perguntas da leitura respondidas.${pulados(P()).length?' As etapas "Concluída pelo teste" foram puladas pelo teste de nivelamento e continuam abertas para estudar.':''}</p>`+
   TRI.map(([n,nome,ps])=>{const xs=ps.map(passo),d=xs.filter(x=>x.ok).length;
     return `<div class="lvl ${n===cur?'cur':''}"><div class="lh"><span class="badge">${n}</span><div><b>${nome}</b><span class="small">${d} de ${xs.length} etapas${d===xs.length?' · concluído':n===cur?' · você está aqui':''}</span></div></div>
-    <div class="path">${xs.map((x,i)=>`<button class="node ${x.ok?'done':''}" ${x.act}><span class="dot">${x.ok?'✓':i+1}</span><span class="tx"><span class="small">${TIPO[ps[i][0]]}</span><b>${esc(x.nome)}</b><span class="small">${esc(x.info)}</span></span><span class="chev">›</span></button>`).join('')}</div></div>`}).join('')}
+    <div class="path">${xs.map((x,i)=>`<button class="node ${x.ok?'done':''}${x.teste?' teste':''}" ${x.act}><span class="dot">${x.ok?'✓':i+1}</span><span class="tx"><span class="small">${TIPO[ps[i][0]]}${x.teste?' <span class="tag tt">Concluída pelo teste</span>':''}</span><b>${esc(x.nome)}</b><span class="small">${esc(x.info)}</span></span><span class="chev">›</span></button>`).join('')}</div></div>`}).join('')}
 
 /* ================= FALA ================= */
 /* reconhecimento de voz do navegador (Web Speech API); sem ele, modo ouvir e repetir */
@@ -1173,6 +1193,48 @@ function vFala(){const n=F.items.length;
   h+=`<button class="btn ${r?'pk':'ghost'} wide" style="margin-top:14px" data-act="fprox">${F.i+1<n?(r?'Próxima':'Pular'):'Ver resultado'}</button>`;
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
 
+
+
+/* ================= NIVELAMENTO ================= */
+/* regras no começo de nivelamento.js */
+const FAIXAS=['A1','A2','B1'];
+function nvIniciar(){NV={i:0,ops:NIVELAMENTO.map(q=>shuf(q.ops.map((o,k)=>k))),res:null,ac:[0,0,0],resp:0,ok:0,seg:0,fim:false,parou:false};
+  L=null;Q=null;G=null;F=null;DT=null;AA=null;TD=null}
+function nvResponder(k){const q=NIVELAMENTO[NV.i],ok=k===0,f=FAIXAS.indexOf(q.nivel);
+  NV.res={k,ok};NV.resp++;if(ok){NV.ok++;NV.ac[f]++;NV.seg=0}else NV.seg++;
+  if(NV.seg>=3)NV.parou=true}
+function nvResultado(ac){const ap=ac.map(x=>x>=4),a1=ap[0],a2=a1&&ap[1],b1=a2&&ap[2];
+  return{nivel:!a1?'A1':!a2?'A2':'B1',tudo:b1,ap:[a1,a2,b1]}}
+function nvFim(){const r=nvResultado(NV.ac),p=P();NV.fim=true;NV.r=r;
+  p.niv={nivel:r.nivel,data:hoje(),ok:NV.ok,resp:NV.resp,faixas:NV.ac.slice(),tudo:r.tudo,ts:Date.now()};save()}
+const dataBR=d=>d?d.split('-').reverse().join('/'):'';
+const CONFETE=()=>`<div class="confete" aria-hidden="true">${[...Array(28)].map((_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*.12}s;--c:${['#ff5fa8','#f5c518','#34d08c','#8fd8f5','#b388ff'][i%5]};--r:${(i*53)%360}deg"></i>`).join('')}</div>`;
+function vNivel(){
+  if(NV.oferta)return `<div class="scr"><div class="lc" style="margin-top:8vh"><span class="step">Perfil criado</span>
+    <p class="big">Você já sabe um pouco de espanhol?</p><p class="mut">O teste de nivelamento tem 15 perguntas, do básico ao intermediário. Se você já souber, as etapas iniciais da trilha ficam marcadas e você começa no seu nível.</p>
+    <div class="stack" style="margin-top:18px"><button class="btn pk wide" data-act="nvComecar">Fazer teste de nivelamento (3 minutos)</button><button class="btn ghost wide" data-act="nvSair">Começar do zero</button></div></div></div>`;
+  const n=NIVELAMENTO.length;
+  const topo=`<div class="top"><button class="back" data-act="nvSair" aria-label="Sair">✕</button><div class="pbar"><i style="width:${NV.fim?100:Math.min(1,(NV.i+(NV.res?1:0))/n)*100}%"></i></div><span class="small num">${NV.fim?n:NV.i+1}/${n}</span></div>`;
+  if(NV.fim){const r=NV.r,marc=r.nivel==='B1'?['A1','A2']:r.nivel==='A2'?['A1']:[];
+    const msg=r.tudo?'Você já domina o básico. O B1 vai deixar seu espanhol afiado.':r.nivel==='A1'?'Você começa do início da trilha. Passo a passo, o espanhol vem!':r.nivel==='A2'?'Você já tem a base. Agora é ganhar vocabulário e os verbos do dia a dia.':'Você já se vira bem. Agora é hora do intermediário.';
+    return `<div class="scr nvfim">${CONFETE()}<div class="lc" style="margin-top:12px"><span class="step">Teste de nivelamento concluído</span>
+    <div class="nvbadge">${r.nivel}</div><p class="big" style="margin-top:6px">¡Felicidades! Seu nível é ${r.nivel}</p><p class="mut">${msg}</p>
+    <div class="nvfx">${FAIXAS.map((f,i)=>`<div class="${r.ap[i]?'ok':''}"><b>${f}</b><span>${NV.ac[i]}/5</span><small>${r.ap[i]?'aprovado':i===2&&NV.ac[2]>=4?'precisa A1 e A2':'—'}</small></div>`).join('')}</div>
+    <p class="small">Você respondeu ${NV.resp} de ${n} perguntas e acertou ${NV.ok}.${NV.parou?' O teste parou depois de 3 erros seguidos.':''}</p>
+    <div class="card" style="text-align:left;margin-top:12px"><b>Na trilha</b>${marc.length?marc.map(f=>{const t=TRI.find(x=>x[0]===f);return `<p class="small" style="margin:6px 0 0">✓ <b>${f} · ${esc(t[1])}</b>: ${t[2].length} etapas marcadas como "Concluída pelo teste"</p>`}).join('')+'<p class="small" style="margin:8px 0 0">Isso não conta como frases aprendidas nem mexe nas revisões. As etapas continuam abertas para estudar quando quiser.</p>':'<p class="small" style="margin:6px 0 0">Nada foi marcado: você começa da primeira etapa do A1.</p>'}</div>
+    <div class="stack" style="margin-top:16px"><button class="btn pk wide" data-act="nvTrilha">Ver minha trilha</button><button class="btn ghost wide" data-act="nvSair">Ir para o início</button></div></div></div>`}
+  const q=NIVELAMENTO[NV.i],r=NV.res,parts=esc(q.q).split('___');
+  let h=`<span class="step">${q.nivel} · ${esc(q.tema)}</span><p class="big" lang="es">${parts.join('<span class="lac">___</span>')}</p>
+  <div class="stack nvops">${NV.ops[NV.i].map(k=>`<button class="opt${r?(k===0?' ok':k===r.k?' no':''):''}" data-act="nvResp" data-v="${k}" ${r?'disabled':''} lang="es">${esc(q.ops[k])}</button>`).join('')}</div>`;
+  if(r){const fimJa=NV.parou||NV.i+1>=n;
+    h+=`<div class="fb ${r.ok?'ok':'no'}"><b>${r.ok?'¡Correcto!':'A resposta certa é: <span lang="es">'+esc(q.ops[0])+'</span>'}</b>
+    <p class="small">${esc(q.pt)}</p><p class="small">${esc(q.porque)}</p></div>
+    ${NV.parou?'<p class="small" style="margin-top:10px">Foram 3 erros seguidos, então o teste termina aqui. Sem problema: é só para achar o seu ponto de partida.</p>':''}
+    <button class="btn pk wide" style="margin-top:14px" data-act="nvProx">${fimJa?'Ver resultado':'Próxima'}</button>`}
+  return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
+function cardNivel(p){const n=p.niv;
+  return `<p class="sec-t">Teste de nivelamento</p><div class="card">${n?`<div class="nvres"><span class="nvmini">${n.nivel}</span><div><b>Nível ${n.nivel}${n.tudo?' · as três faixas aprovadas':''}</b><span class="small">Feito em ${dataBR(n.data)} · ${n.ok} de ${n.resp} certas · A1 ${n.faixas[0]||0}/5 · A2 ${n.faixas[1]||0}/5 · B1 ${n.faixas[2]||0}/5</span></div></div>`:'<p class="small" style="margin:0">Você ainda não fez o teste. Ele leva uns 3 minutos e acha o seu ponto de partida na trilha.</p>'}
+  <button class="btn ${n?'ghost':'pk'} wide" style="margin-top:12px" data-act="nvComecar">${n?'Refazer o teste':'Fazer o teste'}</button></div>`}
 
 /* ================= DITADO ================= */
 /* o app fala a frase (sem mostrar o texto) e a pessoa escreve o que ouviu */
@@ -1310,6 +1372,7 @@ function vEvolucao(){
   <div class="stats"><div class="stat"><b>${p.xp}</b><span>XP no total</span></div><div class="stat"><b>${sq} ${sq===1?'dia':'dias'}</b><span>seguidos</span></div>
   <div class="stat"><b>${nf}/${f.length}</b><span>frases aprendidas</span></div><div class="stat"><b>${nv}/${v.length}</b><span>palavras aprendidas</span></div>
   <div class="stat"><b>${Object.keys(p.gram).length}/${GR.length}</b><span>lições de gramática</span></div><div class="stat"><b>${tot?Math.round(ac/tot*100)+'%':'—'}</b><span>acertos nos quizzes</span></div><div class="stat"><b>${Object.keys(p.comp).length}/${ART.length}</b><span>leituras concluídas</span></div><div class="stat"><b>${nivelAtual()}</b><span>nível na trilha</span></div></div>
+  ${cardNivel(p)}
   <p class="sec-t">Memória</p>
   <div class="card"><div class="mem">${[['Aprendendo',caixas[0],'#ff6b6b'],['Lembrando',caixas[1],'#ffb44d'],['Dominadas',caixas[2],'#34d08c']].map(([t,n,c])=>`<div><b style="color:${c}">${n}</b><span class="small">${t}</span></div>`).join('')}</div>
   <p class="small" style="margin:10px 0 0">${due?`${due} para revisar hoje.`:'Nada para revisar hoje.'} Cada acerto empurra a próxima revisão para mais longe: 1, 3, 7, 16, 35 e 90 dias.</p></div>
@@ -1403,7 +1466,7 @@ function cardLembrete(p){
   return `<p class="sec-t">Lembrete diário</p><div class="card">${corpo}${lemMsg?`<p class="small" role="alert" style="margin:10px 0 0;color:var(--amber)">${esc(lemMsg)}</p>`:''}</div>`}
 /* abrir pelo toque na notificação: entra direto no perfil */
 function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return false;
-  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;AA=null;return true}
+  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;AA=null;return true}
 {const q=new URLSearchParams(location.search).get('perfil');if(q){abrirPerfil(q);history.replaceState(null,'',location.pathname)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
   if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
@@ -1429,6 +1492,7 @@ function render(focar){
   let h,full=false;
   if(L){h=vLicao();full=true}
   else if(Q){h=vQuiz();full=true}
+  else if(NV){h=vNivel();full=true}
   else if(F){h=vFala();full=true}
   else if(DT){h=vDitado();full=true}
   else if(G){h=vGramatica();full=G.fase==='ex'}
@@ -1446,7 +1510,7 @@ function act(a,d,el){
   const q=Q&&!Q.fim?Q.it[Q.i]:null,cur=L&&L.i<L.items.length?L.items[L.i]:null,lp=cur&&cur.p;let focar=false,up=false;
   switch(a){
   case 'entrar':if(pickMode==='gerenciar'){const p=S.perfis.find(x=>x.id===d.v);if(p)PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};break}
-    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;AA=null;up=true;break;
+    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;AA=null;up=true;break;
   case 'pmode':pickMode=d.v;famMsg='';break;
   case 'famCriar':if(!FB_OK)return;entrarFamilia(novoCodigo());famMsg='';toast('Família criada. Envie o link para o outro aparelho.');break;
   case 'famEntrar':{const c=normCodigo($('famCod')&&$('famCod').value);
@@ -1465,13 +1529,14 @@ function act(a,d,el){
     let p=PE.id&&S.perfis.find(x=>x.id===PE.id);
     if(!p){p=novo(nome,'p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));S.perfis.push(p);S.meus.push(p.id)}
     p.nome=nome.slice(0,16);p.av=PE.av;p.cor=PE.cor;p.upd=Date.now();localSave();agenda(p.id);
-    const novoP=!PE.id;PE=null;if(novoP){S.atualId=p.id;chosen=true;pickMode='lista';view='inicio';localSave()}up=true;break}
+    const novoP=!PE.id;PE=null;if(novoP){S.atualId=p.id;chosen=true;pickMode='lista';view='inicio';localSave();NV={oferta:true}}
+    if(d.nv){S.atualId=p.id;chosen=true;pickMode='lista';view='inicio';localSave();nvIniciar()}up=true;break}
   case 'peApagar':PE.apagar=true;break;
   case 'peApagarNao':PE.apagar=false;break;
   case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
-  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;L=null;Q=null;G=null;up=true;break;
+  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
   case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;if(d.s)estSec=d.s;up=true;break;
   case 'tabInicio':view='inicio';up=true;break;
@@ -1531,6 +1596,11 @@ function act(a,d,el){
   case 'dtnaosei':if(!DT||DT.res)return;{const it=DT.items[DT.i];DT.res={...dtComparar(it.es,''),v:''};avaliar(it.k,false)}break;
   case 'dtproxima':dtProxima();focar=true;break;
   case 'sairdt':DT=null;up=true;break;
+  case 'nvComecar':pararMic();nvIniciar();up=true;break;
+  case 'nvResp':if(!NV||NV.res||NV.fim)return;nvResponder(+d.v);break;
+  case 'nvProx':if(!NV||!NV.res)return;if(NV.parou||NV.i+1>=NIVELAMENTO.length)nvFim();else{NV.i++;NV.res=null}up=true;break;
+  case 'nvSair':NV=null;view='inicio';up=true;break;
+  case 'nvTrilha':NV=null;view='estudar';estSec='trilha';TD=null;up=true;break;
   case 'lemAtivar':lemAtivar();return;
   case 'lemDesativar':lemDesativar();return;
   default:return}

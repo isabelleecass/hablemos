@@ -1,6 +1,6 @@
-const CACHE = 'hablemos-v9';
+const CACHE = 'hablemos-v10';
 const AUD_CACHE = 'hablemos-audio-v1'; // separado: não é apagado quando o app atualiza
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js','./paises.js','./ilustracoes.js', './audio/lista.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js','./paises.js','./ilustracoes.js','./nivelamento.js', './audio/lista.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 
 // Também guardados na instalação, mas sem travar se falharem (são de outros sites)
 const FBV = '13.4.0';

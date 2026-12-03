@@ -41,6 +41,13 @@ node ferramentas/textos_falados.mjs > textos.json
 
 Precisa do `ffmpeg`. Áudios de textos que saíram do app podem ser apagados à mão.
 
+### Teste de nivelamento
+
+As 15 perguntas e as regras do resultado estão em [`nivelamento.js`](nivelamento.js). O teste é
+oferecido ao criar um perfil e pode ser refeito em **Evolução** ou em **Editar perfil**. As
+etapas puladas aparecem na trilha como "Concluída pelo teste": não contam como frases
+aprendidas nem mexem nas revisões.
+
 ### Aba América Latina
 
 Tem 18 países. Os textos de cada país ficam em [`paises.js`](paises.js) e os desenhos em
@@ -134,7 +141,9 @@ Pronto: o que for estudado em um aparelho aparece no outro em segundos.
 - **Precisa estar logado (anônimo).** Sem login, nada é lido nem gravado.
 - **Códigos fracos são recusados.** A regra só aceita códigos no formato sorteado pelo
   app, então ninguém cria uma "família" chamada `teste` ou `123`.
-- **Os dados precisam ter o formato do app:** só os campos esperados, nome de 1 a 20
+- **Os dados precisam ter o formato do app:** (o resultado do teste de nivelamento é o campo `niv`;
+  com regras antigas, sem `niv`, o resto do perfil continua sincronizando e o resultado fica só no aparelho até as regras serem atualizadas)
+- **Formato:** só os campos esperados, nome de 1 a 20
   letras, XP como número e nunca negativo, no máximo 40 atividades recentes, e assim por
   diante. Isso impede gravar lixo ou documentos enormes.
 - **Ninguém apaga perfis de verdade.** Apagar um perfil grava uma marca de "apagado",
