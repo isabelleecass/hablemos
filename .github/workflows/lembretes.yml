@@ -1,0 +1,29 @@
+# Lembrete diário do Hablemos, de graça: a cada 15 minutos o GitHub confere
+# quem chegou no horário e ainda não estudou hoje, e manda a notificação.
+name: Lembretes
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: lembretes
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci --omit=dev --no-audit --no-fund
+        working-directory: functions
+      - run: node github.js
+        working-directory: functions
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

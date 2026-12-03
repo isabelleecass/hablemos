@@ -178,40 +178,39 @@ só para quem é da família. Se ele vazar, crie outra família: em cada aparelh
 | `paises.js`, `ilustracoes.js` | Textos e desenhos da aba América Latina. |
 | `sw.js` | Funcionamento offline (guarda inclusive o Firebase) e notificações. |
 | `firestore.rules` | Regras de segurança explicadas acima. |
-| `functions/` | Função agendada dos lembretes. |
+| `functions/` | Envio dos lembretes (`github.js` roda no GitHub Actions). |
+| `.github/workflows/lembretes.yml` | Agenda o envio a cada 15 minutos. |
 
 ---
 
-## Parte 2: lembrete diário (opcional, precisa do plano Blaze)
+## Parte 2: lembrete diário (grátis, pelo GitHub)
 
-Funções agendadas só rodam no plano **Blaze**, que pede cartão. O uso do Hablemos fica
-dentro da cota gratuita (a função roda ~3 mil vezes por mês; a cota grátis é de
-2 milhões).
+Os avisos saem do **GitHub Actions** ([`.github/workflows/lembretes.yml`](.github/workflows/lembretes.yml)),
+de graça, sem o plano Blaze. A cada 15 minutos ele lê os lembretes no Firestore e manda
+as notificações pelo Firebase Cloud Messaging (grátis no plano Spark).
 
-1. **Plano Blaze:** no console, *Fazer upgrade* → **Blaze**. Crie um **alerta de
-   orçamento** de R$ 5 quando o Firebase oferecer.
-2. **Chave de push:** *Configurações do projeto* → aba **Cloud Messaging** →
-   *Certificados push da Web* → **Gerar par de chaves**. Copie a chave para o
-   `vapidKey` do `firebase-config.js` (ou mande para o Claude).
-3. **Publicar a função:** abra https://console.cloud.google.com, escolha o projeto no
-   topo e toque no ícone **Cloud Shell** (`>_`). No terminal, cole:
+1. **Chave de push (pública):** *Configurações do projeto* → **Cloud Messaging** →
+   *Certificados push da Web* → **Gerar par de chaves**. Ela vai no `vapidKey` do
+   `firebase-config.js` (já preenchido).
+2. **Chave do servidor (secreta, nunca no chat nem no código):** *Configurações do projeto*
+   → **Contas de serviço** → **Gerar nova chave privada**. Baixa um arquivo `.json`.
+3. No GitHub: repositório → **Settings → Secrets and variables → Actions → New repository
+   secret**. Nome `FIREBASE_SERVICE_ACCOUNT`; valor: o conteúdo inteiro do `.json`. Depois
+   apague o arquivo do aparelho.
+4. Para testar na hora: aba **Actions** → *Lembretes* → **Run workflow**.
 
-   ```sh
-   git clone https://github.com/isabelleecass/hablemos && cd hablemos
-   (cd functions && npm install)
-   npx firebase-tools deploy --only functions,firestore:rules --project ID-DO-PROJETO
-   ```
+Limites do GitHub: o agendamento pode atrasar de 5 a 20 minutos, e é pausado se o
+repositório ficar **60 dias sem nenhuma mudança**. Para religar: aba **Actions** →
+*Lembretes* → **Enable workflow**.
 
-   - Se pedir login, rode `npx firebase-tools login --no-localhost` e siga o link.
-   - Na primeira vez ele ativa várias APIs do Google e pode perguntar sobre
-     "cleanup policy": responda **Y** (sim). Se falhar dizendo que as permissões ainda
-     estão sendo criadas, espere 2 minutos e rode o `deploy` de novo.
-   - Se o código estiver em outro branch, rode `git checkout NOME-DO-BRANCH` antes.
+Se um dia o projeto for para o plano Blaze, a mesma lógica pode rodar como função do
+Firebase (`functions/index.js`): `npx firebase-tools deploy --only functions --project ID`.
+Nesse caso, desligue o workflow do GitHub para não mandar aviso em dobro.
 
 ### Como o lembrete funciona
 
-Cada perfil escolhe o horário em **Início → Lembrete diário**. A cada 15 minutos a
-função confere quem chegou no horário e **ainda não estudou hoje**, e manda:
+Cada perfil escolhe o horário em **Início → Lembrete diário**. A cada 15 minutos o
+GitHub confere quem chegou no horário e **ainda não estudou hoje**, e manda:
 *"¡Hola, Ana! Você ainda não estudou hoje e tem 4 revisões pendentes. ¡Vamos!"*.
 No máximo um aviso por dia, até 1 hora depois do horário escolhido.
 
@@ -220,8 +219,8 @@ No máximo um aviso por dia, até 1 hora depois do horário escolhido.
   (Safari → Compartilhar → Adicionar à Tela de Início).
 
 **Testar:** ative o lembrete para daqui a uns 5 minutos e não estude nesse perfil. O
-aviso chega em até 15 minutos depois do horário. Os registros ficam em Firebase →
-*Functions* → `lembreteDiario` → *Registros*.
+aviso chega até uns 20 minutos depois do horário (ou na hora, se você rodar o workflow à
+mão). O que aconteceu em cada rodada fica na aba **Actions** do GitHub → *Lembretes*.
 
 ---
 

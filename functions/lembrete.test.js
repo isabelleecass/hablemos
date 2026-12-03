@@ -50,3 +50,27 @@ test('cada perfil no seu horário', () => {
   const r = decidir([base, isa], AGORA);
   assert.deepStrictEqual(r.map(e => e.perfil), ['ana']);
 });
+
+// envio.js com Firestore e Messaging de mentira
+test('enviarLembretes envia, anota o dia e apaga aparelho que não existe mais', async () => {
+  const { enviarLembretes } = require('./envio');
+  const agora = new Date('2026-12-03T22:05:00Z'); // 19:05 em São Paulo
+  const base = { hora: '19:00', tz: 'America/Sao_Paulo', estudouEm: '2026-12-02', revisoes: { '2026-12-03': 2 } };
+  const dados = { a: { ...base, perfil: 'ana', nome: 'Ana', token: 'ta' }, b: { ...base, perfil: 'bia', nome: 'Bia', token: 'tb' } };
+  const ops = [];
+  const db = {
+    collection: () => ({
+      get: async () => ({ docs: Object.entries(dados).map(([id, x]) => ({ id, data: () => x })) }),
+      doc: id => id
+    }),
+    batch: () => ({ update: (r, v) => ops.push(['update', r, v]), delete: r => ops.push(['delete', r]), commit: async () => ops.push(['commit']) })
+  };
+  const enviados = [];
+  const messaging = { sendEach: async ms => { enviados.push(...ms); return { successCount: 1, failureCount: 1, responses: [{ success: true }, { success: false, error: { code: 'messaging/registration-token-not-registered' } }] }; } };
+  const log = { info() {}, warn() {} };
+  const r = await enviarLembretes({ db, messaging, log, agora });
+  assert.deepStrictEqual(r, { enviados: 1, falhas: 1 });
+  assert.strictEqual(enviados[0].data.title, '¡Hola, Ana!');
+  assert.match(enviados[0].data.body, /2 revisões pendentes/);
+  assert.deepStrictEqual(ops, [['update', 'a', { ultimoEnvio: '2026-12-03' }], ['delete', 'b'], ['commit']]);
+});
