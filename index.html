@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1e0d33">
 <title>Hablemos</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -136,7 +137,8 @@ details.tr p{margin:0}
 .rec .ic{width:40px;height:40px;border-radius:12px;background:var(--c);flex:none;display:grid;place-items:center;font:700 16px Rubik,sans-serif;color:#fff}
 .rec a{color:var(--soft);font-weight:800;font-size:14px}
 .rev{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;background:linear-gradient(135deg,#ff5fa8,#c2185b);color:#2a0b22;border-radius:20px;padding:14px 16px}
-.rev b{display:block;font:700 18px Rubik,sans-serif}.rev .small{color:#3d0f2c}.rev .btn{background:#2a0b22;color:#fff;flex:none}
+.rev b{display:block;font:700 18px Rubik,sans-serif}.rev .small{color:#3d0f2c}.lem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.lem .btn{grid-column:1/-1}.lem input{color-scheme:dark}
+.rev .btn{background:#2a0b22;color:#fff;flex:none}
 .rev.zero{background:var(--card);color:var(--ink)}.rev.zero .small{color:var(--mut)}
 .selo{font-size:14px;color:var(--mut);max-width:34ch;margin:0 auto}.selo[data-st=ok]{color:var(--ok)}
 .mem{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}.mem b{display:block;font:700 28px Rubik,sans-serif}
@@ -757,7 +759,7 @@ async function flush(){
       pend.add(id)}}
   writing=false;selo();
   if(pend.size&&dbOK)wTimer=setTimeout(flush,4000)}
-function save(){const p=P();if(!p)return;p.upd=Date.now();localSave();agenda(p.id)}
+function save(){const p=P();if(!p)return;p.upd=Date.now();localSave();agenda(p.id);lemAgenda(p)}
 const podeRender=()=>!(L&&!L.res)&&!(F&&F.st&&F.st!=='idle')&&!(G&&G.fase==='ex'&&!G.res)&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
 function onRemote(snap){
   clearTimeout(loadT);let mudou=false;
@@ -909,7 +911,8 @@ function vInicio(){
   <p class="sec-t">Seu progresso</p>
   <div class="stack"><div class="li"><span>Frases</span><span class="num small">${nf}/${tf}</span><div class="meter"><i style="width:${nf/tf*100}%"></i></div></div>
   <div class="li"><span>Palavras</span><span class="num small">${nv}/${tv}</span><div class="meter"><i style="width:${nv/tv*100}%"></i></div></div>
-  <div class="li"><span>Gramática</span><span class="num small">${Object.keys(p.gram).length}/${GR.length} lições</span><div class="meter"><i style="width:${Object.keys(p.gram).length/GR.length*100}%"></i></div></div></div></div>`}
+  <div class="li"><span>Gramática</span><span class="num small">${Object.keys(p.gram).length}/${GR.length} lições</span><div class="meter"><i style="width:${Object.keys(p.gram).length/GR.length*100}%"></i></div></div></div>
+  ${cardLembrete(p)}</div>`}
 
 function itemTema(t,v){const ps=byT(t.id),n=ps.filter(a=>sabe(a.k)).length,d=ps.filter(a=>{const s=st(a.k);return s&&s.due<=hoje()}).length;
   return `<button class="item" data-act="abrir" data-v="${v}" data-t="${t.id}"><span class="sw" style="--c:${t.c}"></span><span class="tx"><b>${esc(t.nome)}</b>${t.sub?`<span class="small">${esc(t.sub)}</span>`:''}<span class="meter"><i style="width:${n/ps.length*100}%"></i></span><span class="small">${n} de ${ps.length}${d?` · <span style="color:var(--soft)">${d} para revisar</span>`:''}</span></span><span class="chev">›</span></button>`}
@@ -1166,6 +1169,97 @@ function vEvolucao(){
   <p class="sec-t">Últimas atividades</p>${p.ses.length?`<div class="stack">${p.ses.slice(-6).reverse().map(s=>`<div class="li"><span>${esc(s.t)}<br><span class="small">${esc(s.d.split('-').reverse().join('/'))}</span></span><span class="num">${s.ok}/${s.n}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma atividade ainda.</div>'}
   <p class="small" style="margin-top:16px">Aprendida: acertada pelo menos uma vez e ainda lembrada. Dominada: acertada em quatro revisões seguidas.</p></div>`}
 
+/* ================= LEMBRETES (notificação push via Firebase) ================= */
+const FBC=window.HABLEMOS_FIREBASE||{},FBV='13.4.0',FBURL=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
+const LEM_CFG=!!(FBC.apiKey&&FBC.projectId&&FBC.messagingSenderId&&FBC.appId&&FBC.vapidKey);
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INSTALADO=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!S.lem||typeof S.lem!=='object')S.lem={};
+let FBX=null,lemBusy=false,lemMsg='',lemT=0;const lemFila=new Set();
+const lemCfg=id=>S.lem[id]||{on:false,h:'19:00'};
+function lemSuporte(){
+  if(!LEM_CFG)return 'config';
+  if(IOS&&!INSTALADO)return 'ios';
+  if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window))return 'nao';
+  if(Notification.permission==='denied')return 'bloq';
+  return 'ok'}
+async function fb(){
+  if(FBX)return FBX;
+  const[A,M,U,D]=await Promise.all(['app','messaging','auth','firestore'].map(m=>import(FBURL(m))));
+  if(!(await M.isSupported()))throw Object.assign(new Error('Push não suportado'),{code:'nao'});
+  const app=A.initializeApp({apiKey:FBC.apiKey,authDomain:FBC.authDomain||FBC.projectId+'.firebaseapp.com',projectId:FBC.projectId,messagingSenderId:FBC.messagingSenderId,appId:FBC.appId});
+  const auth=U.getAuth(app);await auth.authStateReady();
+  if(!auth.currentUser)await U.signInAnonymously(auth);
+  const reg=await navigator.serviceWorker.ready;
+  FBX={M,D,db:D.getFirestore(app),msg:M.getMessaging(app),reg,uid:auth.currentUser.uid};return FBX}
+const lemToken=F=>F.M.getToken(F.msg,{vapidKey:FBC.vapidKey,serviceWorkerRegistration:F.reg});
+const lemRef=(F,id)=>F.D.doc(F.db,'lembretes',F.uid+'_'+id);
+/* último dia em que o perfil estudou: ganhou XP, fez sessão ou respondeu alguma frase */
+function ultimoEstudo(p){let u='';
+  for(const[d,x] of Object.entries(p.dias||{}))if(x>0&&d>u)u=d;
+  for(const s of p.ses||[])if(s.d>u)u=s.d;
+  for(const s of Object.values(p.srs||{}))if(s.t){const d=fmt(new Date(s.t));if(d>u)u=d}
+  return u}
+/* revisões por data de vencimento; as atrasadas entram como hoje */
+function revisoesPorDia(p){const ks=new Set(ALL.map(a=>a.k)),h=hoje(),r={};
+  for(const[k,s] of Object.entries(p.srs||{})){if(!ks.has(k))continue;const d=s.due<h?h:s.due;r[d]=(r[d]||0)+1}
+  return Object.fromEntries(Object.entries(r).sort().slice(0,100))}
+async function lemSync(p,F){
+  const c=lemCfg(p.id);if(!c.on||!S.lemTok)return;F=F||await fb();
+  const d={uid:F.uid,perfil:p.id,nome:String(p.nome).slice(0,20),token:S.lemTok,hora:c.h,
+    tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo').slice(0,60),
+    estudouEm:ultimoEstudo(p),revisoes:revisoesPorDia(p),upd:F.D.serverTimestamp()};
+  await F.D.setDoc(lemRef(F,p.id),d,{mergeFields:Object.keys(d)})}
+function lemDescarrega(){clearTimeout(lemT);const ids=[...lemFila];lemFila.clear();
+  ids.forEach(id=>{const p=S.perfis.find(x=>x.id===id);if(p)lemSync(p).catch(()=>{})})}
+function lemAgenda(p){if(!p||!lemCfg(p.id).on)return;lemFila.add(p.id);clearTimeout(lemT);lemT=setTimeout(lemDescarrega,2500)}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&lemFila.size)lemDescarrega()});
+async function lemAtivar(){
+  const p=P();if(!p||lemBusy)return;
+  const h=($('lemHora')&&$('lemHora').value)||lemCfg(p.id).h;
+  /* o pedido de permissão precisa sair direto do toque (exigência do iPhone) */
+  const perm=Notification.permission==='default'?Notification.requestPermission():Promise.resolve(Notification.permission);
+  lemBusy=true;lemMsg='';render();
+  try{
+    if(await perm!=='granted'){lemMsg='Sem permissão, não dá para avisar. Toque em Ativar de novo e escolha Permitir.';return}
+    const F=await fb(),tok=await lemToken(F);if(!tok)throw new Error('sem token');
+    S.lemTok=tok;S.lem[p.id]={on:true,h};await lemSync(p,F);localSave();
+    toast('Lembrete ativado para as '+h+'.')}
+  catch(e){console.error(e);S.lem[p.id]={on:false,h};localSave();
+    lemMsg=e&&e.code==='nao'?'Este navegador não recebe notificações.':'Não consegui ativar agora. Confira a internet e tente de novo.'}
+  finally{lemBusy=false;render()}}
+async function lemDesativar(){
+  const p=P();if(!p||lemBusy)return;lemBusy=true;lemMsg='';render();
+  try{const F=await fb();await F.D.deleteDoc(lemRef(F,p.id));S.lem[p.id]={...lemCfg(p.id),on:false};localSave();toast('Lembrete desligado.')}
+  catch(e){console.error(e);lemMsg='Não consegui desligar agora. Confira a internet e tente de novo.'}
+  finally{lemBusy=false;render()}}
+function lemHora(v){const p=P();if(!p||!/^\d\d:\d\d$/.test(v))return;const c=lemCfg(p.id);S.lem[p.id]={...c,h:v};localSave();
+  if(c.on){lemSync(p).then(()=>toast('Lembrete mudado para as '+v+'.')).catch(()=>toast('Não consegui salvar o horário. Confira a internet.'))}}
+function lemApagarPerfil(id){const c=S.lem[id];delete S.lem[id];if(c&&c.on)fb().then(F=>F.D.deleteDoc(lemRef(F,id))).catch(()=>{})}
+/* ao abrir o app: renova o token (ele pode mudar) e atualiza revisões e estudo */
+async function lemIniciar(){
+  const ids=Object.keys(S.lem).filter(id=>S.lem[id].on&&S.perfis.some(p=>p.id===id));
+  if(!ids.length||lemSuporte()!=='ok'||Notification.permission!=='granted')return;
+  try{const F=await fb(),tok=await lemToken(F);if(tok&&tok!==S.lemTok){S.lemTok=tok;localSave()}
+    for(const id of ids)await lemSync(S.perfis.find(p=>p.id===id),F)}catch(e){console.warn('lembretes',e)}}
+setTimeout(lemIniciar,1500);
+function cardLembrete(p){
+  const su=lemSuporte(),c=lemCfg(p.id);let corpo;
+  if(su==='config')corpo='<p class="small" style="margin:0">Os lembretes ainda não foram configurados neste site.</p>';
+  else if(su==='ios')corpo='<p style="margin:0">No iPhone, o lembrete só funciona com o Hablemos na tela de início.</p><p class="small" style="margin:6px 0 0">No Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra o app pelo ícone e ative aqui.</p>';
+  else if(su==='nao')corpo='<p class="small" style="margin:0">Este navegador não recebe notificações. No Android, use o Chrome.</p>';
+  else if(su==='bloq')corpo=`<p style="margin:0">As notificações estão bloqueadas para o Hablemos.</p><p class="small" style="margin:6px 0 0">${IOS?'Libere em Ajustes → Notificações → Hablemos.':'Libere tocando no cadeado ao lado do endereço, ou em Configurações → Apps → Hablemos → Notificações.'} Depois volte aqui.</p>`;
+  else corpo=`<p class="small" style="margin:0 0 10px">${c.on?`Ligado neste aparelho. Às <b>${esc(c.h)}</b>, se você ainda não tiver estudado, chega um aviso com quantas revisões estão pendentes.`:'Escolha um horário. Se você ainda não tiver estudado até lá, o Hablemos te avisa com quantas revisões estão pendentes.'}</p>
+  <div class="lem"><label for="lemHora" class="small">Horário</label><input id="lemHora" type="time" value="${esc(c.h)}" ${lemBusy?'disabled':''}>
+  <button class="btn ${c.on?'ghost':'pk'}" data-act="${c.on?'lemDesativar':'lemAtivar'}" ${lemBusy?'disabled':''}>${lemBusy?'Aguarde…':c.on?'Desligar':'Ativar lembrete'}</button></div>`;
+  return `<p class="sec-t">Lembrete diário</p><div class="card">${corpo}${lemMsg?`<p class="small" role="alert" style="margin:10px 0 0;color:var(--amber)">${esc(lemMsg)}</p>`:''}</div>`}
+/* abrir pelo toque na notificação: entra direto no perfil */
+function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return false;
+  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;AA=null;return true}
+{const q=new URLSearchParams(location.search).get('perfil');if(q){abrirPerfil(q);history.replaceState(null,'',location.pathname)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
+  if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
+
 /* ================= RENDER ================= */
 function render(focar){
   SAY=[];const r=$('root');
@@ -1202,7 +1296,7 @@ function act(a,d,el){
     const novoP=!PE.id;PE=null;if(novoP){S.atualId=p.id;chosen=true;pickMode='lista';view='inicio';localSave()}up=true;break}
   case 'peApagar':PE.apagar=true;break;
   case 'peApagarNao':PE.apagar=false;break;
-  case 'peApagarSim':{const id=PE.id;S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
+  case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     localSave();pend.delete(id);if(DB&&dbOK){try{DB.doc('perfis/'+id).delete().catch(()=>{})}catch(e){}}PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
   case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;L=null;Q=null;G=null;up=true;break;
@@ -1262,10 +1356,13 @@ function act(a,d,el){
   case 'fprox':pararMic();F.i++;F.res=null;F.txt='';F.parc='';F.st='idle';
     if(F.i>=F.items.length){const t=TH.find(x=>x.id===F.tid);P().ses.push({d:hoje(),t:'Fala: '+(t?t.nome:'mistura'),ok:F.ok,n:F.items.length,ts:Date.now()});save()}break;
   case 'sairf':pararMic();F=null;up=true;break;
+  case 'lemAtivar':lemAtivar();return;
+  case 'lemDesativar':lemDesativar();return;
   default:return}
   render(focar);if(up)window.scrollTo({top:0})}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;act(el.dataset.act,el.dataset,el)});
+document.addEventListener('change',e=>{if(e.target.id==='lemHora')lemHora(e.target.value)});
 document.addEventListener('input',e=>{if(e.target.id==='peNome'&&PE){PE.nome=e.target.value;const t=document.querySelector('.pe-nome');if(t)t.textContent=e.target.value.trim()||'Seu nome'}});
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;

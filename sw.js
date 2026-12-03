@@ -1,5 +1,5 @@
-const CACHE = 'hablemos-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
+const CACHE = 'hablemos-v2';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -26,4 +26,29 @@ self.addEventListener('fetch', e => {
       return hit || net;
     }));
   }
+});
+
+// Lembrete diário: a função agendada manda uma mensagem do Firebase Cloud Messaging
+self.addEventListener('push', e => {
+  let j = {};
+  try { j = e.data ? e.data.json() : {}; } catch (_) { j = { data: { body: e.data && e.data.text() } }; }
+  const d = j.data || {}, n = j.notification || {};
+  const perfil = d.perfil || '';
+  e.waitUntil(self.registration.showNotification(n.title || d.title || 'Hablemos', {
+    body: n.body || d.body || 'Hora de praticar espanhol!',
+    icon: new URL('icons/icon-192.png', self.registration.scope).href,
+    tag: 'lembrete-' + perfil,
+    renotify: true,
+    data: { perfil, url: new URL(perfil ? './?perfil=' + encodeURIComponent(perfil) : './', self.registration.scope).href }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const { perfil, url } = e.notification.data || {};
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ tipo: 'abrir', perfil }); return c.focus(); }
+    return self.clients.openWindow(url || self.registration.scope);
+  }));
 });

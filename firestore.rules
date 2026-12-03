@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Um cadastro de lembrete por aparelho e perfil: id = <uid anônimo>_<perfil>.
+    // Cada aparelho só cria, muda e apaga os próprios. Só a função (Admin SDK) lê todos.
+    match /lembretes/{id} {
+      function valido(d) {
+        return d.keys().hasOnly(['uid', 'perfil', 'nome', 'token', 'hora', 'tz', 'estudouEm', 'revisoes', 'upd', 'ultimoEnvio'])
+          && d.keys().hasAll(['uid', 'perfil', 'nome', 'token', 'hora', 'tz', 'estudouEm', 'revisoes', 'upd'])
+          && d.uid == request.auth.uid
+          && id == request.auth.uid + '_' + d.perfil
+          && d.perfil is string && d.perfil.size() <= 40
+          && d.nome is string && d.nome.size() <= 20
+          && d.token is string && d.token.size() <= 4096
+          && d.hora is string && d.hora.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          && d.tz is string && d.tz.size() <= 60
+          && d.estudouEm is string && d.estudouEm.size() <= 10
+          && d.revisoes is map && d.revisoes.size() <= 100
+          && d.upd == request.time;
+      }
+      allow create: if request.auth != null && valido(request.resource.data)
+        && !('ultimoEnvio' in request.resource.data);
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && valido(request.resource.data)
+        && request.resource.data.get('ultimoEnvio', null) == resource.data.get('ultimoEnvio', null);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}
