@@ -14,6 +14,14 @@ ART.forEach(a => { (a.p || []).forEach(x => add(x[0], 'leitura')); (a.g || []).f
 add(AR.intro[0], 'argentina'); add(AR.cap.intro[0], 'argentina');
 AR.hist.forEach(x => add(x[1], 'argentina')); AR.cur.forEach(x => add(x[0], 'argentina'));
 AR.habla.forEach(x => add(x[0], 'argentina')); [...AR.cap.lugares, ...AR.dest].forEach(x => add(x[3], 'argentina'));
+// diálogo da Argentina: falas do personagem, reações, abertura, fim e vocabulário
+const DLG = new Function(readFileSync(new URL('../dialogos.js', import.meta.url), 'utf8') + '\nreturn DIALOGOS;')();
+DLG.filter(d => d.pais === 'argentina').forEach(d => {
+  add(d.intro[0], 'dialogo'); add(d.fim[0], 'dialogo');
+  Object.values(d.reacoes).forEach(r => add(r[0], 'dialogo'));
+  d.passos.forEach(ps => { add(ps.fala[0], 'dialogo'); ps.ops.forEach(o => o.reacao && add(o.reacao[0], 'dialogo')); });
+  d.vocab.forEach(v => add(v[0], 'dialogo'));
+});
 GR.forEach(g => { g.exp.forEach(e => { if (e[0] === 'ex') add(e[1], 'gramatica'); }); g.ex.forEach(e => add(e[0].replace('___', e[2]), 'gramatica')); });
 const m = new Map(); o.forEach(([t, c]) => { if (!m.has(t)) m.set(t, c); });
 console.log(JSON.stringify([...m].map(([texto, cat]) => ({ texto, cat }))));

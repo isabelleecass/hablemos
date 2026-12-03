@@ -48,6 +48,14 @@ oferecido ao criar um perfil e pode ser refeito em **Evolução** ou em **Editar
 etapas puladas aparecem na trilha como "Concluída pelo teste": não contam como frases
 aprendidas nem mexem nas revisões.
 
+### Diálogos
+
+Seis conversas em [`dialogos.js`](dialogos.js), com as regras de pontuação no começo do
+arquivo. Os cenários e os avatares estão em `ilustracoes.js`. A melhor nota de cada diálogo
+fica no perfil, dentro do campo `gram` com o nome `dlg-<id>`, que as regras do Firestore já
+aceitam. O diálogo da Argentina tem áudio gravado com a voz Daniela; os outros usam a voz do
+aparelho com o sotaque do país.
+
 ### Aba América Latina
 
 Tem 18 países. Os textos de cada país ficam em [`paises.js`](paises.js) e os desenhos em

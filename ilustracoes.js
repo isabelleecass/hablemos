@@ -307,5 +307,35 @@ nicaragua: {
   'San Juan del Sur': () => ceu('#9fd2f5', '#e8f5fd') + P('M0 120V60q40 -30 80 -10v70z', '#4f8a4a') + P('M140 120V50q40 -16 60 10v60z', '#3f7a3f') + cristo(170, 22, .6) + mar(70, '#2f7fc4') + barco(100, 92, '#fff', '#e94f64') + barco(60, 104, '#f5c518'),
 },
 };
-return { D, bandeira };
+
+/* ---------- Diálogos: cenários (200x120) e avatares (64x64) ---------- */
+const mesa = (x, base, c = '#fff') => E(x, base - 14, 14, 3, c) + R(x - 1.5, base - 14, 3, 14, '#6b4a2a') + R(x - 18, base - 10, 3, 10, '#6b4a2a') + R(x + 15, base - 10, 3, 10, '#6b4a2a') + R(x - 20, base - 16, 6, 3, '#e94f64') + R(x + 14, base - 16, 6, 3, '#e94f64');
+const luzinhas = (y, W = 200) => L(`M0 ${y}q${W / 4} 14 ${W / 2} 0t${W / 2} 0`, '#333', 1) + rep(14, i => { const x = 7 + i * W / 14, yy = y + Math.sin((x / W) * Math.PI * 2) * 7 * (x < W / 2 ? 1 : -1) * -1 + 4; return C(x, yy + 3, 2.6, ['#ffd24a', '#ff8ab8', '#8fe8ff', '#b6ff8a'][i % 4]) + C(x, yy + 3, 6, '#ffd24a', ' opacity=".18"'); });
+const cuia = (x, base) => P(`M${x - 6} ${base - 12}q0 12 6 12q6 0 6 -12z`, '#8a5a2a') + E(x, base - 12, 6, 2, '#5a8a2a') + L(`M${x + 2} ${base - 12}l4 -10`, '#ccc', 1.6);
+const arara = (x, base, cores) => L(`M${x} ${base}v-40M${x + 60} ${base}v-40M${x - 2} ${base - 40}h64`, '#777', 2) + rep(6, i => P(`M${x + 4 + i * 10} ${base - 40}l-3 4v22h10v-22l-3 -4z`, cores[i % cores.length]));
+const DLG = {
+  'lima-restaurante': () => ceu('#9fd2f5', '#e8f5fd') + mar(40, '#3b7fb6') + R(0, 34, 200, 6, '#d9d2c4') + R(110, 20, 90, 70, '#2fb6a8') + R(110, 20, 90, 8, '#e94f64') + R(122, 36, 22, 24, '#f5c518') + R(156, 36, 30, 54, '#6b4a2a') + R(152, 30, 38, 5, '#fff') + `<text x="155" y="34" font-size="5" font-family="sans-serif" font-weight="700" fill="#e94f64">CEVICHERÍA</text>` + chao(90, '#cbbfa8') + mesa(40, 106) + mesa(90, 112) + P('M28 74l12 -12l12 12z', '#ff8a3a') + L('M40 74v18', '#6b4a2a', 1.5) + E(90, 96, 6, 2, '#fff') + C(88, 95, 2, '#ff9a6a'),
+  'bogota-direcciones': () => ceu('#bfe3f7', '#f1f9fe') + serra([[0, 50], [50, 24], [110, 44], [160, 18], [200, 36]], '#3f8a4a') + casasCor(98, [['#f5c518', 2, 38, 46], ['#2fa4d9', 40, 40, 54], ['#e94f64', 80, 38, 46], ['#3aa45f', 118, 40, 52], ['#f08a24', 158, 42, 46]], '#b0583a') + pedras(98) + pessoa(150, 112, '#7a3a8a', 1.6),
+  'buenosaires-hotel': () => R(0, 0, 200, 120, '#5a2e3a') + R(0, 0, 200, 8, '#3d1a26') + rep(6, i => R(8 + i * 34, 16, 18, 50, '#6d3a48')) + L('M100 0v18', '#d9b25a', 1) + P('M84 18h32l-6 12h-20z', '#e0b030') + rep(5, i => C(86 + i * 7, 32, 2.4, '#fff6c8')) + C(100, 28, 18, '#fff6c8', ' opacity=".15"') + chao(96, '#3a1e28') + R(30, 72, 140, 26, '#8a5a3a') + R(26, 68, 148, 6, '#a0704a') + C(100, 56, 7, '#e9b98a') + P('M90 70q10 -12 20 0z', '#222') + P('M93 50q7 -8 14 0v-3q-7 -6 -14 0z', '#3a2a1a') + R(98, 63, 4, 4, '#e94f64') + R(130, 62, 14, 6, '#e0b030') + R(150, 60, 6, 8, '#2f6fb8'),
+  'mexico-ropa': () => R(0, 0, 200, 120, '#fbe3c8') + papelPicado(6, 200, ['#e94f64', '#f5c518', '#2fa4d9', '#3aa45f', '#ff6fb5', '#9d4edd']) + papelPicado(22, 200, ['#3aa45f', '#ff6fb5', '#f5c518', '#2fa4d9']) + chao(100, '#d9a86a') + arara(14, 98, ['#e94f64', '#2fa4d9', '#f5c518', '#9d4edd', '#3aa45f', '#ff8a3a']) + arara(124, 98, ['#ff6fb5', '#3aa45f', '#f08a24', '#2fa4d9', '#e94f64', '#f5c518']) + R(88, 56, 26, 44, '#c9a27a') + R(90, 58, 22, 40, '#e8f5fd', ' opacity=".7"') + pessoa(100, 112, '#e94f64', 1.6),
+  'santiago-medico': () => R(0, 0, 200, 120, '#eef3f6') + R(108, 14, 80, 56, '#7a8a9a') + ceu('#9fd2f5', '#e8f5fd', 76, 52).replace('<rect width="76" height="52"', '<rect x="110" y="16" width="76" height="52"') + P('M110 68l18 -26l12 12l18 -30l28 44z', '#8a8aa8') + P('M152 24l6 -0l-3 -0zM158 24l6 8h-12z', '#fff') + L('M148 16v52M110 42h76', '#7a8a9a', 2) + chao(92, '#cfd8dc') + R(20, 74, 90, 8, '#b0bec5') + R(26, 82, 6, 20, '#90a4ae') + R(98, 82, 6, 20, '#90a4ae') + C(58, 46, 8, '#c98a5a') + P('M44 74q14 -22 28 0z', '#fff') + P('M51 40q7 -10 15 0v6q-8 -6 -15 0z', '#5a3a2a') + L('M53 58q5 8 10 0', '#2f6fb8', 1.5) + R(78, 64, 18, 10, '#fff') + L('M82 68h10M82 71h7', '#9ab', 1),
+  'montevideo-fiesta': () => ceu('#1f1a4a', '#4a3a7a') + rep(10, i => C(10 + i * 20, 10 + (i * 7) % 24, .9, '#fff')) + luzinhas(18) + chao(88, '#8a6a5a') + R(0, 84, 200, 6, '#6a4a3a') + pessoa(40, 108, '#e94f64', 1.8) + pessoa(70, 110, '#2fa4d9', 1.8) + pessoa(140, 108, '#3aa45f', 1.8) + pessoa(166, 110, '#f5c518', 1.8) + cuia(104, 104) + R(96, 104, 16, 3, '#5a3a2a'),
+};
+/* avatar: pele, cabelo, roupa e um detalhe de cada personagem */
+const rosto = (pele, cab, tipo) => {
+  const fundo = { curto: '', longo: P('M15 30q-2 22 4 30h42q6 -8 4 -30z', cab), coque: C(40, 12, 7, cab), cacheado: rep(9, i => C(20 + (i % 3) * 20 + (i > 5 ? 0 : 0), 20 + Math.floor(i / 3) * 10, 9, cab)), tranca: P('M52 30q8 18 2 34l-5 -1q5 -16 -2 -30z', cab) }[tipo] || '';
+  const topo = { curto: P('M24 28q0 -16 16 -16t16 16q-8 -6 -16 -6t-16 6z', cab), longo: P('M22 30q0 -18 18 -18t18 18q-10 -8 -18 -8t-18 8z', cab), coque: P('M24 28q0 -14 16 -14t16 14q-8 -6 -16 -6t-16 6z', cab), cacheado: '', tranca: P('M23 29q0 -17 17 -17t17 17q-9 -7 -17 -7t-17 7z', cab) }[tipo] || '';
+  return fundo + C(40, 32, 14, pele) + topo + C(35, 33, 1.6, '#2a1a10') + C(45, 33, 1.6, '#2a1a10') + P('M35 39q5 4 10 0', 'none', ' stroke="#8a3a2a" stroke-width="1.6" stroke-linecap="round"') + C(31, 37, 2.2, '#ff8a8a', ' opacity=".35"') + C(49, 37, 2.2, '#ff8a8a', ' opacity=".35"');
+};
+const ombros = (c) => P('M14 64q0 -16 26 -16t26 16z', c);
+const AV = {
+  'lima-restaurante': () => C(40, 40, 40, '#2fb6a8') + ombros('#222') + P('M32 48h16l-8 10z', '#fff') + P('M35 50l5 3l5 -3v4l-5 -2l-5 2z', '#e94f64') + rosto('#b07a4a', '#1a1a1a', 'curto') + L('M30 44q10 4 20 0', '#1a1a1a', 2),
+  'bogota-direcciones': () => C(40, 40, 40, '#f5c518') + ombros('#b04a6a') + rep(4, i => L(`M${18 + i * 12} 56l6 8`, ['#f5c518', '#2fa4d9', '#3aa45f', '#fff'][i], 2)) + rosto('#d9a07a', '#b9b2a6', 'coque') + L('M30 28q4 -2 6 0M44 28q4 -2 6 0', '#b9b2a6', 1),
+  'buenosaires-hotel': () => C(40, 40, 40, '#5d2a8c') + ombros('#2a2a3a') + P('M34 48h12l-6 6z', '#fff') + P('M39 50h2l1 12h-4z', '#2f6fb8') + rosto('#e9b98a', '#3a2a1a', 'curto') + P('M30 38q10 14 20 0q-2 8 -10 8t-10 -8z', '#3a2a1a', ' opacity=".55"'),
+  'mexico-ropa': () => C(40, 40, 40, '#ff6fb5') + ombros('#fff') + rep(5, i => C(24 + i * 8, 56, 2.2, ['#e94f64', '#2fa4d9', '#f5c518', '#3aa45f', '#9d4edd'][i])) + rosto('#c98a5a', '#1a1a1a', 'tranca') + C(27, 20, 3, '#e94f64') + C(31, 17, 2.2, '#f5c518'),
+  'santiago-medico': () => C(40, 40, 40, '#8fd8f5') + ombros('#fff') + P('M34 48l6 10l6 -10', 'none', ' stroke="#9ab" stroke-width="1.4"') + P('M28 52q-2 10 6 10', 'none', ' stroke="#555" stroke-width="2"') + C(34, 62, 2, '#555') + rosto('#e9b98a', '#6a3a1a', 'longo') + C(35, 33, 4, 'none', ' stroke="#333" stroke-width="1.2"') + C(45, 33, 4, 'none', ' stroke="#333" stroke-width="1.2"') + L('M39 33h2', '#333', 1.2),
+  'montevideo-fiesta': () => C(40, 40, 40, '#3aa45f') + ombros('#f5c518') + rosto('#e0a878', '#8a4a1a', 'cacheado') + cuia(58, 64),
+};
+
+return { D, bandeira, DLG, AV };
 })();

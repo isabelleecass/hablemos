@@ -10,6 +10,7 @@
 <script src="paises.js"></script>
 <script src="ilustracoes.js"></script>
 <script src="nivelamento.js"></script>
+<script src="dialogos.js"></script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -174,6 +175,16 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .nvres{display:flex;gap:12px;align-items:center}.nvres>div{display:grid;gap:2px}.nvmini{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:linear-gradient(135deg,#ff5fa8,#b388ff);color:#fff}
 .confete{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confete i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:2px;background:var(--c);transform:rotate(var(--r));opacity:0}
 @media(prefers-reduced-motion:no-preference){.confete i{animation:cai 2.6s ease-in var(--d) 2 forwards}@keyframes cai{0%{opacity:1;transform:translateY(0) rotate(var(--r))}100%{opacity:0;transform:translateY(90vh) rotate(calc(var(--r) + 540deg))}}}
+.dgc{display:block;width:100%;border:0;padding:0;background:var(--card);border-radius:20px;overflow:hidden;text-align:left;color:inherit;font:inherit}.dgc svg{display:block;width:100%;height:auto;aspect-ratio:200/105}.dgc .in{display:grid;gap:4px;padding:12px 14px 14px}.dgc .tag svg{width:16px;height:11px;display:inline;vertical-align:-1px;border-radius:2px}
+.stars i{font-style:normal;color:rgba(255,255,255,.22);font-size:15px;letter-spacing:1px}.stars i.on{color:#ffc93c}.dgfim .stars i{font-size:34px}
+.dghero svg{display:block;width:100%;height:170px;border-radius:20px}.dgquem{display:flex;gap:12px;align-items:center;text-align:left;margin:10px 0}.dgquem>div{display:grid}.dgav{flex:none;border-radius:50%}
+.dgpais{margin-bottom:12px}.dgpais .dgav{margin-right:2px}
+.chat{display:flex;flex-direction:column;gap:12px;padding-bottom:6px}.msg{display:flex;gap:8px;max-width:88%}.msg.p{align-self:flex-start}.msg.eu{align-self:flex-end;flex-direction:column;align-items:flex-end}.msg .who{align-self:flex-end;margin-bottom:30px}
+.msg .nm{display:block;margin:0 0 3px 4px}.bub{padding:10px 14px;border-radius:18px;font-weight:700;line-height:1.35;background:var(--card2)}.msg.p .bub{border-bottom-left-radius:6px}
+.msg.eu .bub{border-bottom-right-radius:6px;background:#5d2a8c}.msg.eu .bub.natural{background:#1f7a52}.msg.eu .bub.estranha{background:#8a6a12}.msg.eu .bub.errada{background:#9a2a62}
+.trd{display:block;font-weight:400;font-size:14px;opacity:.85;margin-top:4px}.bacts{display:flex;gap:8px;align-items:center;margin-top:4px}.bacts.r{justify-content:flex-end}.lnk{border:0;background:none;color:var(--soft);font:inherit;font-size:13px;text-decoration:underline;padding:4px}
+.dgfb{max-width:100%;margin-top:6px;padding:10px 12px;border-radius:14px;display:grid;gap:2px;text-align:left}.dgfb.natural{background:rgba(52,208,140,.16)}.dgfb.natural b{color:var(--ok)}.dgfb.estranha{background:rgba(255,201,60,.16)}.dgfb.estranha b{color:#ffc93c}.dgfb.errada{background:rgba(255,95,168,.15)}.dgfb.errada b{color:var(--pink)}
+.narr{text-align:center;font-style:italic;margin:6px 0;display:grid;gap:4px;justify-items:center}.dgops{display:grid;gap:8px;margin-top:14px}.dgops .opt{font-size:16px}.dgfim{margin-top:16px}
 .dtf{font-weight:800;font-size:19px;line-height:1.5;margin:10px 0 4px}.dt-ok{color:var(--ok)}.dt-no{color:var(--pink);text-decoration:underline}.dt-acento{color:var(--pink);text-decoration:underline dotted}.dt-falta{color:#9a93ad}.dtleg span{font-weight:800}
 .heard{min-height:26px;font-weight:800;margin:10px 0 0}.wok{color:var(--ok)}.wno{color:var(--pink);text-decoration:underline}
 .qa i svg{display:block}
@@ -691,7 +702,7 @@ const meu=id=>S.meus.includes(id);
 const P=()=>S.perfis.find(p=>p.id===S.atualId);
 const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 localSave();
-let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,AA=null,arSec='dados',SAY=[],toastT=0;
+let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
 /* ================= NUVEM (Firebase Firestore) =================
    Cada perfil fica em localStorage (funciona sem internet) e em
@@ -744,7 +755,7 @@ function agenda(id){if(!S.fam)return;if(!S.pend.includes(id)){S.pend.push(id);lo
   if(!FB_OK)return;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
 function tirarLocal(id){S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
   if(S.lem&&S.lem[id])lemApagarPerfil(id);
-  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;toast('Este perfil foi apagado em outro aparelho.')}}}
+  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;toast('Este perfil foi apagado em outro aparelho.')}}}
 async function flush(){
   if(writing||!S.fam||!FB_OK||!S.pend.length)return;
   if(!navigator.onLine){nuvem='offline';selo();return}
@@ -889,6 +900,7 @@ function bl(es,pt){const m=S.lang;
   const e=`<p class="tes" lang="es">${say(es)}<span>${esc(es)}</span></p>`;
   return m==='es'?e+`<details class="tr"><summary>Ver em português</summary><p>${esc(pt)}</p></details>`:e+`<p class="tpt">${esc(pt)}</p>`}
 const langSeg=()=>`<div class="seg">${[['ambos','Español + Português'],['es','Só español'],['pt','Só português']].map(([k,t])=>`<button data-act="lang" data-v="${k}" aria-pressed="${S.lang===k}">${t}</button>`).join('')}</div>`;
+const DLGICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v7H8l-3 3v-3H3z"/><path d="M14 9h7v7h-2v3l-3-3h-4v-3"/></svg>';
 const DITICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16"/><path d="M15 19l5-5-2-2-5 5v2z"/></svg>';
 const KEYS=()=>`<div class="keys">${['á','é','í','ó','ú','ñ','¿','¡'].map(c=>`<button data-act="ac" data-c="${c}" aria-label="Inserir ${c}">${c}</button>`).join('')}</div>`;
 
@@ -989,6 +1001,7 @@ function vInicio(){
   <p class="sec-t">Atalhos</p>
   <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">${SR?'fale e confira':'ouvir e repetir'}</span></b></button>
   <button data-act="ditado" data-t="mix"><i>${DITICO}</i><b>Ditado<br><span class="small">ouça e escreva</span></b></button>
+  <button data-act="tab" data-v="dialogos"><i>${DLGICO}</i><b>Diálogos<br><span class="small">${DIALOGOS.filter(d=>melhorDg(p,d.id)!=null).length} de ${DIALOGOS.length} conversas</span></b></button>
   <button data-act="quiz" data-t="mix"><i>Q</i><b>Quiz rápido<br><span class="small">8 perguntas</span></b></button>
   <button data-act="ler" data-v="${art.id}"><i>L</i><b>Leitura do dia<br><span class="small">${esc(art.es)}</span></b></button>
   <button data-act="tab" data-v="estudar" data-s="trilha"><i>A1</i><b>Trilha por nível<br><span class="small">você está no ${nv0}</span></b></button>
@@ -997,7 +1010,7 @@ function vInicio(){
   <p class="sec-t">Seu progresso</p>
   <div class="stack"><div class="li"><span>Frases</span><span class="num small">${nf}/${tf}</span><div class="meter"><i style="width:${nf/tf*100}%"></i></div></div>
   <div class="li"><span>Palavras</span><span class="num small">${nv}/${tv}</span><div class="meter"><i style="width:${nv/tv*100}%"></i></div></div>
-  <div class="li"><span>Gramática</span><span class="num small">${Object.keys(p.gram).length}/${GR.length} lições</span><div class="meter"><i style="width:${Object.keys(p.gram).length/GR.length*100}%"></i></div></div></div>
+  <div class="li"><span>Gramática</span><span class="num small">${gramN(p)}/${GR.length} lições</span><div class="meter"><i style="width:${gramN(p)/GR.length*100}%"></i></div></div></div>
   ${cardLembrete(p)}</div>`}
 
 function itemTema(t,v){const ps=byT(t.id),n=ps.filter(a=>sabe(a.k)).length,d=ps.filter(a=>{const s=st(a.k);return s&&s.due<=hoje()}).length;
@@ -1195,6 +1208,72 @@ function vFala(){const n=F.items.length;
 
 
 
+
+/* ================= DIÁLOGOS ================= */
+/* regras no começo de dialogos.js. A melhor nota de cada diálogo fica em p.gram['dlg-<id>']
+   (mapa de números que a nuvem já aceita e que junta os aparelhos pelo maior valor) */
+const DLGK=id=>'dlg-'+id;
+const gramN=p=>Object.keys(p.gram).filter(k=>!k.startsWith('dlg-')).length;
+const PONTOS={natural:3,estranha:1,errada:0};
+const dgMax=d=>d.passos.length*3;
+const estrelas=pts=>pts>=18?3:pts>=12?2:1;
+const melhorDg=(p,id)=>p.gram[DLGK(id)];
+const estrelasTxt=n=>`<span class="stars" aria-label="${n} de 3 estrelas">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">★</i>`).join('')}</span>`;
+const paisDe=d=>PAISES.find(x=>x.id===d.pais)||PAISES[0];
+const dgVoz=()=>DG?paisDe(DIALOGOS.find(x=>x.id===DG.id)).voz:'';
+const dgCena=(d,cls='')=>`<svg class="${cls}" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ILU_AL.DLG[d.id]?ILU_AL.DLG[d.id]():''}</svg>`;
+const dgAv=(d,sz=40)=>`<svg class="dgav" width="${sz}" height="${sz}" viewBox="0 0 80 80" aria-hidden="true">${ILU_AL.AV[d.id]?ILU_AL.AV[d.id]():''}</svg>`;
+function dgCard(d){const p=P(),b=melhorDg(p,d.id),pa=paisDe(d);
+  return `<button class="dgc" data-act="dgAbrir" data-v="${d.id}">${dgCena(d)}<span class="in"><span><span class="tag">${d.nivel}</span><span class="tag">${ILU_AL.bandeira(pa.id)} ${esc(pa.nome)}</span></span><b lang="es">${esc(d.titulo)}</b><span class="small">${esc(d.tituloPt)} · com ${esc(d.personagem.nome)}, ${esc(d.personagem.papel)}</span>
+  <span class="small">${b!=null?estrelasTxt(estrelas(b))+` melhor nota: ${b} de ${dgMax(d)}`:'ainda não feito'}</span></span></button>`}
+const vDialogos=()=>bar('Diálogos','tabInicio')+`<div class="scr"><p class="small" style="margin:0 0 14px">Conversas em situações reais. Escolha a resposta mais natural: o que um nativo diria vale 3 pontos.</p><div class="stack">${DIALOGOS.map(dgCard).join('')}</div></div>`;
+function dgAbrir(id){const d=DIALOGOS.find(x=>x.id===id);if(!d)return;
+  DG={id,fase:'intro',i:0,log:[],ops:d.passos.map(ps=>shuf(ps.ops.map((o,k)=>k))),res:null,pts:0,tr:{}};L=null;Q=null;G=null;F=null;DT=null;NV=null}
+const dgD=()=>DIALOGOS.find(x=>x.id===DG.id);
+function dgFala(es,pt){DG.log.push({q:'p',es,pt});falar(es,false,dgVoz())}
+function dgEscolher(k){const d=dgD(),ps=d.passos[DG.i],o=ps.ops[k];
+  DG.log.push({q:'eu',es:o.es,pt:o.pt,tipo:o.tipo,porque:o.porque});DG.pts+=PONTOS[o.tipo]||0;DG.res={k};
+  const r=o.reacao||(o.tipo!=='natural'?d.reacoes[o.tipo]:null);
+  if(r)dgFala(r[0],r[1])}
+function dgSeguir(){const d=dgD();DG.i++;DG.res=null;
+  if(DG.i<d.passos.length){const f=d.passos[DG.i].fala;dgFala(f[0],f[1]);return}
+  DG.fase='fim';const p=P(),xp=DG.pts*2;DG.xp=xp;DG.antes=melhorDg(p,d.id);
+  p.gram[DLGK(d.id)]=Math.max(p.gram[DLGK(d.id)]||0,DG.pts);
+  p.ses.push({d:hoje(),t:('Diálogo: '+d.tituloPt).slice(0,40),ok:DG.pts,n:dgMax(d),ts:Date.now()});
+  if(xp)ganhar(xp);else save();
+  falar(d.fim[0],false,dgVoz())}
+const TIPO_DG={natural:['Natural','É o que um nativo diria.'],estranha:['Estranha','Está certa, mas soa formal demais ou traduzida.'],errada:['Errada','É portunhol: mistura de português com espanhol.']};
+function vDialogo(){const d=dgD(),n=d.passos.length,pa=paisDe(d);
+  const topo=`<div class="top"><button class="back" data-act="dgSair" aria-label="Sair">✕</button><div class="pbar"><i style="width:${DG.fase==='fim'?100:DG.fase==='intro'?0:Math.min(1,(DG.i+(DG.res?1:0))/n)*100}%"></i></div><span class="small num">${DG.fase==='intro'?0:Math.min(DG.i+1,n)}/${n}</span></div>`;
+  if(DG.fase==='intro')return topo+`<div class="scr"><div class="dghero">${dgCena(d)}</div>
+    <div class="lc" style="margin-top:12px"><span class="step">${d.nivel} · ${esc(pa.nome)}</span><p class="big" lang="es" style="margin-bottom:2px">${esc(d.titulo)}</p><p class="small" style="margin-top:0">${esc(d.tituloPt)}</p>
+    <div class="dgquem">${dgAv(d,56)}<div><b>${esc(d.personagem.nome)}</b><span class="small">${esc(d.personagem.papel)}</span></div></div>
+    <div class="para" style="text-align:left">${bl(...d.intro)}</div>
+    <p class="small">Escolha a resposta mais natural. Natural vale 3 pontos, estranha vale 1 e errada vale 0.</p>
+    <button class="btn pk wide" data-act="dgComecar">Começar a conversa</button></div></div>`;
+  const bal=(m,idx)=>{
+    if(m.q==='p')return `<div class="msg p"><div class="who">${dgAv(d,36)}</div><div><span class="small nm">${esc(d.personagem.nome)}</span><div class="bub" lang="es">${esc(m.es)}${DG.tr[idx]?`<span class="trd">${esc(m.pt)}</span>`:''}</div>
+      <div class="bacts">${say(m.es,1)}<button class="lnk" data-act="dgTr" data-v="${idx}">${DG.tr[idx]?'Esconder tradução':'Ver tradução'}</button></div></div></div>`;
+    if(m.q==='eu')return `<div class="msg eu"><div class="bub ${m.tipo}" lang="es">${esc(m.es)}${DG.tr[idx]?`<span class="trd">${esc(m.pt)}</span>`:''}</div><div class="bacts r"><button class="lnk" data-act="dgTr" data-v="${idx}">${DG.tr[idx]?'Esconder tradução':'Ver tradução'}</button></div>
+      <div class="dgfb ${m.tipo}"><b>${TIPO_DG[m.tipo][0]} · ${PONTOS[m.tipo]} ${PONTOS[m.tipo]===1?'ponto':'pontos'}</b><span class="small">${esc(m.porque)}</span></div></div>`;
+    return `<p class="narr" lang="es">${esc(m.es)}${m.pt?`<span class="small">${esc(m.pt)}</span>`:''}</p>`};
+  let h=`<div class="chat">${DG.log.map(bal).join('')}`;
+  if(DG.fase==='fim'){const st=estrelas(DG.pts),novo=DG.antes==null||DG.pts>DG.antes;
+    h+=`<p class="narr" lang="es">${say(d.fim[0],1)} ${esc(d.fim[0])}<span class="small">${esc(d.fim[1])}</span></p></div>
+    <div class="lc dgfim" id="dgfim"><span class="step">Conversa concluída</span>${estrelasTxt(st)}<p class="big">${DG.pts} de ${dgMax(d)} pontos</p>
+    <p class="mut">+${DG.xp} XP${novo&&DG.antes!=null?' · nova melhor nota!':DG.antes!=null?` · melhor nota: ${DG.antes}`:''}</p>
+    <p class="sec-t" style="text-align:left">Vocabulário para revisar</p><div class="card" style="padding:4px 14px;text-align:left">${d.vocab.map(([es,pt])=>`<div class="ph">${say(es,1)}<div class="tx"><div class="es" lang="es">${esc(es)}</div><div class="small">${esc(pt)}</div></div></div>`).join('')}</div>
+    <div class="stack" style="margin-top:16px"><button class="btn pk wide" data-act="dgAbrir" data-v="${d.id}">Refazer o diálogo</button><button class="btn ghost wide" data-act="dgLista">Ver outros diálogos</button></div></div>`;
+    return topo+`<div class="scr">${h}</div>`}
+  h+=`</div>`;
+  const ps=d.passos[DG.i];
+  if(!DG.res)h+=`<div class="dgops" id="dgops"><span class="small">Sua resposta:</span>${DG.ops[DG.i].map(k=>`<button class="opt" data-act="dgResp" data-v="${k}" lang="es">${esc(ps.ops[k].es)}</button>`).join('')}</div>`;
+  else h+=`<button class="btn pk wide" id="dgops" style="margin-top:14px" data-act="dgSeguir">${DG.i+1<n?'Continuar':'Terminar a conversa'}</button>`;
+  return topo+`<div class="scr">${h}</div>`}
+const dgRolar=()=>{const e=$('dgops')||$('dgfim');if(e)e.scrollIntoView({block:'end',behavior:'smooth'})};
+function cardDialogos(p){const feitos=DIALOGOS.filter(d=>melhorDg(p,d.id)!=null);
+  return `<p class="sec-t">Diálogos · ${feitos.length} de ${DIALOGOS.length} concluídos</p>${feitos.length?`<div class="stack">${feitos.map(d=>{const b=melhorDg(p,d.id);return `<button class="li" data-act="dgAbrir" data-v="${d.id}" style="text-align:left"><span lang="es">${esc(d.titulo)}</span><span class="small num">${estrelasTxt(estrelas(b))} ${b}/${dgMax(d)}</span></button>`}).join('')}</div>`:'<div class="card"><p class="small" style="margin:0">Nenhum diálogo concluído ainda.</p><button class="btn pk wide" style="margin-top:12px" data-act="tab" data-v="dialogos">Ver os diálogos</button></div>'}`}
+
 /* ================= NIVELAMENTO ================= */
 /* regras no começo de nivelamento.js */
 const FAIXAS=['A1','A2','B1'];
@@ -1354,6 +1433,7 @@ function vAmerica(){
   return bar('América Latina')+`<div class="scr">
   <div class="paises" role="listbox" aria-label="Escolha o país">${PAISES.map(x=>`<button class="pais" role="option" data-act="pais" data-v="${x.id}" aria-selected="${x.id===p.id}">${ILU_AL.bandeira(x.id)}<span>${esc(x.nome)}</span></button>`).join('')}</div>
   <div class="arh">${hero}<div class="cap"><h2>${esc(p.nome)}</h2><span class="small" style="color:#fff">Guia de viagem para treinar espanhol</span></div></div>
+  ${DIALOGOS.filter(d=>d.pais===p.id).map(d=>{const b=melhorDg(P(),d.id);return `<button class="item dgpais" data-act="dgAbrir" data-v="${d.id}">${dgAv(d,44)}<span class="tx"><span class="small">Diálogo · ${d.nivel}</span><b lang="es">${esc(d.titulo)}</b><span class="small">${b!=null?estrelasTxt(estrelas(b))+' '+b+' de '+dgMax(d)+' pontos':'Converse com '+esc(d.personagem.nome)+', '+esc(d.personagem.papel)}</span></span><span class="chev">›</span></button>`}).join('')}
   <div class="seg" role="tablist">${sec.map(([k,t])=>`<button data-act="arsec" data-v="${k}" aria-pressed="${arSec===k}">${esc(t)}</button>`).join('')}</div>
   ${arSec==='dados'?'':langSeg()}
   <div style="margin-top:12px">${c}</div>
@@ -1362,7 +1442,7 @@ function vAmerica(){
 /* Evolução */
 function vEvolucao(){
   const p=P(),f=ALL.filter(x=>!x.v),v=ALL.filter(x=>x.v),nf=f.filter(x=>sabe(x.k)).length,nv=v.filter(x=>sabe(x.k)).length;
-  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
+  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado|Diálogo)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
   const caixas=[0,0,0];ALL.forEach(a=>{const b=box(a.k);if(!st(a.k))return;if(b>=4)caixas[2]++;else if(b>=1)caixas[1]++;else caixas[0]++});
   const dias=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,x:p.dias[fmt(d)]||0}});
   const mx=Math.max(META,...dias.map(d=>d.x)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1371,8 +1451,9 @@ function vEvolucao(){
   return bar('Evolução','tabInicio')+`<div class="scr"><p class="selo" data-selo style="text-align:left;margin:0 0 14px"></p>
   <div class="stats"><div class="stat"><b>${p.xp}</b><span>XP no total</span></div><div class="stat"><b>${sq} ${sq===1?'dia':'dias'}</b><span>seguidos</span></div>
   <div class="stat"><b>${nf}/${f.length}</b><span>frases aprendidas</span></div><div class="stat"><b>${nv}/${v.length}</b><span>palavras aprendidas</span></div>
-  <div class="stat"><b>${Object.keys(p.gram).length}/${GR.length}</b><span>lições de gramática</span></div><div class="stat"><b>${tot?Math.round(ac/tot*100)+'%':'—'}</b><span>acertos nos quizzes</span></div><div class="stat"><b>${Object.keys(p.comp).length}/${ART.length}</b><span>leituras concluídas</span></div><div class="stat"><b>${nivelAtual()}</b><span>nível na trilha</span></div></div>
+  <div class="stat"><b>${gramN(p)}/${GR.length}</b><span>lições de gramática</span></div><div class="stat"><b>${tot?Math.round(ac/tot*100)+'%':'—'}</b><span>acertos nos quizzes</span></div><div class="stat"><b>${Object.keys(p.comp).length}/${ART.length}</b><span>leituras concluídas</span></div><div class="stat"><b>${nivelAtual()}</b><span>nível na trilha</span></div></div>
   ${cardNivel(p)}
+  ${cardDialogos(p)}
   <p class="sec-t">Memória</p>
   <div class="card"><div class="mem">${[['Aprendendo',caixas[0],'#ff6b6b'],['Lembrando',caixas[1],'#ffb44d'],['Dominadas',caixas[2],'#34d08c']].map(([t,n,c])=>`<div><b style="color:${c}">${n}</b><span class="small">${t}</span></div>`).join('')}</div>
   <p class="small" style="margin:10px 0 0">${due?`${due} para revisar hoje.`:'Nada para revisar hoje.'} Cada acerto empurra a próxima revisão para mais longe: 1, 3, 7, 16, 35 e 90 dias.</p></div>
@@ -1466,7 +1547,7 @@ function cardLembrete(p){
   return `<p class="sec-t">Lembrete diário</p><div class="card">${corpo}${lemMsg?`<p class="small" role="alert" style="margin:10px 0 0;color:var(--amber)">${esc(lemMsg)}</p>`:''}</div>`}
 /* abrir pelo toque na notificação: entra direto no perfil */
 function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return false;
-  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;AA=null;return true}
+  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;AA=null;return true}
 {const q=new URLSearchParams(location.search).get('perfil');if(q){abrirPerfil(q);history.replaceState(null,'',location.pathname)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
   if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
@@ -1493,6 +1574,7 @@ function render(focar){
   if(L){h=vLicao();full=true}
   else if(Q){h=vQuiz();full=true}
   else if(NV){h=vNivel();full=true}
+  else if(DG){h=vDialogo();full=true}
   else if(F){h=vFala();full=true}
   else if(DT){h=vDitado();full=true}
   else if(G){h=vGramatica();full=G.fase==='ex'}
@@ -1500,6 +1582,7 @@ function render(focar){
   else if(view==='frases')h=TD?vTema():vFrases();
   else if(view==='estudar')h=TD?vTema():vEstudar();
   else if(view==='america')h=vAmerica();
+  else if(view==='dialogos')h=vDialogos();
   else if(view==='leituras')h=AA?vArtigo():vLeituras();
   else if(view==='ranking')h=vRanking();
   else h=vEvolucao();
@@ -1510,7 +1593,7 @@ function act(a,d,el){
   const q=Q&&!Q.fim?Q.it[Q.i]:null,cur=L&&L.i<L.items.length?L.items[L.i]:null,lp=cur&&cur.p;let focar=false,up=false;
   switch(a){
   case 'entrar':if(pickMode==='gerenciar'){const p=S.perfis.find(x=>x.id===d.v);if(p)PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};break}
-    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;AA=null;up=true;break;
+    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;AA=null;up=true;break;
   case 'pmode':pickMode=d.v;famMsg='';break;
   case 'famCriar':if(!FB_OK)return;entrarFamilia(novoCodigo());famMsg='';toast('Família criada. Envie o link para o outro aparelho.');break;
   case 'famEntrar':{const c=normCodigo($('famCod')&&$('famCod').value);
@@ -1536,7 +1619,7 @@ function act(a,d,el){
   case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
-  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;L=null;Q=null;G=null;up=true;break;
+  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;DG=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
   case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;if(d.s)estSec=d.s;up=true;break;
   case 'tabInicio':view='inicio';up=true;break;
@@ -1547,7 +1630,7 @@ function act(a,d,el){
   case 'revisar':DT=null;if(!revisao())return;up=true;focar=true;break;
   case 'voltar':L=null;up=true;break;
   case 'ouvir':case 'ouvirl':{const p=lp||(q&&q.p);if(p)falar(p.es,a==='ouvirl');return}
-  case 'dizer':falar(SAY[+d.n],false,view==='america'?paisAtual().voz:'');return;
+  case 'dizer':falar(SAY[+d.n],false,DG?dgVoz():view==='america'?paisAtual().voz:'');return;
   case 'ac':{const i=$('resp');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.c+i.value.slice(en);i.focus();i.setSelectionRange(s+d.c.length,s+d.c.length);return}
   case 'verificar':{const v=$('resp')?$('resp').value.trim():'';if(!v){toast('Escreva sua resposta primeiro.');return}
     const s=nota(v,respostas(lp,cur.dir)),ok=s>=.85,prev=st(lp.k)?{...st(lp.k)}:null;
@@ -1596,6 +1679,13 @@ function act(a,d,el){
   case 'dtnaosei':if(!DT||DT.res)return;{const it=DT.items[DT.i];DT.res={...dtComparar(it.es,''),v:''};avaliar(it.k,false)}break;
   case 'dtproxima':dtProxima();focar=true;break;
   case 'sairdt':DT=null;up=true;break;
+  case 'dgAbrir':pararMic();dgAbrir(d.v);up=true;break;
+  case 'dgComecar':{const dd=dgD();DG.fase='conversa';DG.i=0;DG.log=[];DG.pts=0;DG.tr={};DG.res=null;dgFala(...dd.passos[0].fala);up=true;break}
+  case 'dgResp':if(!DG||DG.res||DG.fase!=='conversa')return;dgEscolher(+d.v);render();dgRolar();return;
+  case 'dgSeguir':if(!DG||!DG.res)return;dgSeguir();render();dgRolar();return;
+  case 'dgTr':if(!DG)return;DG.tr[d.v]=!DG.tr[d.v];{const y=window.scrollY;render();window.scrollTo({top:y})}return;
+  case 'dgSair':DG=null;up=true;break;
+  case 'dgLista':DG=null;view='dialogos';AA=null;TD=null;up=true;break;
   case 'nvComecar':pararMic();nvIniciar();up=true;break;
   case 'nvResp':if(!NV||NV.res||NV.fim)return;nvResponder(+d.v);break;
   case 'nvProx':if(!NV||!NV.res)return;if(NV.parou||NV.i+1>=NIVELAMENTO.length)nvFim();else{NV.i++;NV.res=null}up=true;break;
