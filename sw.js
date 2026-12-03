@@ -1,9 +1,38 @@
-const CACHE = 'hablemos-v4';
+const CACHE = 'hablemos-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 
+// Também guardados na instalação, mas sem travar se falharem (são de outros sites)
+const FBV = '13.4.0';
+const EXTRAS = [
+  'https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&display=swap',
+  ...['app', 'auth', 'firestore'].map(m => `https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`)
+];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(ASSETS);
+    await Promise.all(EXTRAS.map(u => c.match(u).then(hit => hit || c.add(u)).catch(() => {})));
+    // as fontes em si (woff2) que o CSS pede
+    try {
+      const css = await (await c.match(EXTRAS[0])).text();
+      const fontes = [...css.matchAll(/url\((https:[^)]+\.woff2)\)/g)].map(m => m[1]);
+      await Promise.all(fontes.map(u => c.match(u).then(hit => hit || c.add(u)).catch(() => {})));
+    } catch (_) {}
+  }).then(() => self.skipWaiting()));
 });
+
+// Página: tenta a rede por até 3 s (para pegar atualizações); se não der, usa a cópia guardada
+function paginaComPrazo(req) {
+  return new Promise(resolve => {
+    let feito = false;
+    const doCache = () => caches.match('./index.html').then(r => r || fetch(req));
+    const t = setTimeout(() => { if (!feito) { feito = true; resolve(doCache()); } }, 3000);
+    fetch(req).then(r => {
+      if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); }
+      if (!feito) { feito = true; clearTimeout(t); resolve(r); }
+    }).catch(() => { if (!feito) { feito = true; clearTimeout(t); resolve(doCache()); } });
+  });
+}
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hablemos-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -15,8 +44,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Páginas: rede primeiro, cache se offline
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); } return r; })
-      .catch(() => caches.match('./index.html')));
+    e.respondWith(paginaComPrazo(req));
     return;
   }
   // Arquivos locais, fontes e o SDK do Firebase (versão fixa): cache primeiro, para abrir sem internet

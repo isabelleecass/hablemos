@@ -9,6 +9,18 @@ App de espanhol (PWA) publicado em https://isabelleecass.github.io/hablemos/
 
 Sem configurar o Firebase, o app funciona normalmente, salvando só no aparelho.
 
+### Sem internet
+
+Depois de aberto uma vez com internet, o app funciona **totalmente offline**: lições,
+revisões, gramática, leituras e quiz estão todos dentro dele. Só precisam de internet:
+
+- **Ranking** e **perfis de outras pessoas**: sem conexão, aparece o da última vez, com um aviso.
+- **Microfone** do treino de fala: sem conexão, o treino vira "ouça, repita e avalie".
+- **"Procurar ↗" / "Ver fotos reais"**: abrem buscas no Google.
+
+Uma faixa discreta no topo ("Sem internet · seu progresso fica salvo aqui") mostra quando
+o aparelho está offline. O progresso sobe para a nuvem sozinho quando a conexão volta.
+
 ---
 
 ## Parte 1: criar o projeto e ligar a nuvem (grátis, tudo pelo navegador)

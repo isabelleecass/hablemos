@@ -137,7 +137,12 @@ details.tr p{margin:0}
 .rec .ic{width:40px;height:40px;border-radius:12px;background:var(--c);flex:none;display:grid;place-items:center;font:700 16px Rubik,sans-serif;color:#fff}
 .rec a{color:var(--soft);font-weight:800;font-size:14px}
 .rev{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;background:linear-gradient(135deg,#ff5fa8,#c2185b);color:#2a0b22;border-radius:20px;padding:14px 16px}
-.rev b{display:block;font:700 18px Rubik,sans-serif}.rev .small{color:#3d0f2c}.codigo{font:700 26px/1.2 Rubik,monospace;letter-spacing:.06em;margin:6px 0 14px;color:var(--soft);user-select:all}
+.rev b{display:block;font:700 18px Rubik,sans-serif}.rev .small{color:#3d0f2c}.offbar{display:none;position:sticky;top:0;z-index:5;height:24px;line-height:24px;text-align:center;font-size:12px;font-weight:700;color:var(--mut);background:#2a1247;border-bottom:1px solid var(--line)}
+.offbar::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:6px;vertical-align:1px}
+html.off .offbar{display:block}html.off .bar{top:24px}
+
+.aviso-net{font-size:14px;color:var(--mut);background:var(--card);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.codigo{font:700 26px/1.2 Rubik,monospace;letter-spacing:.06em;margin:6px 0 14px;color:var(--soft);user-select:all}
 .lem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.lem .btn{grid-column:1/-1}.lem input{color-scheme:dark}
 .rev .btn{background:#2a0b22;color:#fff;flex:none}
 .rev.zero{background:var(--card);color:var(--ink)}.rev.zero .small{color:var(--mut)}
@@ -915,12 +920,12 @@ function vNuvem(){
     <input id="famCod" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" enterkeyhint="go" style="text-align:center;letter-spacing:.08em">
     <button class="btn wide" data-act="famEntrar">Entrar na família</button></div>`;
   return `<div class="pick"><div><p class="logo">Nuvem</p><p class="mut" style="margin:8px auto 0;max-width:32ch">Os perfis e todo o progresso ficam salvos online e aparecem em todos os aparelhos com o mesmo código da família. Sem internet, tudo continua salvo no aparelho e sobe quando a conexão voltar.</p></div>
-  ${c}${famMsg?`<p class="small" role="alert" style="color:var(--amber);max-width:34ch;margin:0 auto">${esc(famMsg)}</p>`:''}<p class="selo" data-selo></p>
+  ${FB_OK?avisoNet('Sem internet. Você pode continuar estudando; a nuvem sincroniza quando a conexão voltar.'):''}${c}${famMsg?`<p class="small" role="alert" style="color:var(--amber);max-width:34ch;margin:0 auto">${esc(famMsg)}</p>`:''}<p class="selo" data-selo></p>
   <div class="row" style="justify-content:center"><button class="btn ghost" data-act="pmode" data-v="lista">Voltar</button></div></div>`}
 function vPick(){
   if(pickMode==='nuvem')return vNuvem();
   const meus=S.perfis.filter(p=>meu(p.id)),outros=S.perfis.filter(p=>!meu(p.id));
-  if(pickMode==='outros')return `<div class="pick"><div><p class="logo">Hablemos</p><p class="mut" style="margin:8px auto 0;max-width:30ch">Escolha o seu perfil para usar também neste aparelho.</p></div>
+  if(pickMode==='outros')return `<div class="pick"><div><p class="logo">Hablemos</p><p class="mut" style="margin:8px auto 0;max-width:30ch">Escolha o seu perfil para usar também neste aparelho.</p>${online()?'':'<p class="aviso-net" style="margin:12px auto 0;max-width:32ch">Sem internet: os perfis da nuvem aparecem quando a conexão voltar.</p>'}</div>
     ${outros.length?`<div class="who">${outros.map(p=>`<button data-act="adotar" data-v="${esc(p.id)}">${avatar(p,96)}<b>${esc(p.nome)}</b><span class="small">${p.xp} XP</span></button>`).join('')}</div>`:`<p class="mut">${S.fam?'Procurando perfis na nuvem…':'Nenhum outro perfil encontrado na nuvem.'}</p>`}
     <div class="row" style="justify-content:center"><button class="btn ghost" data-act="pmode" data-v="lista">Voltar</button></div><p class="selo" data-selo></p></div>`;
   const ger=pickMode==='gerenciar';
@@ -953,10 +958,10 @@ function lista(k){const f=RK[k][1];return S.perfis.map(p=>({p,v:f(p)})).sort((a,
 function cardRanking(){
   const l=lista('semana'),pos=l.findIndex(x=>x.p.id===S.atualId)+1;
   if(l.length<2)return `<button class="item rk-card" data-act="tab" data-v="ranking"><span class="tx"><span class="small">Competição</span><b>Ranking da semana</b><span class="small">Quando mais pessoas criarem perfis, a disputa aparece aqui.</span></span><span class="chev">›</span></button>`;
-  return `<button class="item rk-card" data-act="tab" data-v="ranking"><span class="tx"><span class="small">Competição da semana</span><b>Você está em ${pos}º lugar</b><span class="rk-mini">${l.slice(0,3).map((x,i)=>`<span>${avatar(x.p,28)}<span class="small">${i+1}º ${esc(x.p.nome)} · ${x.v}</span></span>`).join('')}</span></span><span class="chev">›</span></button>`}
+  return `<button class="item rk-card" data-act="tab" data-v="ranking"><span class="tx"><span class="small">Competição da semana${online()?'':' · sem internet'}</span><b>Você está em ${pos}º lugar</b><span class="rk-mini">${l.slice(0,3).map((x,i)=>`<span>${avatar(x.p,28)}<span class="small">${i+1}º ${esc(x.p.nome)} · ${x.v}</span></span>`).join('')}</span></span><span class="chev">›</span></button>`}
 function vRanking(){
   const l=lista(rkSec),[tit,,un]=RK[rkSec];
-  return bar('Ranking','tabInicio')+`<div class="scr"><p class="small" style="margin:0">A semana vai de segunda a domingo. Quem estudar mais sobe no ranking.</p>
+  return bar('Ranking','tabInicio')+`<div class="scr">${avisoNet('Sem internet: este é o ranking da última vez que o app se conectou. Ele atualiza quando a conexão voltar.')}<p class="small" style="margin:0">A semana vai de segunda a domingo. Quem estudar mais sobe no ranking.</p>
   <div class="seg">${Object.entries(RK).map(([k,[t]])=>`<button data-act="rk" data-v="${k}" aria-pressed="${rkSec===k}">${t}</button>`).join('')}</div>
   ${l.length>=3?`<div class="podio">${[1,0,2].map(i=>{const x=l[i];return `<div class="pd p${i+1}">${avatar(x.p,i?56:72)}<b>${esc(x.p.nome)}</b><span class="small">${x.v}${un}</span><span class="bloco">${i+1}º</span></div>`}).join('')}</div>`:''}
   <div class="stack" style="margin-top:14px">${l.map((x,i)=>`<div class="rk-row ${x.p.id===S.atualId?'eu':''}"><span class="pos">${i+1}º</span>${avatar(x.p,40)}<span class="tx"><b>${esc(x.p.nome)}</b>${x.p.id===S.atualId?'<span class="small">você</span>':''}</span><span class="num"><b>${x.v}</b><span class="small">${un}</span></span></div>`).join('')}</div>
@@ -1146,7 +1151,7 @@ function micIniciar(){
     else if(erro==='not-allowed'||erro==='service-not-allowed')semMic('Sem permissão para o microfone. Use o modo ouvir e repetir.');
     else if(erro==='language-not-supported')semMic('Este aparelho não reconhece espanhol. Use o modo ouvir e repetir.');
     else if(erro==='audio-capture')semMic('Não encontrei um microfone. Use o modo ouvir e repetir.');
-    else if(erro==='network')toast('O reconhecimento de voz precisa de internet. Tente de novo.');
+    else if(erro==='network'){if(online())toast('O reconhecimento de voz precisa de internet. Tente de novo.');else toast('Sem internet, o microfone não funciona. Use o modo ouvir e repetir.')}
     else if(erro!=='aborted')toast('Não ouvi nada. Toque no microfone e fale a frase.');
     render()};
   F.txt='';F.parc='';F.res=null;F.st='iniciando';
@@ -1166,7 +1171,7 @@ function vFala(){const n=F.items.length;
   const topo=`<div class="top"><button class="back" data-act="sairf" aria-label="Sair">✕</button><div class="pbar"><i style="width:${Math.min(1,F.i/n)*100}%"></i></div><span class="small num">${Math.min(F.i+1,n)}/${n}</span></div>`;
   if(F.i>=n)return topo+`<div class="scr"><div class="lc"><span class="step">Treino de fala concluído</span><p class="big">${F.ok} de ${n}</p><p class="mut">+${F.xp} XP</p>
     <div class="stack"><button class="btn pk wide" data-act="falar" data-t="${F.tid}">Treinar de novo</button><button class="btn ghost wide" data-act="sairf">Voltar</button></div></div></div>`;
-  const it=F.items[F.i],mic=SR&&!F.semMic,on=F.st&&F.st!=='idle',r=F.res;
+  const it=F.items[F.i],mic=SR&&!F.semMic&&online(),on=F.st&&F.st!=='idle',r=F.res;
   let h=`<span class="step">${mic?'Ouça e fale em voz alta':'Ouça, repita em voz alta e avalie'}</span><p class="big" lang="es">${esc(it.es)}</p><p class="small" style="margin-top:-6px">${esc(it.pt)}</p>
   <div class="row" style="justify-content:center"><button class="btn" data-act="fouvir">▶ Ouvir</button><button class="btn" data-act="fouvirl">Devagar</button></div>`;
   if(mic){
@@ -1174,7 +1179,7 @@ function vFala(){const n=F.items.length;
     if(r&&!on)h+=`<div class="fb ${r.nota}"><b>${r.nota==='ok'?(F.cred[F.i]?'¡Excelente!':'¡Excelente!'):r.nota==='mid'?'Quase! Repita as palavras em rosa.':'Vamos tentar de novo?'}</b><p class="small">Entendi: ${esc(r.txt)}</p><p lang="es" style="font-weight:800">${r.pal.map(x=>`<span class="${x.ok?'wok':'wno'}">${esc(x.w)}</span>`).join(' ')}</p></div>`}
   else{
     if(!r)h+=`<div class="row" style="margin-top:18px"><button class="btn ghost" data-act="fself" data-v="no">Preciso treinar</button><button class="btn pk" data-act="fself" data-v="ok">Falei bem</button></div>
-      <p class="small" style="margin-top:12px">${esc(F.semMicMsg||'Este navegador não reconhece voz.')} Ouça o modelo, repita em voz alta e avalie você mesma.</p>`;
+      <p class="small" style="margin-top:12px">${esc(F.semMicMsg||(SR&&!online()?'Sem internet, o microfone não funciona.':'Este navegador não reconhece voz.'))} Ouça o modelo, repita em voz alta e avalie você mesma.</p>`;
     else h+=`<div class="fb ${r.self==='ok'?'ok':'mid'}"><b>${r.self==='ok'?'¡Muy bien! +5 XP':'Sem problema. Ouça de novo e repita devagar.'}</b></div>`}
   h+=`<button class="btn ${r?'pk':'ghost'} wide" style="margin-top:14px" data-act="fprox">${F.i+1<n?(r?'Próxima':'Pular'):'Ver resultado'}</button>`;
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
@@ -1354,10 +1359,24 @@ function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return f
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
   if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
 
+/* ================= OFFLINE ================= */
+/* Tudo (lições, revisões, gramática, leituras, quiz) está dentro do app e funciona
+   sem internet. Só ranking, perfis de outras pessoas e microfone precisam de rede. */
+const online=()=>navigator.onLine!==false;
+const OFFBAR='<div class="offbar" role="status">Sem internet · seu progresso fica salvo aqui</div>';
+const avisoNet=t=>online()?'':`<p class="aviso-net">${t}</p>`;
+function marcaRede(){document.documentElement.classList.toggle('off',!online())}
+marcaRede();
+addEventListener('online',()=>{marcaRede();if(podeRender())render()});
+addEventListener('offline',()=>{marcaRede();if(podeRender())render()});
+/* no celular, o app pode ficar suspenso e perder o evento online: confere ao voltar */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;marcaRede();
+  if(online()&&S.fam&&FB_OK){if(!unsub)conectar();else flush()}});
+
 /* ================= RENDER ================= */
 function render(focar){
   SAY=[];const r=$('root');
-  if(!chosen||!P()){chosen=false;r.innerHTML=PE?vEditor():vPick();selo();return}
+  if(!chosen||!P()){chosen=false;r.innerHTML=OFFBAR+(PE?vEditor():vPick());selo();return}
   let h,full=false;
   if(L){h=vLicao();full=true}
   else if(Q){h=vQuiz();full=true}
@@ -1370,7 +1389,7 @@ function render(focar){
   else if(view==='leituras')h=AA?vArtigo():vLeituras();
   else if(view==='ranking')h=vRanking();
   else h=vEvolucao();
-  r.innerHTML=`<div class="app${full?' full':''}">${h}</div>${full?'':bnav()}`;selo();
+  r.innerHTML=`<div class="app${full?' full':''}">${OFFBAR}${h}</div>${full?'':bnav()}`;selo();
   if(focar&&$('resp'))$('resp').focus()}
 
 function act(a,d,el){
@@ -1447,6 +1466,7 @@ function act(a,d,el){
   case 'refazAq':delete AQ[AA];break;
   case 'falar':pararMic();fala(d.t);up=true;break;
   case 'mic':if(!F||!SR||F.semMic)return;
+    if(!online()){toast('O microfone precisa de internet. Use o modo ouvir e repetir.');render();return}
     if(OUVE){try{OUVE.stop()}catch(e){}return}
     micIniciar();break;
   case 'fouvir':case 'fouvirl':if(F&&F.items[F.i])falar(F.items[F.i].es,a==='fouvirl');return;
