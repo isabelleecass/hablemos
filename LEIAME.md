@@ -56,6 +56,20 @@ fica no perfil, dentro do campo `gram` com o nome `dlg-<id>`, que as regras do F
 aceitam. O diálogo da Argentina tem áudio gravado com a voz Daniela; os outros usam a voz do
 aparelho com o sotaque do país.
 
+### Escrita
+
+Um exercício de escrita para cada etapa da trilha, em [`escrita.js`](escrita.js) (formato
+explicado no começo do arquivo). A1: completar frases sobre si mesma; A2: textos curtos no
+presente e no passado; B1: opinião, desejos com subjuntivo, mensagens e pequenas histórias.
+
+- A "Escrita do dia" é a primeira etapa liberada da trilha que ainda não foi escrita (ou a
+  escrita há mais tempo). Vale 5 XP mais 3 por frase certa e conta para a sequência de dias.
+- A correção é frase por frase: aceita as variações listadas, ignora maiúsculas e pontuação,
+  avisa acento e ñ faltando, destaca as palavras erradas e explica os erros comuns.
+- **Privacidade:** o "Meu caderno" e os dados que a pessoa preenche (nome, cidade…) ficam só no
+  aparelho, separados por perfil (`S.esc` no armazenamento local). Não vão para o Firestore,
+  para a família nem para o ranking. Só o XP e a sessão "Escrita: …" sincronizam.
+
 ### Novela
 
 "El secreto de Rosa", em [`novela.js`](novela.js) (temporada 1, capítulos 1 a 6) e

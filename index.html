@@ -14,6 +14,7 @@
 <script src="novela.js"></script>
 <script src="novela_t2.js"></script>
 <script src="musica.js"></script>
+<script src="escrita.js"></script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -191,6 +192,10 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .dtf{font-weight:800;font-size:19px;line-height:1.5;margin:10px 0 4px}.dt-ok{color:var(--ok)}.dt-no{color:var(--pink);text-decoration:underline}.dt-acento{color:var(--pink);text-decoration:underline dotted}.dt-falta{color:#9a93ad}.dtleg span{font-weight:800}
 .heard{min-height:26px;font-weight:800;margin:10px 0 0}.wok{color:var(--ok)}.wno{color:var(--pink);text-decoration:underline}
 .qa i svg{display:block}
+.esdados{display:grid;gap:6px;text-align:left;margin-top:12px}.esdados label{font-weight:800;font-size:14px;color:var(--soft);margin-top:6px}.esdados select{font:17px 'Nunito Sans',sans-serif;min-height:52px;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.espt{line-height:1.4}.esdado{color:var(--soft);background:rgba(255,95,168,.16);border-radius:6px;padding:0 4px}.esnotas{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px}.esnotas.ac li{color:#ffc93c}
+.estexto{text-align:left}.estexto p{margin:0 0 8px;font-weight:700;line-height:1.5}.estexto p:last-child{margin:0}
+.esdia{display:grid;gap:3px;width:100%;text-align:left;color:inherit;font:inherit;border:0;background:linear-gradient(135deg,#4a1f6e,#2c1550)}.esdia b{font-size:18px}.esdia .btn{justify-self:start}.esdia.feito{background:rgba(52,208,140,.14)}.esbloq{opacity:.55}
 .card.mus h3{margin:0 0 6px;font:700 18px Rubik,sans-serif}.card.mus .tag{margin-bottom:8px}.mlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mlk{flex:1 1 auto;text-align:center;font-weight:800;font-size:14px;padding:9px 12px;border-radius:12px;text-decoration:none;color:#fff}.mlk.sp{background:#1a8f4a}.mlk.yt{background:#c4302b}
 .nlhero{position:relative;border-radius:22px;overflow:hidden}.nlhero svg{display:block;width:100%;height:200px}.nlhero .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(20,8,36,.92));display:grid;gap:2px}.nlhero h2{margin:0;font:800 28px/1.1 Rubik,sans-serif;color:#fff}.nlhero .small{color:#ffe3f0}
 .nltemp{margin-top:22px}.nlth{display:block;background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:12px}.nlth svg{display:block;width:100%;height:120px}.nlth .in{display:grid;gap:3px;padding:12px 14px}.nlth .step{margin:0;justify-self:start}.nlth.bloq svg{filter:grayscale(.85) brightness(.7)}
@@ -720,7 +725,7 @@ const meu=id=>S.meus.includes(id);
 const P=()=>S.perfis.find(p=>p.id===S.atualId);
 const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 localSave();
-let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,NO=null,AA=null,arSec='dados',SAY=[],toastT=0;
+let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,NO=null,ES=null,CAD=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
 /* ================= NUVEM (Firebase Firestore) =================
    Cada perfil fica em localStorage (funciona sem internet) e em
@@ -773,9 +778,9 @@ function mergeP(a,b){
   return m}
 function agenda(id){if(!S.fam)return;if(!S.pend.includes(id)){S.pend.push(id);localSave()}
   if(!FB_OK)return;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
-function tirarLocal(id){S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
+function tirarLocal(id){if(S.esc)delete S.esc[id];S.perfis=S.perfis.filter(p=>p.id!==id);S.meus=S.meus.filter(x=>x!==id);S.pend=S.pend.filter(x=>x!==id);
   if(S.lem&&S.lem[id])lemApagarPerfil(id);
-  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;toast('Este perfil foi apagado em outro aparelho.')}}}
+  if(S.atualId===id){S.atualId=S.meus[0]||null;if(chosen){chosen=false;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;ES=null;CAD=null;toast('Este perfil foi apagado em outro aparelho.')}}}
 async function flush(){
   if(writing||!S.fam||!FB_OK||!S.pend.length)return;
   if(!navigator.onLine){nuvem='offline';selo();return}
@@ -1018,10 +1023,13 @@ function vInicio(){
   <div class="rev ${due?'':'zero'}"><div><b>${due?due+(due===1?' item para revisar':' itens para revisar'):'Nada para revisar hoje'}</b><span class="small">${due?'Revisar na hora certa é o que fixa na memória.':'As frases voltam aqui no dia certo de revisar.'}</span></div>${due?'<button class="btn pk" data-act="revisar">Revisar</button>':''}</div>
   <p class="sec-t">Continuar na trilha · nível ${nv0}</p>
   ${px?`<button class="item" ${px.act}><span class="badge s">${px.nivel}</span><span class="tx"><span class="small">${px.tipo}</span><b>${esc(px.nome)}</b><span class="small">${esc(px.info)}</span></span><span class="chev">›</span></button>`:'<div class="empty">Trilha completa. ¡Felicidades!</div>'}
+  <p class="sec-t">Escrita do dia</p>
+  ${cardEscrita()}
   ${cardNovela(p)}
   ${cardRanking()}
   <p class="sec-t">Atalhos</p>
   <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">${SR?'fale e confira':'ouvir e repetir'}</span></b></button>
+  <button data-act="tab" data-v="estudar" data-s="esc"><i>✍</i><b>Escrita<br><span class="small">${escHoje()?'feita hoje ✓':'uns 5 minutos'}</span></b></button>
   <button data-act="ditado" data-t="mix"><i>${DITICO}</i><b>Ditado<br><span class="small">ouça e escreva</span></b></button>
   <button data-act="tab" data-v="dialogos"><i>${DLGICO}</i><b>Diálogos<br><span class="small">${DIALOGOS.filter(d=>melhorDg(p,d.id)!=null).length} de ${DIALOGOS.length} conversas</span></b></button>
   <button data-act="tab" data-v="novela"><i>${NOVICO}</i><b>Novela<br><span class="small">${novLidos(p).length} de ${NOV.length} capítulos</span></b></button>
@@ -1042,8 +1050,8 @@ const vFrases=()=>bar('Frases')+`<div class="scr"><p class="small" style="margin
 
 function vEstudar(){
   const p=P();
-  const seg=`<div class="seg" style="margin-top:0">${[['trilha','Trilha'],['gram','Gramática'],['voc','Vocabulário']].map(([k,t])=>`<button data-act="est" data-v="${k}" aria-pressed="${estSec===k}">${t}</button>`).join('')}</div>`;
-  const body=estSec==='trilha'?vTrilha():estSec==='gram'?`<p class="small" style="margin:6px 0 14px">Lições curtas com explicação e 10 exercícios. Do básico (A1) ao intermediário (B1).</p><div class="stack">${GR.map(g=>{const b=p.gram[g.id];
+  const seg=`<div class="seg" style="margin-top:0">${[['trilha','Trilha'],['esc','Escrita'],['gram','Gramática'],['voc','Vocabulário']].map(([k,t])=>`<button data-act="est" data-v="${k}" aria-pressed="${estSec===k}">${t}</button>`).join('')}</div>`;
+  const body=estSec==='trilha'?vTrilha():estSec==='esc'?vEscritaLista():estSec==='gram'?`<p class="small" style="margin:6px 0 14px">Lições curtas com explicação e 10 exercícios. Do básico (A1) ao intermediário (B1).</p><div class="stack">${GR.map(g=>{const b=p.gram[g.id];
     return `<button class="item" data-act="gram" data-v="${g.id}"><span class="sw" style="--c:${g.c}"></span><span class="tx"><span><span class="tag">${g.nivel}</span>${b!=null?`<span class="small">melhor: ${b}%</span>`:''}</span><b>${esc(g.nome)}</b>${b!=null?`<span class="meter"><i style="width:${b}%"></i></span>`:''}</span><span class="chev">›</span></button>`}).join('')}</div>`
     :`<p class="small" style="margin:6px 0 14px">Vocabulário avançado: conectores, expressões e falsos amigos.</p><div class="stack">${V.map(t=>itemTema(t,'estudar')).join('')}</div>`;
   return bar('Estudar')+`<div class="scr">${seg}${body}</div>`}
@@ -1405,6 +1413,144 @@ function cardNovela(p,ev){const{c,lib}=novAtual(p),lid=novLidos(p).length;
   const ab=novAberto(p,c.num,lib);
   return `<button class="nlhome" ${ab?`data-act="novAbrir" data-v="${c.num}"`:'data-act="tab" data-v="novela"'}>${novIlu(c.num)}<span class="in"><span class="small">Novela · El secreto de Rosa</span><b>Novela: capítulo ${c.num}</b><span class="small" lang="es">${esc(c.titulo[0])}</span><span class="small ${ab?'nlnovo':'nllock'}">${ab?(c.num===1&&!lid?'Comece a história':'Liberado · continue a história'):'🔒 '+esc(novQuando(p,c,lib))}</span></span><span class="chev">›</span></button>`}
 
+/* ================= ESCRITA ================= */
+/* exercícios em escrita.js, um por etapa da trilha. O "Meu caderno" e os dados da pessoa
+   (nome, cidade...) ficam SÓ neste aparelho, separados por perfil, em S.esc[perfil]:
+   não vão para a nuvem, para a família nem para o ranking. XP e sequência sincronizam normalmente. */
+if(!S.esc||typeof S.esc!=='object')S.esc={};
+const escP=(id=S.atualId)=>(S.esc[id]=S.esc[id]||{ficha:{},cad:[]});
+const ESC_TRI=TRI.flatMap(([n,,ps])=>ps.map(s=>({s,n,id:s[1]}))).filter(x=>ESCRITA[x.id]);
+/* etapas liberadas: as já concluídas na trilha e a etapa atual */
+function escAbertas(){const r=[];let cur=false;
+  for(const x of ESC_TRI){if(passo(x.s).ok)r.push(x);else if(!cur){r.push(x);cur=true}}
+  return r}
+const escFeitas=id=>escP().cad.filter(e=>e.step===id);
+const escHoje=()=>escP().cad.find(e=>e.d===hoje()&&e.dia);
+function escDoDia(){const ab=escAbertas();if(!ab.length)return ESC_TRI[0];
+  const nunca=ab.find(x=>!escFeitas(x.id).length);if(nunca)return nunca;
+  return ab.slice().sort((a,b)=>Math.max(0,...escFeitas(a.id).map(e=>e.ts))-Math.max(0,...escFeitas(b.id).map(e=>e.ts)))[0]}
+/* números por extenso (para a idade) */
+const NUM_U=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const NUM_D=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+function porExtenso(n){if(n<30)return NUM_U[n];if(n<100){const d=Math.floor(n/10),u=n%10;return NUM_D[d]+(u?' y '+NUM_U[u]:'')}return n===100?'cien':'ciento '+porExtenso(n-100)}
+const comUn=t=>t.replace(/veintiuno$/,'veintiún').replace(/ y uno$/,' y un').replace(/^uno$/,'un');
+/* valores de um campo: [modelo, ...aceitos] em espanhol e o texto em português */
+function escValores(c,v){const C=CAMPOS[c];
+  if(C.t==='num'){const n=+v,e=porExtenso(n);return{pt:String(n),es:[...new Set([comUn(e),e,String(n)])]}}
+  if(C.t==='opc'){const o=C.ops[+v]||C.ops[0];return{pt:o[0],es:o[1].split('|')}}
+  return{pt:String(v),es:[String(v)]}}
+const escCampos=ex=>[...new Set(ex.frases.flatMap(f=>[...f.pt.matchAll(/\{(\w+)\}/g)].map(m=>m[1])))];
+/* todas as respostas aceitas de uma frase, com os dados da pessoa */
+function escAceitas(f,dados){let r=f.es.slice();
+  for(const c of Object.keys(dados)){const vs=escValores(c,dados[c]).es,re=new RegExp('\\{'+c+'\\}','g');
+    if(!r.some(x=>re.test(x)))continue;r=r.flatMap(x=>{re.lastIndex=0;return re.test(x)?vs.map(v=>x.replace(new RegExp('\\{'+c+'\\}','g'),v)):[x]})}
+  return r.slice(0,400)}
+const escPt=(f,dados)=>esc(f.pt).replace(/\{(\w+)\}/g,(m,c)=>`<b class="esdado">${esc(escValores(c,dados[c]).pt)}</b>`);
+/* correção */
+const escNorm=t=>String(t).normalize('NFC').toLowerCase().replace(/[¿¡.,!?;:«»"“”()…\-–—]/g,' ').replace(/\s+/g,' ').trim();
+const semAc=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC');
+const toks=t=>escNorm(t).split(' ').filter(Boolean);
+function alinhar(a,b){const n=a.length,m=b.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)D[i][0]=i;for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(semAc(a[i-1])===semAc(b[j-1])?0:1));
+  const ops=[];let i=n,j=m;
+  while(i>0||j>0){if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(semAc(a[i-1])===semAc(b[j-1])?0:1)){ops.push([semAc(a[i-1])===semAc(b[j-1])?(a[i-1]===b[j-1]?'ok':'ac'):'sub',i-1,j-1]);i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){ops.push(['extra',i-1,-1]);i--}else{ops.push(['falta',-1,j-1]);j--}}
+  return{custo:D[n][m],ops:ops.reverse()}}
+function escCorrigir(txt,f,dados){const u=toks(txt),cands=escAceitas(f,dados);let best=null;
+  for(const c of cands){const al=alinhar(u,toks(c)),ac=al.ops.filter(o=>o[0]==='ac').length;
+    if(!best||al.custo<best.al.custo||(al.custo===best.al.custo&&ac<best.ac))best={c,al,ac}}
+  const ok=best.al.custo===0&&u.length>0,marca=Array(u.length).fill('ok'),notas=[],acentos=[],exp=toks(best.c);
+  for(const[t,i,j] of best.al.ops){
+    if(t==='ac'){marca[i]='ac';const x=u[i],y=exp[j];
+      acentos.push(/ñ/.test(y)&&!/ñ/.test(x)?`Falta o ñ: «${y}».`:semAc(x)!==x&&semAc(y)===y?`«${x}» não leva acento aqui: «${y}».`:`Falta acento: «${y}».`)}
+    else if(t==='sub'){marca[i]='no';notas.push(parec(semAc(u[i]),semAc(exp[j]))>=.6?`«${u[i]}» se escreve «${exp[j]}».`:`Você escreveu «${u[i]}»; aqui o certo é «${exp[j]}».`)}
+    else if(t==='extra'){marca[i]='no';notas.push(`«${u[i]}» sobrou nesta frase.`)}
+    else if(t==='falta')notas.push(`Faltou «${exp[j]}».`)}
+  /* explicações dos erros comuns: com a frase errada, comparando sem acento; com a frase certa mas sem ñ, só a explicação daquela palavra */
+  const us=' '+semAc(u.join(' '))+' ',ue=' '+u.join(' ')+' ',erros=f.erros||[];
+  const expl=!ok?erros.filter(([w])=>us.includes(' '+semAc(toks(w).join(' '))+' ')).map(x=>x[1]):acentos.length?erros.filter(([w])=>ue.includes(' '+toks(w).join(' ')+' ')&&exp.some(t=>t.includes('ñ')&&t.replace(/ñ/g,'n')===toks(w).join(' '))).map(x=>x[1]):[];
+  return{txt,ok,marca,u,acentos:[...new Set([...acentos,...(ok?expl:[])])],notas:[...new Set([...(ok?[]:expl),...notas])].slice(0,6),perto:best.c,modelo:cands[0]}}
+/* mostra a frase da pessoa com as palavras marcadas (mantendo como ela escreveu) */
+function escMarcada(r){let k=0;
+  return String(r.txt).trim().split(/\s+/).map(w=>{const n=toks(w).length;const ms=r.marca.slice(k,k+n);k+=n;
+    const c=!n?'':ms.includes('no')?'dt-no':ms.includes('ac')?'dt-acento':'dt-ok';return `<span class="${c}">${esc(w)}</span>`}).join(' ')}
+/* sessão */
+function escIniciar(id,dia){const ex=ESCRITA[id];if(!ex)return;const f=escP().ficha,dados={};
+  for(const c of escCampos(ex))dados[c]=f[c]!=null?f[c]:CAMPOS[c].t==='opc'?0:'';
+  ES={id,dia:!!dia,fase:escCampos(ex).length?'dados':'escrever',i:0,dados,res:[],msg:''};L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null}
+function escDadosOk(){const ex=ESCRITA[ES.id],cs=escCampos(ex);
+  for(const c of cs){const el=$('es-'+c);if(el)ES.dados[c]=CAMPOS[c].t==='opc'?+el.value||0:String(el.value).trim().slice(0,30)}
+  for(const c of cs){const C=CAMPOS[c],v=ES.dados[c];
+    if(C.t==='livre'&&!v){ES.msg='Preencha '+C.pt+'.';return false}
+    if(C.t==='num'){const n=parseInt(v,10);if(!(n>=C.min&&n<=C.max)){ES.msg='Escreva '+C.pt+' em números.';return false}ES.dados[c]=n}}
+  Object.assign(escP().ficha,ES.dados);localSave();ES.msg='';return true}
+function escFim(){const ex=ESCRITA[ES.id],p=P(),ok=ES.res.filter(r=>r.ok).length,n=ex.frases.length;
+  const dia=!escHoje(),xp=ok*3+(dia?5:0);ES.ok=ok;ES.xp=xp;ES.fase='fim';
+  const x=ESC_TRI.find(t=>t.id===ES.id);
+  escP().cad.push({ts:Date.now(),d:hoje(),dia,step:ES.id,nivel:x?x.n:'',titulo:ex.titulo,ok,n,
+    frases:ES.res.map((r,i)=>({pt:ex.frases[i].pt.replace(/\{(\w+)\}/g,(m,c)=>escValores(c,ES.dados[c]).pt),txt:r.txt,ok:r.ok,marca:r.marca,modelo:r.modelo,ac:r.acentos.length}))});
+  if(escP().cad.length>400)escP().cad.splice(0,escP().cad.length-400);localSave();
+  p.ses.push({d:hoje(),t:('Escrita: '+ex.titulo).slice(0,40),ok,n,ts:Date.now()});
+  if(xp)ganhar(xp);else save()}
+function vEscrita(){const ex=ESCRITA[ES.id],n=ex.frases.length,x=ESC_TRI.find(t=>t.id===ES.id);
+  const topo=`<div class="top"><button class="back" data-act="esSair" aria-label="Sair">✕</button><div class="pbar"><i style="width:${ES.fase==='fim'?100:ES.fase==='dados'?0:(ES.i+(ES.r?1:0))/n*100}%"></i></div><span class="small num">${ES.fase==='escrever'?ES.i+1+'/'+n:x?x.n:''}</span></div>`;
+  if(ES.fase==='dados')return topo+`<div class="scr"><div class="lc"><span class="step">${ES.dia?'Escrita do dia':'Escrita'} · ${x?x.n:''}</span><p class="big">${esc(ex.titulo)}</p><p class="mut">${esc(ex.tema)}</p>
+    <p class="small" style="text-align:left">Primeiro, complete com os seus dados. As frases vão falar de você. Eles ficam guardados só neste aparelho.</p>
+    <div class="esdados">${escCampos(ex).map(c=>{const C=CAMPOS[c],v=ES.dados[c];
+      return `<label for="es-${c}">${esc(C.pt[0].toUpperCase()+C.pt.slice(1))}</label>`+(C.t==='opc'?`<select id="es-${c}">${C.ops.map((o,k)=>`<option value="${k}" ${+v===k?'selected':''}>${esc(o[0])}</option>`).join('')}</select>`
+        :`<input id="es-${c}" ${C.t==='num'?'type="number" inputmode="numeric"':''} maxlength="30" autocomplete="off" value="${esc(v)}">`)}).join('')}</div>
+    ${ES.msg?`<p class="small" role="alert" style="color:var(--amber)">${esc(ES.msg)}</p>`:''}
+    <button class="btn pk wide" style="margin-top:14px" data-act="esComecar">Começar a escrever</button></div></div>`;
+  if(ES.fase==='fim'){const p=P();
+    return topo+`<div class="scr"><div class="lc"><span class="step">${ES.dia?'Escrita do dia concluída':'Escrita concluída'}</span><p class="big">${esc(ex.titulo)}</p><p class="mut">${ES.ok} de ${n} frases certas</p>
+    <p class="big" style="color:var(--ok);margin:4px 0">+${ES.xp} XP</p><p class="small">${ES.dia?'5 XP pela escrita do dia e 3 por frase certa. Conta para a sua sequência de dias.':'3 XP por frase certa.'}</p>
+    <p class="sec-t" style="text-align:left">Seu texto</p><div class="card estexto" lang="es">${ES.res.map(r=>`<p>${escMarcada(r)}</p>`).join('')}</div>
+    <p class="sec-t" style="text-align:left">Texto modelo</p><div class="card estexto" lang="es">${ES.res.map(r=>`<p>${esc(r.modelo)}</p>`).join('')}</div>
+    <p class="small">Guardado no Meu caderno. Só você vê, neste aparelho.</p>
+    <div class="stack"><button class="btn pk wide" data-act="esCaderno">Abrir Meu caderno</button><button class="btn ghost wide" data-act="esSair">Voltar</button></div></div></div>`}
+  const f=ex.frases[ES.i],r=ES.r;
+  let h=`<span class="step">${esc(ex.titulo)} · frase ${ES.i+1} de ${n}</span><p class="small" style="margin:0 0 6px">Escreva em espanhol:</p><p class="big espt">${escPt(f,ES.dados)}</p>`;
+  if(!r)h+=`<input id="resp" lang="es" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe en español">${KEYS()}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="esNaoSei">Não sei</button><button class="btn pk" data-act="esCorrigir">Corrigir</button></div>`;
+  else{const cls=r.ok?(r.acentos.length?'mid':'ok'):'no';
+    h+=`<div class="fb ${cls}" style="text-align:left"><b>${r.ok?(r.aceito?'Valeu! Contamos como certa.':r.acentos.length?'Certa, mas confira os acentos. +3 XP':'¡Perfecto! +3 XP'):r.txt?'Vamos ver o que mudar:':'Sem problema, veja a resposta:'}</b>
+      ${r.txt?`<p class="dtf" lang="es">${escMarcada(r)}</p>`:''}
+      ${r.acentos.length?`<ul class="esnotas ac">${r.acentos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+      ${!r.ok&&r.notas.length&&r.txt?`<ul class="esnotas">${r.notas.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+      <p style="margin:10px 0 0">Resposta modelo: <b lang="es">${esc(r.modelo)}</b></p>
+      ${r.ok&&escNorm(r.perto)!==escNorm(r.modelo)?`<p class="small" style="margin:4px 0 0">Sua forma também está certa: <span lang="es">${esc(r.perto)}</span></p>`:''}
+      ${!r.ok&&r.txt&&escNorm(r.perto)!==escNorm(r.modelo)?`<p class="small" style="margin:4px 0 0">Mais perto do que você escreveu: <span lang="es">${esc(r.perto)}</span></p>`:''}
+      ${f.dica?`<p class="small" style="margin:8px 0 0">Dica: ${esc(f.dica)}</p>`:''}</div>
+      <div class="stack" style="margin-top:14px">${!r.ok&&r.txt?'<button class="btn ghost wide" data-act="esAceitar">Minha resposta também vale</button>':''}<button class="btn pk wide" data-act="esProx">${ES.i+1<n?'Próxima frase':'Ver meu texto'}</button></div>`}
+  return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
+function escResponder(txt){const ex=ESCRITA[ES.id],r=escCorrigir(txt,ex.frases[ES.i],ES.dados);ES.r=r;ES.res[ES.i]=r}
+/* aba Escrita (dentro de Estudar) */
+function vEscritaLista(){const ab=new Set(escAbertas().map(x=>x.id)),dd=escDoDia(),hj=escHoje(),cad=escP().cad;
+  let h=`<p class="small" style="margin:6px 0 14px">Um treino curto de escrita para cada etapa da trilha. Você escreve frases sobre você mesma e recebe a correção frase por frase.</p>
+  ${cardEscrita(true)}
+  <button class="item" data-act="esCaderno" style="margin-top:12px"><span class="sw" style="--c:#b388ff"></span><span class="tx"><b>Meu caderno</b><span class="small">${cad.length} ${cad.length===1?'texto escrito':'textos escritos'} · privado, só neste aparelho</span></span><span class="chev">›</span></button>`;
+  for(const [n,nome] of TRI){const xs=ESC_TRI.filter(x=>x.n===n);
+    h+=`<p class="sec-t">${n} · ${esc(nome)}</p><div class="stack">${xs.map(x=>{const e=ESCRITA[x.id],fs=escFeitas(x.id),best=fs.length?Math.max(...fs.map(f=>f.ok)):null,a=ab.has(x.id);
+      return `<button class="item${a?'':' esbloq'}" ${a?`data-act="esAbrir" data-v="${x.id}"`:'data-act="esBloq"'}><span class="badge s">${a?(fs.length?'✓':'✍'):'🔒'}</span><span class="tx"><span class="small">${esc(passo(x.s).nome)}</span><b>${esc(e.titulo)}</b><span class="small">${a?(fs.length?`${fs.length} ${fs.length===1?'vez':'vezes'} · melhor: ${best} de ${e.frases.length}`:'ainda não escrita'):'Libera quando você chegar nesta etapa da trilha'}</span></span><span class="chev">›</span></button>`}).join('')}</div>`}
+  return h}
+function cardEscrita(lista){const dd=escDoDia(),hj=escHoje(),e=ESCRITA[dd.id];
+  if(hj)return `<div class="card esdia feito"><span class="small">Escrita do dia · feita ✓</span><b>${esc(hj.titulo)}</b><span class="small">${hj.ok} de ${hj.n} frases certas. Amanhã tem mais!</span>${lista?'':`<button class="btn ghost wide" style="margin-top:10px" data-act="esCaderno">Ver no Meu caderno</button>`}</div>`;
+  return `<button class="card esdia" data-act="esAbrir" data-v="${dd.id}" data-dia="1"><span class="small">Escrita do dia · ${dd.n} · uns 5 minutos</span><b>${esc(e.titulo)}</b><span class="small">${esc(e.tema)}</span><span class="btn pk" style="margin-top:10px">Escrever agora</span></button>`}
+/* Meu caderno: relê o que escreveu e vê a evolução */
+function vCaderno(){const cad=escP().cad.slice().reverse(),tot=cad.reduce((a,e)=>a+e.n,0),ok=cad.reduce((a,e)=>a+e.ok,0);
+  if(CAD!=null&&cad.find(e=>e.ts===CAD)){const e=cad.find(x=>x.ts===CAD);
+    return bar('Meu caderno','esCadLista')+`<div class="scr"><span class="step">${esc(e.nivel)} · ${dataBR(e.d)}</span><h2 style="margin:4px 0 2px">${esc(e.titulo)}</h2><p class="small" style="margin:0 0 12px">${e.ok} de ${e.n} frases certas</p>
+    <div class="stack">${e.frases.map(f=>`<div class="card"><p class="small" style="margin:0 0 6px">${esc(f.pt)}</p><p class="dtf" lang="es" style="margin:0">${f.txt?escMarcada({txt:f.txt,marca:f.marca}):'<span class="dt-falta">(não respondida)</span>'}</p>
+      ${f.ok?'':`<p class="small" style="margin:6px 0 0">Modelo: <span lang="es">${esc(f.modelo)}</span></p>`}</div>`).join('')}</div></div>`}
+  /* evolução: média de acertos por semana, nas últimas 6 semanas com texto */
+  const sem={};escP().cad.forEach(e=>{const d=new Date(e.d+'T12:00:00');d.setDate(d.getDate()-d.getDay());const k=fmt(d);(sem[k]=sem[k]||[0,0]);sem[k][0]+=e.ok;sem[k][1]+=e.n});
+  const ws=Object.entries(sem).sort().slice(-6);
+  return bar('Meu caderno','esVoltar')+`<div class="scr"><p class="small" style="margin:0 0 12px">🔒 Seu caderno é privado: fica só neste aparelho, neste perfil, e não vai para a nuvem nem para o ranking.</p>
+  <div class="stats"><div class="stat"><b>${cad.length}</b><span>textos escritos</span></div><div class="stat"><b>${tot}</b><span>frases escritas</span></div><div class="stat"><b>${tot?Math.round(ok/tot*100)+'%':'—'}</b><span>frases certas</span></div><div class="stat"><b>${new Set(cad.map(e=>e.step)).size}/${ESC_TRI.length}</b><span>exercícios feitos</span></div></div>
+  ${ws.length?`<p class="sec-t">Sua evolução (frases certas por semana)</p><div class="week">${ws.map(([k,[a,n]])=>`<div><small>${Math.round(a/n*100)}%</small><i style="height:${Math.max(4,a/n*100)}%"></i><small>${k.slice(8,10)}/${k.slice(5,7)}</small></div>`).join('')}</div>`:''}
+  <p class="sec-t">Seus textos</p>${cad.length?`<div class="stack">${cad.map(e=>`<button class="li" data-act="esCadAbrir" data-v="${e.ts}" style="text-align:left"><span>${esc(e.titulo)}<br><span class="small">${esc(e.nivel)} · ${dataBR(e.d)}${e.dia?' · escrita do dia':''}</span></span><span class="num">${e.ok}/${e.n}</span></button>`).join('')}</div>`:'<div class="empty">Nada escrito ainda. Comece pela Escrita do dia.</div>'}</div>`}
+
 /* ================= NIVELAMENTO ================= */
 /* regras no começo de nivelamento.js */
 const FAIXAS=['A1','A2','B1'];
@@ -1581,7 +1727,7 @@ function vMusica(p){const m=MUSICA[p.id];
 /* Evolução */
 function vEvolucao(){
   const p=P(),f=ALL.filter(x=>!x.v),v=ALL.filter(x=>x.v&&!x.nov),nf=f.filter(x=>sabe(x.k)).length,nv=v.filter(x=>sabe(x.k)).length;
-  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado|Diálogo|Novela)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
+  const qs=p.ses.filter(s=>!/^(Gramática|Fala|Ditado|Diálogo|Novela|Escrita)/.test(String(s.t))),tot=qs.reduce((a,s)=>a+s.n,0),ac=qs.reduce((a,s)=>a+s.ok,0),sq=seq(p),due=pendentes().length;
   const caixas=[0,0,0];ALL.forEach(a=>{const b=box(a.k);if(!st(a.k))return;if(b>=4)caixas[2]++;else if(b>=1)caixas[1]++;else caixas[0]++});
   const dias=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,x:p.dias[fmt(d)]||0}});
   const mx=Math.max(META,...dias.map(d=>d.x)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1687,7 +1833,7 @@ function cardLembrete(p){
   return `<p class="sec-t">Lembrete diário</p><div class="card">${corpo}${lemMsg?`<p class="small" role="alert" style="margin:10px 0 0;color:var(--amber)">${esc(lemMsg)}</p>`:''}</div>`}
 /* abrir pelo toque na notificação: entra direto no perfil */
 function abrirPerfil(id){if(!id||!meu(id)||!S.perfis.some(p=>p.id===id))return false;
-  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;AA=null;return true}
+  S.atualId=id;localSave();chosen=true;PE=null;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;ES=null;CAD=null;AA=null;return true}
 {const q=new URLSearchParams(location.search).get('perfil');if(q){abrirPerfil(q);history.replaceState(null,'',location.pathname)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
   if(d.tipo==='abrir'&&!(L||Q||G||F)&&abrirPerfil(d.perfil)){render();window.scrollTo({top:0})}});
@@ -1716,6 +1862,7 @@ function render(focar){
   else if(NV){h=vNivel();full=true}
   else if(DG){h=vDialogo();full=true}
   else if(NO){h=vNovCap();full=true}
+  else if(ES){h=vEscrita();full=true}
   else if(F){h=vFala();full=true}
   else if(DT){h=vDitado();full=true}
   else if(G){h=vGramatica();full=G.fase==='ex'}
@@ -1725,6 +1872,7 @@ function render(focar){
   else if(view==='america')h=vAmerica();
   else if(view==='dialogos')h=vDialogos();
   else if(view==='novela')h=vNovela();
+  else if(view==='caderno')h=vCaderno();
   else if(view==='leituras')h=AA?vArtigo():vLeituras();
   else if(view==='ranking')h=vRanking();
   else h=vEvolucao();
@@ -1735,7 +1883,7 @@ function act(a,d,el){
   const q=Q&&!Q.fim?Q.it[Q.i]:null,cur=L&&L.i<L.items.length?L.items[L.i]:null,lp=cur&&cur.p;let focar=false,up=false;
   switch(a){
   case 'entrar':if(pickMode==='gerenciar'){const p=S.perfis.find(x=>x.id===d.v);if(p)PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};break}
-    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;AA=null;up=true;break;
+    S.atualId=d.v;localSave();chosen=true;pickMode='lista';view='inicio';TD=null;L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null;ES=null;CAD=null;AA=null;up=true;break;
   case 'pmode':pickMode=d.v;famMsg='';break;
   case 'famCriar':if(!FB_OK)return;entrarFamilia(novoCodigo());famMsg='';toast('Família criada. Envie o link para o outro aparelho.');break;
   case 'famEntrar':{const c=normCodigo($('famCod')&&$('famCod').value);
@@ -1758,12 +1906,12 @@ function act(a,d,el){
     if(d.nv){S.atualId=p.id;chosen=true;pickMode='lista';view='inicio';localSave();nvIniciar()}up=true;break}
   case 'peApagar':PE.apagar=true;break;
   case 'peApagarNao':PE.apagar=false;break;
-  case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
+  case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);if(S.esc)delete S.esc[id];S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
-  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;DG=null;NO=null;L=null;Q=null;G=null;up=true;break;
+  case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;DG=null;NO=null;ES=null;CAD=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
-  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;NO=null;if(d.v==='novela')novIniciar();if(d.s)estSec=d.s;up=true;break;
+  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;NO=null;ES=null;CAD=null;if(d.v==='novela')novIniciar();if(d.s)estSec=d.s;up=true;break;
   case 'tabInicio':view='inicio';up=true;break;
   case 'est':estSec=d.v;TD=null;break;
   case 'abrir':view=d.v;TD=d.t;AA=null;G=null;F=null;DT=null;NO=null;up=true;break;
@@ -1836,6 +1984,18 @@ function act(a,d,el){
   case 'novConcluir':if(!NO||NO.fim||NO.r.some(x=>x==null))return;novConcluir();up=true;break;
   case 'novSair':NO=null;up=true;break;
   case 'novLista':NO=null;view='novela';AA=null;TD=null;up=true;break;
+  case 'esAbrir':pararMic();escIniciar(d.v,d.dia);up=true;focar=true;break;
+  case 'esBloq':toast('Esta escrita libera quando você chegar nesta etapa da trilha.');return;
+  case 'esComecar':if(!ES||!escDadosOk()){render();return}ES.fase='escrever';up=true;focar=true;break;
+  case 'esCorrigir':{if(!ES||ES.r||ES.fase!=='escrever')return;const v=$('resp')?$('resp').value.trim():'';if(!v){toast('Escreva a frase primeiro.');return}escResponder(v);break}
+  case 'esNaoSei':if(!ES||ES.r)return;escResponder('');break;
+  case 'esAceitar':if(!ES||!ES.r)return;ES.r.ok=true;ES.r.aceito=true;break;
+  case 'esProx':if(!ES||!ES.r)return;ES.i++;ES.r=null;if(ES.i>=ESCRITA[ES.id].frases.length)escFim();up=true;focar=true;break;
+  case 'esSair':ES=null;up=true;break;
+  case 'esCaderno':ES=null;CAD=null;view='caderno';up=true;break;
+  case 'esVoltar':CAD=null;view='estudar';estSec='esc';up=true;break;
+  case 'esCadLista':CAD=null;up=true;break;
+  case 'esCadAbrir':CAD=+d.v;up=true;break;
   case 'nvComecar':pararMic();nvIniciar();up=true;break;
   case 'nvResp':if(!NV||NV.res||NV.fim)return;nvResponder(+d.v);break;
   case 'nvProx':if(!NV||!NV.res)return;if(NV.parou||NV.i+1>=NIVELAMENTO.length)nvFim();else{NV.i++;NV.res=null}up=true;break;
@@ -1853,8 +2013,8 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   if(e.target.id==='peNome'){e.preventDefault();act('peSalvar',{});return}
   if(e.target.id==='famCod'){e.preventDefault();act('famEntrar',{});return}
-  if(e.target.id==='resp'){e.preventDefault();act(DT?'dtverificar':G?'gverificar':'verificar',{})}
-  else if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){if(DT&&DT.res&&!DT.fim){e.preventDefault();act('dtproxima',{})}else if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
+  if(e.target.id==='resp'){e.preventDefault();act(ES?'esCorrigir':DT?'dtverificar':G?'gverificar':'verificar',{})}
+  else if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){if(ES&&ES.r){e.preventDefault();act('esProx',{})}else if(DT&&DT.res&&!DT.fim){e.preventDefault();act('dtproxima',{})}else if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
 render();
 
 }
