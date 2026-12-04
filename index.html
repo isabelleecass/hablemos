@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1e0d33">
 <title>Hablemos</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,6 +31,9 @@
    LAYOUT: one phone-width column, sticky small top bar, fixed bottom navigation */
 :root{color-scheme:dark;--bg:#1e0d33;--card:#2c1550;--card2:#3a1e66;--line:#4a2a7c;--ink:#fff;--mut:#c8b2e8;--pink:#ff5fa8;--soft:#ffc4df;--ok:#34d08c;--bad:#ff6b6b;--amber:#ffb44d}
 *{box-sizing:border-box;min-width:0}
+/* comportamento de app nativo: sem zoom por pinça, toque duplo ou foco em campo; sem "puxar para atualizar" */
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+button,a,nav,label,summary,[data-act]{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#12061f;color:var(--ink);font:16px/1.5 'Nunito Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
@@ -268,6 +271,9 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .empty{background:var(--card);border-radius:16px;padding:18px;text-align:center;color:var(--mut)}
 .toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;color:#2a0b22;padding:12px 18px;border-radius:14px;z-index:30;max-width:90vw;text-align:center;font-weight:700}
 @media(prefers-reduced-motion:no-preference){.scr,.lc{animation:up .22s ease}@keyframes up{from{opacity:0;transform:translateY(6px)}}}
+
+/* campos com 16px ou mais: abaixo disso o iPhone dá zoom ao tocar */
+input,select,textarea,.pick input,.lem input,.esdados select,#es-livre{font-size:17px !important;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -1826,6 +1832,12 @@ function vPerfil(){const p=P(),cq=conquistas(p),n=cq.filter(c=>c.ok).length,cad=
 /* ================= LEMBRETES (notificação push via Firebase) ================= */
 const LEM_CFG=FB_OK&&!!(FBC.messagingSenderId&&FBC.vapidKey);
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* o Safari do iPhone ignora user-scalable=no: bloqueia a pinça e o toque duplo aqui.
+   Botões ficam de fora do bloqueio do toque duplo (eles já têm touch-action: manipulation),
+   para não perder toques rápidos, como duas vezes seguidas na tecla de acento. */
+if(IOS){['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  let ultimo=0;document.addEventListener('touchend',e=>{const agora=Date.now();
+    if(agora-ultimo<300&&!e.target.closest('input,textarea,select,button,a,[data-act]'))e.preventDefault();ultimo=agora},{passive:false})}
 const INSTALADO=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(!S.lem||typeof S.lem!=='object')S.lem={};
 let FBX=null,lemBusy=false,lemMsg='',lemT=0;const lemFila=new Set();
