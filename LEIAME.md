@@ -87,6 +87,11 @@ configurações de idioma ou de leitura em voz alta.
 
 ---
 
+A seção **Música** de cada país vem de [`musica.js`](musica.js): 3 ou 4 gêneros (nome, termo
+de busca, explicação em es/pt) e 3 artistas (nome, gênero, frase em es/pt). Os botões
+"Ouvir no Spotify" e "Ouvir no YouTube" abrem só a página de busca, nunca uma música
+específica, e não há letras de música no app. Os textos da Argentina têm áudio da Daniela.
+
 ## Parte 1: criar o projeto e ligar a nuvem (grátis, tudo pelo navegador)
 
 Leva uns 10 minutos. Dá para fazer no celular, mas no computador é mais confortável.
