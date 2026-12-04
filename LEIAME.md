@@ -58,14 +58,23 @@ aparelho com o sotaque do país.
 
 ### Escrita
 
-Um exercício de escrita para cada etapa da trilha, em [`escrita.js`](escrita.js) (formato
-explicado no começo do arquivo). A1: completar frases sobre si mesma; A2: textos curtos no
-presente e no passado; B1: opinião, desejos com subjuntivo, mensagens e pequenas histórias.
+53 exercícios de escrita ligados às etapas da trilha, em [`escrita.js`](escrita.js) (formato e
+regras de correção explicados no começo do arquivo): um exercício em cada uma das 33 etapas e os 20
+do arquivo enviado, cada um junto da etapa do campo "etapa". A1: completar frases sobre si mesma;
+A2: textos curtos no presente e no passado; B1: opinião, desejos com subjuntivo, mensagens e
+pequenas histórias. Cada exercício é liberado junto com a sua etapa.
 
-- A "Escrita do dia" é a primeira etapa liberada da trilha que ainda não foi escrita (ou a
-  escrita há mais tempo). Vale 5 XP mais 3 por frase certa e conta para a sequência de dias.
+- Antes de escrever, um formulário pede os dados da pessoa (texto, número ou lista). Eles ficam
+  guardados e voltam preenchidos da próxima vez, podendo ser mudados.
 - A correção é frase por frase: aceita as variações listadas, ignora maiúsculas e pontuação,
-  avisa acento e ñ faltando, destaca as palavras erradas e explica os erros comuns.
+  avisa acento e ñ faltando, aceita com aviso um erro de digitação pequeno (uma letra numa palavra
+  de 5 letras ou mais, que não vire outra palavra), destaca as palavras erradas, explica os erros
+  comuns e mostra a dica.
+- No fim aparece o texto inteiro como parágrafo, com botão de ouvir, o texto modelo e o desafio
+  livre (opcional, sem correção automática), que também vai para o caderno.
+- A "Escrita do dia" é o próximo exercício liberado ainda não feito (ou o feito há mais tempo).
+  A primeira escrita do dia vale 10 XP e conta para a sequência de dias; as outras valem 2 XP por
+  frase certa.
 - **Privacidade:** o "Meu caderno" e os dados que a pessoa preenche (nome, cidade…) ficam só no
   aparelho, separados por perfil (`S.esc` no armazenamento local). Não vão para o Firestore,
   para a família nem para o ranking. Só o XP e a sessão "Escrita: …" sincronizam.

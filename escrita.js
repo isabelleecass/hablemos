@@ -1,16 +1,31 @@
-/* Escrita do Hablemos: um exercício de escrita para cada etapa da trilha por nível.
-   A chave de cada exercício é o id da etapa na trilha (sau, apr, art...).
-   Campos:
-   titulo, tema: nome do exercício e o que a pessoa vai treinar
+/* Escrita do Hablemos: exercícios de escrita ligados às etapas da trilha por nível.
+   São 53 exercícios: um "da casa" em cada uma das 33 etapas (a chave é o id da etapa: sau, apr...)
+   e os 20 do seu arquivo, que ficam na mesma etapa indicada no campo "etapa".
+   Cada exercício é liberado junto com a sua etapa da trilha.
+
+   Campos de cada exercício:
+   etapa: id da etapa na trilha (quando não tem, é a própria chave)
+   titulo: nome em português; tituloEs (opcional): nome em espanhol
+   tema: instrução curta, mostrada antes de começar
+   livre: desafio de escrita livre no fim, opcional e sem correção automática
    frases: [{pt, es, erros, dica}]
      pt: a frase em português, com lacunas {campo} sobre a própria pessoa
-     es: respostas aceitas (a primeira é a resposta modelo); {campo} recebe o dado da pessoa
+     es: respostas aceitas (a PRIMEIRA é a resposta modelo); {campo} recebe o dado da pessoa
      erros: [palavra ou trecho errado, explicação em português] para os erros mais comuns
      dica: observação opcional mostrada depois da correção
-   CAMPOS: as lacunas. "livre" = a pessoa escreve (nome, cidade) e vale igual nas duas línguas;
-   "num" = número (aceita algarismo ou por extenso); "opc" = a pessoa escolhe uma opção
-   [português, espanhol]; no espanhol, "|" separa formas aceitas (a primeira é a modelo).
-   Na correção: maiúsculas e pontuação não contam; acento ou ñ faltando é avisado. */
+   CAMPOS (as lacunas, compartilhadas entre exercícios: quem já preencheu não precisa repetir):
+     "livre" = a pessoa escreve (nome, cidade) e vale igual nas duas línguas;
+     "num"   = número (aceita algarismo ou por extenso);
+     "opc"   = a pessoa escolhe uma opção [português, espanhol]; no espanhol, "|" separa formas
+               aceitas (a primeira é a do modelo).
+
+   REGRAS DE CORREÇÃO
+   - Troque os {campos} pelos dados da pessoa nas frases pt e em todas as respostas es.
+   - A primeira letra da frase fica maiúscula depois de trocar os campos.
+   - Ignore maiúsculas e pontuação (¿ ¡ . , !). Acento ou ñ faltando ou sobrando: a frase vale,
+     com aviso. Pequeno erro de digitação numa palavra longa: a frase vale, com aviso.
+   - Se a resposta não bater com nenhuma forma aceita, mostre o modelo, destaque as palavras
+     diferentes, explique os erros comuns e mostre a dica. Ofereça "Minha resposta também vale". */
 const CAMPOS={
 nome:{t:'livre',pt:'seu nome'},
 sobrenome:{t:'livre',pt:'seu sobrenome'},
@@ -26,7 +41,7 @@ quem:{t:'opc',pt:'com quem você mora',ops:[['minha família','mi familia'],['me
 irmaos:{t:'opc',pt:'seus irmãos',ops:[['Tenho um irmão.','Tengo un hermano.'],['Tenho uma irmã.','Tengo una hermana.'],['Tenho dois irmãos.','Tengo dos hermanos.'],['Tenho duas irmãs.','Tengo dos hermanas.'],['Tenho um irmão e uma irmã.','Tengo un hermano y una hermana.'],['Tenho três irmãos.','Tengo tres hermanos.'],['Não tenho irmãos.','No tengo hermanos.']]},
 noite:{t:'opc',pt:'o que você faz à noite',ops:[['leio um livro','leo un libro'],['cozinho o jantar','cocino la cena|preparo la cena'],['assisto TV','miro la tele|veo la tele|miro la televisión|veo la televisión'],['escuto música','escucho música|oigo música'],['estudo espanhol','estudio español'],['caminho no parque','camino en el parque|camino por el parque']]},
 jeito:{t:'opc',pt:'como você é',ops:[['alegre','alegre'],['tranquila','tranquila'],['tranquilo','tranquilo'],['organizada','organizada'],['organizado','organizado'],['tímida','tímida'],['tímido','tímido'],['curiosa','curiosa'],['curioso','curioso'],['simpática','simpática'],['simpático','simpático']]},
-agora:{t:'opc',pt:'como você está hoje',ops:[['feliz','feliz|contenta|contento'],['cansada','cansada'],['cansado','cansado'],['ocupada','ocupada'],['ocupado','ocupado'],['tranquila','tranquila'],['tranquilo','tranquilo'],['em casa','en casa']]},
+agora:{t:'opc',pt:'como você está hoje',ops:[['feliz','feliz|contenta|contento'],['cansada','cansada'],['cansado','cansado'],['ocupada','ocupada'],['ocupado','ocupado'],['tranquila','tranquila'],['tranquilo','tranquilo'],['em casa','en casa'],['nervosa','nerviosa'],['nervoso','nervioso']]},
 cidadeEh:{t:'opc',pt:'como é sua cidade',ops:[['grande','grande'],['pequena','pequeña'],['bonita','bonita|linda'],['tranquila','tranquila'],['antiga','antigua|vieja'],['moderna','moderna']]},
 nacional:{t:'opc',pt:'sua nacionalidade',ops:[['brasileira','brasileña'],['brasileiro','brasileño']]},
 acordo:{t:'opc',pt:'a que horas você acorda',ops:[['5h','a las cinco|a las 5'],['6h','a las seis|a las 6'],['7h','a las siete|a las 7'],['8h','a las ocho|a las 8'],['9h','a las nueve|a las 9'],['10h','a las diez|a las 10']]},
@@ -37,18 +52,26 @@ compra:{t:'opc',pt:'o que você vai comprar',ops:[['um quilo de tomates','un kil
 loja:{t:'opc',pt:'onde você gosta de comprar',ops:[['no mercado','en el mercado'],['no shopping','en el centro comercial|en el shopping'],['na feira','en la feria'],['pela internet','por internet|en internet']]},
 amigo:{t:'livre',pt:'o nome de um amigo ou amiga'},
 time:{t:'livre',pt:'seu time de futebol'},
-prato:{t:'opc',pt:'um prato que você pede',ops:[['uma salada','una ensalada'],['um bife com batatas fritas','un bife con papas fritas|un filete con patatas fritas|un bistec con papas fritas'],['peixe','pescado'],['frango','pollo'],['massa','pasta'],['uma pizza','una pizza']]},
+prato:{t:'opc',pt:'um prato que você pede',ops:[['uma salada','una ensalada'],['um bife com batatas fritas','un bife con papas fritas|un filete con patatas fritas|un bistec con papas fritas'],['peixe','pescado'],['frango','pollo'],['massa','pasta'],['uma pizza','una pizza'],['um ceviche','un ceviche']]},
 fds:{t:'opc',pt:'com quem você almoçou',ops:[['minha família','mi familia'],['meus pais','mis padres'],['uns amigos','unos amigos'],['meu namorado','mi novio'],['minha namorada','mi novia'],['minha avó','mi abuela']]},
 freq:{t:'opc',pt:'quantas vezes você faz exercício',ops:[['todos os dias','todos los días'],['duas vezes por semana','dos veces por semana|dos veces a la semana'],['três vezes por semana','tres veces por semana|tres veces a la semana'],['nos fins de semana','los fines de semana']]},
-atividade:{t:'opc',pt:'algo de que você gosta muito',ops:[['ler','leer'],['viajar','viajar'],['cozinhar','cocinar'],['dançar','bailar'],['nadar','nadar'],['caminhar','caminar'],['desenhar','dibujar']]},
+atividade:{t:'opc',pt:'algo de que você gosta muito',ops:[['ler','leer'],['viajar','viajar'],['cozinhar','cocinar'],['dançar','bailar'],['nadar','nadar'],['caminhar','caminar'],['desenhar','dibujar'],['ir à praia','ir a la playa']]},
 festa:{t:'opc',pt:'uma festa da sua cidade',ops:[['o Carnaval','el Carnaval'],['a Festa Junina','la Fiesta Junina|las Fiestas Juninas|la Fiesta de San Juan'],['a Oktoberfest','la Oktoberfest'],['o Réveillon','el Año Nuevo|la Nochevieja|el Fin de Año']]},
 pais:{t:'opc',pt:'um país para onde você quer ir',ops:[['o México','México'],['a Argentina','Argentina|la Argentina'],['o Chile','Chile'],['o Peru','Perú'],['a Colômbia','Colombia'],['Cuba','Cuba'],['a Espanha','España']]},
 danca:{t:'opc',pt:'uma dança',ops:[['tango','tango'],['salsa','salsa'],['cumbia','cumbia'],['bachata','bachata'],['flamenco','flamenco']]},
-artista:{t:'opc',pt:'um artista que você admira',ops:[['Frida Kahlo','Frida Kahlo'],['Gabriel García Márquez','Gabriel García Márquez'],['Mercedes Sosa','Mercedes Sosa'],['Pablo Neruda','Pablo Neruda'],['Jorge Luis Borges','Jorge Luis Borges'],['Shakira','Shakira'],['Diego Rivera','Diego Rivera']]}
+artista:{t:'opc',pt:'um artista que você admira',ops:[['Frida Kahlo','Frida Kahlo'],['Gabriel García Márquez','Gabriel García Márquez'],['Mercedes Sosa','Mercedes Sosa'],['Pablo Neruda','Pablo Neruda'],['Jorge Luis Borges','Jorge Luis Borges'],['Shakira','Shakira'],['Diego Rivera','Diego Rivera']]},
+periodo:{t:'opc',pt:'a hora da mensagem',ops:[['Bom dia','Buenos días|Buen día'],['Boa tarde','Buenas tardes'],['Boa noite','Buenas noches']]},
+faz:{t:'opc',pt:'se você trabalha ou estuda',ops:[['trabalho','trabajo'],['estudo','estudio'],['trabalho e estudo','trabajo y estudio']]},
+bebida:{t:'opc',pt:'o que você vai beber',ops:[['uma água','un agua'],['um suco de laranja','un jugo de naranja|un zumo de naranja'],['um refrigerante','un refresco|una gaseosa']]},
+gostos:{t:'opc',pt:'do que mais você gosta',ops:[['dos filmes de terror','las películas de terror'],['dos cachorros','los perros'],['das praias','las playas'],['das séries','las series']]},
+naogosto:{t:'opc',pt:'do que você não gosta',ops:[['de acordar cedo','levantarme temprano|despertarme temprano'],['do frio','el frío'],['do barulho','el ruido'],['do trânsito','el tráfico|el tránsito']]},
+lugar:{t:'opc',pt:'aonde você foi no sábado',ops:[['ao cinema','al cine'],['à praia','a la playa'],['ao shopping','al centro comercial|al shopping'],['à casa de uma amiga','a casa de una amiga|a la casa de una amiga'],['a um show','a un concierto|a un show']]},
+parente:{t:'opc',pt:'uma pessoa da sua família',ops:[['minha mãe','mi madre|mi mamá'],['meu pai','mi padre|mi papá'],['minha irmã','mi hermana'],['meu irmão','mi hermano'],['minha avó','mi abuela'],['meu avô','mi abuelo']]},
+nomep:{t:'livre',pt:'o nome dessa pessoa'}
 };
 const ESCRITA={
 /* ===================== A1: completar frases sobre si mesma ===================== */
-sau:{titulo:'Cumprimentar e se apresentar',tema:'Cumprimentos, seu nome e como você está',frases:[
+sau:{titulo:'Cumprimentar e se apresentar',tema:'Cumprimentos, seu nome e como você está',livre:'Escreva mais uma frase para se despedir de alguém do trabalho ou da escola.',frases:[
 {pt:'Oi! Meu nome é {nome}.',es:['¡Hola! Me llamo {nome}.','¡Hola! Mi nombre es {nome}.','¡Hola! Soy {nome}.'],
  erros:[['mi llamo','É «me llamo», com e: literalmente «eu me chamo».'],['meu','«Meu» em espanhol é «mi».'],['oi','«Oi» em espanhol é «hola», com h (que não se pronuncia).']]},
 {pt:'Bom dia! Como você está?',es:['¡Buenos días! ¿Cómo estás?','¡Buenos días! ¿Cómo está usted?','¡Buenos días! ¿Cómo está?','¡Buen día! ¿Cómo estás?','¡Buenos días! ¿Qué tal?','¡Buen día! ¿Qué tal?'],
@@ -61,7 +84,7 @@ sau:{titulo:'Cumprimentar e se apresentar',tema:'Cumprimentos, seu nome e como v
 {pt:'Tchau, até amanhã!',es:['¡Chau, hasta mañana!','¡Chao, hasta mañana!','¡Adiós, hasta mañana!'],
  erros:[['ate','«Até» é «hasta», com h que não se pronuncia.'],['manana','Amanhã é «mañana», com ñ.'],['tchau','Em espanhol se escreve «chau» ou «chao».']]}]},
 
-apr:{titulo:'Quem sou eu',tema:'Sua idade, de onde você é, onde mora e o que faz',frases:[
+apr:{titulo:'Quem sou eu',tema:'Sua idade, de onde você é, onde mora e o que faz',livre:'Escreva 2 frases sobre a cidade onde você mora.',frases:[
 {pt:'Tenho {idade} anos.',es:['Tengo {idade} años.','Yo tengo {idade} años.'],
  erros:[['anos','Cuidado: é «años», com ñ. Sem o ñ, «anos» é outra palavra (e não é educada!).'],['tenho','«Tenho» é «tengo».']]},
 {pt:'Sou do Brasil.',es:['Soy de Brasil.','Yo soy de Brasil.','Soy brasileña.','Soy brasileño.'],
@@ -75,7 +98,7 @@ apr:{titulo:'Quem sou eu',tema:'Sua idade, de onde você é, onde mora e o que f
 {pt:'Meu sobrenome é {sobrenome}.',es:['Mi apellido es {sobrenome}.'],
  erros:[['sobrenombre','Falso amigo! «Sobrenombre» é apelido. Sobrenome é «apellido».'],['sobrenome','Sobrenome é «apellido».'],['meu','«Meu» é «mi».']]}]},
 
-art:{titulo:'Minha casa e minhas coisas',tema:'Artigos e gênero: palavras que mudam de gênero do português para o espanhol',frases:[
+art:{titulo:'Minha casa e minhas coisas',tema:'Artigos e gênero: palavras que mudam de gênero do português para o espanhol',livre:'Descreva o seu quarto em 2 frases: o que tem nele e de que cor são as coisas.',frases:[
 {pt:'Minha casa é {casa}.',es:['Mi casa es {casa}.'],
  erros:[['minha','«Minha» é «mi», igual para masculino e feminino.'],['pequena','Pequena é «pequeña», com ñ.']]},
 {pt:'Eu tenho {pet}.',es:['Tengo {pet}.','Yo tengo {pet}.'],
@@ -87,7 +110,7 @@ art:{titulo:'Minha casa e minhas coisas',tema:'Artigos e gênero: palavras que m
 {pt:'O meu quarto tem uma janela grande.',es:['Mi habitación tiene una ventana grande.','Mi cuarto tiene una ventana grande.','Mi dormitorio tiene una ventana grande.','Mi pieza tiene una ventana grande.','Mi recámara tiene una ventana grande.'],
  erros:[['el mi','Em espanhol não se usa artigo antes de «mi»: «mi cuarto».'],['janela','Janela é «ventana».'],['tem','«Tem» é «tiene».']]}]},
 
-pres:{titulo:'Minha semana',tema:'Presente dos verbos regulares e a sua família',frases:[
+pres:{titulo:'Minha semana',tema:'Presente dos verbos regulares e a sua família',livre:'Escreva o que você e a sua família fazem no domingo.',frases:[
 {pt:'Estudo espanhol {quando}.',es:['Estudio español {quando}.','Yo estudio español {quando}.'],
  erros:[['estudo','No espanhol, «eu estudo» é «estudio», com i.'],['espanol','Espanhol é «español», com ñ.']]},
 {pt:'Moro com {quem}.',es:['Vivo con {quem}.','Yo vivo con {quem}.'],
@@ -99,7 +122,7 @@ pres:{titulo:'Minha semana',tema:'Presente dos verbos regulares e a sua família
 {pt:'À noite, {noite}.',es:['Por la noche, {noite}.','A la noche, {noite}.','En la noche, {noite}.'],
  erros:[['asisto','Falso amigo! «Asistir» é comparecer. Assistir TV é «mirar la tele» ou «ver la tele».'],['assisto','Falso amigo! «Asistir» é comparecer. Assistir TV é «mirar la tele» ou «ver la tele».'],['a noite','À noite é «por la noche».'],['leio','«Eu leio» é «leo».']]}]},
 
-serestar:{titulo:'Como eu sou e como eu estou',tema:'Ser (jeito, origem) e estar (estado, lugar)',frases:[
+serestar:{titulo:'Como eu sou e como eu estou',tema:'Ser (jeito, origem) e estar (estado, lugar)',livre:'Descreva uma pessoa de quem você gosta: como ela é e como está hoje.',frases:[
 {pt:'Eu sou {jeito}.',es:['Soy {jeito}.','Yo soy {jeito}.'],
  erros:[['estoy','Para o jeito de ser, usa-se «ser»: «soy».']]},
 {pt:'Hoje estou {agora}.',es:['Hoy estoy {agora}.','Hoy yo estoy {agora}.'],
@@ -111,7 +134,7 @@ serestar:{titulo:'Como eu sou e como eu estou',tema:'Ser (jeito, origem) e estar
 {pt:'Sou {nacional} e estou em {cidade}.',es:['Soy {nacional} y estoy en {cidade}.','Yo soy {nacional} y estoy en {cidade}.'],
  erros:[['brasilera','Brasileira é «brasileña», com ñ (na Argentina também se ouve «brasilera»).'],['estoy brasil','Nacionalidade usa «ser»: «soy brasileña».'],['e estoy','«E» em espanhol é «y».']]}]},
 
-dia:{titulo:'Meu dia a dia',tema:'A rotina, do café da manhã à hora de dormir',frases:[
+dia:{titulo:'Meu dia a dia',tema:'A rotina, do café da manhã à hora de dormir',livre:'Escreva 2 frases sobre o que você faz depois do almoço.',frases:[
 {pt:'Acordo às {acordo}.',es:['Me despierto {acordo}.','Me levanto {acordo}.','Yo me despierto {acordo}.'],
  erros:[['acuerdo','Falso amigo! «Acordarse» é lembrar. Acordar é «despertarse»: «me despierto».'],['as','Para horas: «a las siete».']]},
 {pt:'Tomo café da manhã em casa.',es:['Desayuno en casa.','Yo desayuno en casa.','Tomo el desayuno en casa.'],
@@ -123,7 +146,7 @@ dia:{titulo:'Meu dia a dia',tema:'A rotina, do café da manhã à hora de dormir
 {pt:'Vou dormir às {deito}.',es:['Me voy a dormir {deito}.','Voy a dormir {deito}.','Me acuesto {deito}.'],
  erros:[['durmir','Dormir é «dormir», igual ao português.']]}]},
 
-com:{titulo:'Compras e coisas de que eu gosto',tema:'Pedir, perguntar o preço e falar do que você gosta',frases:[
+com:{titulo:'Compras e coisas de que eu gosto',tema:'Pedir, perguntar o preço e falar do que você gosta',livre:'Escreva a sua lista de compras para o fim de semana, com 3 coisas.',frases:[
 {pt:'Adoro {comida}.',es:['Me encanta {comida}.','Adoro {comida}.','Yo adoro {comida}.'],
  erros:[['yo encanta','Diga só «me encanta», sem «yo»: é como «isso me encanta».'],['yo me encanta','Diga só «me encanta», sem «yo».'],['sorvete','Sorvete é «helado».']],
  dica:'Com «me encanta», o artigo aparece: «me encanta el chocolate».'},
@@ -139,7 +162,7 @@ com:{titulo:'Compras e coisas de que eu gosto',tema:'Pedir, perguntar o preço e
 ,
 
 /* ===================== A2: textos curtos no presente e no passado ===================== */
-res:{titulo:'Meu restaurante favorito',tema:'Um texto curto sobre um restaurante, no presente e no passado',frases:[
+res:{titulo:'Meu restaurante favorito',tema:'Um texto curto sobre um restaurante, no presente e no passado',livre:'Conte qual foi a melhor comida que você comeu num restaurante.',frases:[
 {pt:'Meu restaurante favorito fica no centro.',es:['Mi restaurante favorito está en el centro.','Mi restaurante preferido está en el centro.'],
  erros:[['queda','Para dizer onde algo fica, o mais comum é «está».'],['fica','«Ficar», para lugar, é «estar»: «está en el centro».']]},
 {pt:'Sempre peço {prato}.',es:['Siempre pido {prato}.','Yo siempre pido {prato}.'],
@@ -151,7 +174,7 @@ res:{titulo:'Meu restaurante favorito',tema:'Um texto curto sobre um restaurante
 {pt:'Paguei com cartão e deixei uma gorjeta.',es:['Pagué con tarjeta y dejé una propina.','Pagué con tarjeta y dejé propina.'],
  erros:[['gorjeta','Gorjeta é «propina». (No espanhol, não tem nada a ver com suborno!)'],['pague','«Paguei» é «pagué», com u e acento.'],['deije','«Deixei» é «dejé».']]}]},
 
-dir:{titulo:'Como chegar à minha casa',tema:'Explicar um caminho: pegar, descer, virar, seguir',frases:[
+dir:{titulo:'Como chegar à minha casa',tema:'Explicar um caminho: pegar, descer, virar, seguir',livre:'Explique como ir da sua casa até a padaria mais próxima.',frases:[
 {pt:'Para chegar à minha casa, pegue o metrô.',es:['Para llegar a mi casa, toma el metro.','Para llegar a mi casa, tomá el metro.','Para llegar a mi casa, coge el metro.','Para llegar a mi casa, toma el subte.','Para llegar a mi casa, tome el metro.'],
  erros:[['chegar','Chegar é «llegar».'],['pega','Em espanhol, pegar um transporte é «tomar» (ou «coger», na Espanha).']]},
 {pt:'Desça na estação Central.',es:['Bájate en la estación Central.','Bajate en la estación Central.','Baja en la estación Central.','Bájese en la estación Central.'],
@@ -163,7 +186,7 @@ dir:{titulo:'Como chegar à minha casa',tema:'Explicar um caminho: pegar, descer
 {pt:'Minha casa fica ao lado da farmácia.',es:['Mi casa está al lado de la farmacia.','Mi casa está junto a la farmacia.'],
  erros:[['de la lado','É «al lado de»: «al lado de la farmacia».'],['fica','«Ficar», para lugar, é «estar».']]}]},
 
-hot:{titulo:'Minha última viagem',tema:'Contar uma viagem no passado (pretérito indefinido)',frases:[
+hot:{titulo:'Minha última viagem',tema:'Contar uma viagem no passado (pretérito indefinido)',livre:'Conte o que você mais gostou de fazer na sua última viagem.',frases:[
 {pt:'No ano passado, viajei para {pais}.',es:['El año pasado viajé a {pais}.','El año pasado, viajé a {pais}.'],
  erros:[['viaje','No passado, «eu viajei» é «viajé», com acento.'],['en el ano','Diga só «el año pasado», sem «en».'],['para','Com «viajar», o mais comum é «a»: «viajé a México».']]},
 {pt:'Fiquei num hotel perto da praia.',es:['Me quedé en un hotel cerca de la playa.','Estuve en un hotel cerca de la playa.','Me alojé en un hotel cerca de la playa.'],
@@ -175,7 +198,7 @@ hot:{titulo:'Minha última viagem',tema:'Contar uma viagem no passado (pretérit
 {pt:'Voltei para casa no domingo.',es:['Volví a casa el domingo.','Regresé a casa el domingo.','Volví a mi casa el domingo.'],
  erros:[['volte','«Voltar» é «volver»: «volví».'],['en el domingo','Com dias da semana, use só o artigo: «el domingo».'],['para casa','O mais natural é «a casa».']]}]},
 
-irreg:{titulo:'Minha rotina',tema:'Verbos irregulares do presente: salir, hacer, querer, poder, ir',frases:[
+irreg:{titulo:'Minha rotina',tema:'Verbos irregulares do presente: salir, hacer, querer, poder, ir',livre:'Escreva 3 frases sobre o que você faz, quer e pode fazer nas sextas-feiras.',frases:[
 {pt:'Saio de casa às {acordo}.',es:['Salgo de casa {acordo}.','Yo salgo de casa {acordo}.'],
  erros:[['salo','«Salir» é irregular: «salgo».']]},
 {pt:'Faço exercício {freq}.',es:['Hago ejercicio {freq}.','Hago deporte {freq}.'],
@@ -187,7 +210,7 @@ irreg:{titulo:'Minha rotina',tema:'Verbos irregulares do presente: salir, hacer,
 {pt:'Aos sábados, vou ao mercado.',es:['Los sábados voy al mercado.','Los sábados, voy al mercado.'],
  erros:[['a los sabados','Com dias da semana, use só o artigo: «los sábados».'],['a el','«A + el» vira «al».'],['vou','«Vou» é «voy».']]}]},
 
-gustar:{titulo:'Do que eu gosto e do que não gosto',tema:'Gustar, encantar, interesar e molestar',frases:[
+gustar:{titulo:'Do que eu gosto e do que não gosto',tema:'Gustar, encantar, interesar e molestar',livre:'Escreva 2 coisas que incomodam você e 2 coisas que interessam você.',frases:[
 {pt:'Gosto muito de {atividade}.',es:['Me gusta mucho {atividade}.','Me encanta {atividade}.'],
  erros:[['gusto','Gostar é «me gusta» + verbo, e não «yo gusto».'],['gusta de','Com «gustar» não se usa «de»: «me gusta leer».']]},
 {pt:'Não gosto de acordar cedo.',es:['No me gusta despertarme temprano.','No me gusta levantarme temprano.','No me gusta madrugar.'],
@@ -199,7 +222,7 @@ gustar:{titulo:'Do que eu gosto e do que não gosto',tema:'Gustar, encantar, int
 {pt:'Me incomoda o barulho da rua.',es:['Me molesta el ruido de la calle.'],
  erros:[['incomoda','O mais comum é «me molesta».'],['barullo','Barulho é «ruido».']]}]},
 
-pasado:{titulo:'Meu último fim de semana',tema:'Contar o fim de semana no pretérito indefinido',frases:[
+pasado:{titulo:'Meu último fim de semana',tema:'Contar o fim de semana no pretérito indefinido',livre:'Conte o que você fez no último feriado.',frases:[
 {pt:'No sábado, acordei tarde.',es:['El sábado me desperté tarde.','El sábado, me desperté tarde.','El sábado me levanté tarde.'],
  erros:[['en el sabado','Com dias da semana, use só o artigo: «el sábado».'],['acorde','Falso amigo! Acordar é «despertarse»: «me desperté».']]},
 {pt:'Almocei com {fds}.',es:['Almorcé con {fds}.','Comí con {fds}.'],
@@ -211,7 +234,7 @@ pasado:{titulo:'Meu último fim de semana',tema:'Contar o fim de semana no pret�
 {pt:'Foi um fim de semana muito tranquilo.',es:['Fue un fin de semana muy tranquilo.'],
  erros:[['fin de semanas','Fim de semana é «fin de semana».'],['muito','«Muito» é «muy» antes de adjetivo.']]}]},
 
-aju:{titulo:'Um dia doente',tema:'Saúde e farmácia, no passado e no presente',frases:[
+aju:{titulo:'Um dia doente',tema:'Saúde e farmácia, no passado e no presente',livre:'Escreva os conselhos que você daria para uma amiga resfriada.',frases:[
 {pt:'Ontem fiquei doente.',es:['Ayer me enfermé.','Ayer me puse enferma.','Ayer me puse enfermo.','Ayer me sentí mal.'],
  erros:[['ontem','Ontem é «ayer».'],['doente','Doente é «enfermo» ou «enferma».'],['quede','Para mudança de estado, use «ponerse» ou «enfermarse»: «me enfermé».']]},
 {pt:'Estava com dor de cabeça e febre.',es:['Tenía dolor de cabeza y fiebre.','Me dolía la cabeza y tenía fiebre.'],
@@ -222,7 +245,7 @@ aju:{titulo:'Um dia doente',tema:'Saúde e farmácia, no passado e no presente',
 {pt:'Hoje estou melhor, graças a Deus.',es:['Hoy estoy mejor, gracias a Dios.'],
  erros:[['melhor','Melhor é «mejor».'],['gracas','Graças a Deus é «gracias a Dios».']]}]},
 
-vfal:{titulo:'Um dia de falsos amigos',tema:'Usar certo as palavras que enganam: embarazada, oficina, pulpo, rato…',frases:[
+vfal:{titulo:'Um dia de falsos amigos',tema:'Usar certo as palavras que enganam: embarazada, oficina, pulpo, rato…',livre:'Escreva uma frase usando «oficina» e outra usando «exquisito».',frases:[
 {pt:'Minha irmã está grávida.',es:['Mi hermana está embarazada.'],
  erros:[['gravida','Grávida é «embarazada».']]},
 {pt:'Trabalho num escritório no centro.',es:['Trabajo en una oficina en el centro.','Trabajo en una oficina del centro.'],
@@ -234,7 +257,7 @@ vfal:{titulo:'Um dia de falsos amigos',tema:'Usar certo as palavras que enganam:
 {pt:'Meu namorado é muito engraçado.',es:['Mi novio es muy gracioso.','Mi novio es muy divertido.','Mi novio es muy chistoso.'],
  erros:[['engrasado','Engraçado é «gracioso» ou «divertido». «Engrasado» é cheio de graxa!'],['namorado','Namorado é «novio».']]}]},
 
-tomatina:{titulo:'Uma festa da minha cidade',tema:'Descrever uma festa e contar como foi',frases:[
+tomatina:{titulo:'Uma festa da minha cidade',tema:'Descrever uma festa e contar como foi',livre:'Descreva a festa mais divertida em que você já foi.',frases:[
 {pt:'Na minha cidade, a festa mais famosa é {festa}.',es:['En mi ciudad, la fiesta más famosa es {festa}.'],
  erros:[['na mi','«Na minha» é «en mi».']]},
 {pt:'Muitas pessoas saem às ruas para comemorar.',es:['Mucha gente sale a las calles para celebrar.','Muchas personas salen a las calles para celebrar.','Mucha gente sale a la calle para celebrar.','Muchas personas salen a la calle a festejar.','Mucha gente sale a la calle a festejar.'],
@@ -245,7 +268,7 @@ tomatina:{titulo:'Uma festa da minha cidade',tema:'Descrever uma festa e contar 
  erros:[['dancamos','Dançar é «bailar».'],['comemos','No passado, «comimos».']]},
 {pt:'Foi muito divertido!',es:['¡Fue muy divertido!','¡Fue muy divertida!']}]},
 
-falsos:{titulo:'Confusões de portunhol',tema:'Mais falsos amigos: vaso, pelirrojo, aburrido, raro',frases:[
+falsos:{titulo:'Confusões de portunhol',tema:'Mais falsos amigos: vaso, pelirrojo, aburrido, raro',livre:'Escreva uma frase engraçada com um falso amigo, como «embarazada» ou «polvo».',frases:[
 {pt:'Pedi um copo de água.',es:['Pedí un vaso de agua.'],
  erros:[['copo','Falso amigo! «Copa» é taça. Copo é «vaso».']]},
 {pt:'Meu amigo é ruivo.',es:['Mi amigo es pelirrojo.','Mi amigo es colorado.'],
@@ -257,7 +280,7 @@ falsos:{titulo:'Confusões de portunhol',tema:'Mais falsos amigos: vaso, pelirro
 {pt:'Fiquei com vergonha e fui embora.',es:['Me dio vergüenza y me fui.','Tuve vergüenza y me fui.','Sentí vergüenza y me fui.'],
  erros:[['verguenza','Escreve-se «vergüenza», com trema no ü.'],['embora','«Ir embora» é «irse»: «me fui».']]}]},
 
-tapas:{titulo:'Uma noite com amigos',tema:'Contar uma saída para comer, no passado',frases:[
+tapas:{titulo:'Uma noite com amigos',tema:'Contar uma saída para comer, no passado',livre:'Conte uma noite divertida com amigos em 3 frases.',frases:[
 {pt:'No sábado passado, saí com meus amigos.',es:['El sábado pasado salí con mis amigos.','El sábado pasado, salí con mis amigos.'],
  erros:[['sai','«Saí» é «salí».'],['en el sabado','Use só o artigo: «el sábado pasado».']]},
 {pt:'Fomos a um bar no centro.',es:['Fuimos a un bar en el centro.','Fuimos a un bar del centro.'],
@@ -270,7 +293,7 @@ tapas:{titulo:'Uma noite com amigos',tema:'Contar uma saída para comer, no pass
  erros:[['voltamos','Voltar é «volver»: «volvimos».'],['muito','Antes de advérbio, «muito» é «muy»: «muy tarde».']]}]},
 
 /* ===================== B1: opinião, desejos, mensagens e histórias ===================== */
-baa:{titulo:'Mensagem de Buenos Aires',tema:'Uma mensagem para um amigo contando a viagem',frases:[
+baa:{titulo:'Mensagem de Buenos Aires',tema:'Uma mensagem para um amigo contando a viagem',livre:'Escreva um cartão-postal de uma cidade que você gostaria de visitar.',frases:[
 {pt:'Querido {amigo}: estou em Buenos Aires!',es:['Querido {amigo}: ¡estoy en Buenos Aires!','Querida {amigo}: ¡estoy en Buenos Aires!','¡Hola, {amigo}! ¡Estoy en Buenos Aires!']},
 {pt:'Ontem visitei San Telmo e vi um show de tango.',es:['Ayer visité San Telmo y vi un show de tango.','Ayer visité San Telmo y vi un espectáculo de tango.','Ayer fui a San Telmo y vi un show de tango.'],
  erros:[['visite','No passado: «visité».'],['ontem','Ontem é «ayer».']]},
@@ -282,7 +305,7 @@ baa:{titulo:'Mensagem de Buenos Aires',tema:'Uma mensagem para um amigo contando
  erros:[['puedes','Depois de «espero que», vem o subjuntivo: «puedas».'],['en la proxima','Diga só «la próxima vez», sem «en».'],['con mi','«Comigo» é «conmigo», tudo junto.']]},
 {pt:'Um abraço!',es:['¡Un abrazo!','¡Un fuerte abrazo!','¡Abrazos!']}]},
 
-con:{titulo:'Mensagem para um amigo',tema:'Combinar um encontro, com subjuntivo depois de «cuando»',frases:[
+con:{titulo:'Mensagem para um amigo',tema:'Combinar um encontro, com subjuntivo depois de «cuando»',livre:'Responda à mensagem e combine o horário e o lugar do encontro.',frases:[
 {pt:'Oi, {amigo}! Tudo bem?',es:['¡Hola, {amigo}! ¿Todo bien?','¡Hola, {amigo}! ¿Qué tal?','¡Hola, {amigo}! ¿Cómo estás?','¡Hola, {amigo}! ¿Cómo andás?','¡Hola, {amigo}! ¿Cómo andas?']},
 {pt:'Faz muito tempo que a gente não se vê.',es:['Hace mucho tiempo que no nos vemos.','Hace mucho que no nos vemos.'],
  erros:[['faz','Para tempo passado, «faz» é «hace».'],['la gente','«A gente» (nós) é «nosotros»: «no nos vemos».']]},
@@ -294,7 +317,7 @@ con:{titulo:'Mensagem para um amigo',tema:'Combinar um encontro, com subjuntivo 
  erros:[['cuando puedes','Depois de «cuando», falando do futuro, vem o subjuntivo: «cuando puedas».'],['cuando podras','Depois de «cuando», falando do futuro, vem o subjuntivo, não o futuro: «cuando puedas».']]},
 {pt:'Beijos!',es:['¡Besos!','¡Un beso!','¡Besitos!']}]},
 
-futuro:{titulo:'Meus planos',tema:'Futuro: ir a + infinitivo e o futuro simples',frases:[
+futuro:{titulo:'Meus planos',tema:'Futuro: ir a + infinitivo e o futuro simples',livre:'Escreva o que você vai fazer daqui a 5 anos.',frases:[
 {pt:'No ano que vem, vou viajar para {pais}.',es:['El año que viene voy a viajar a {pais}.','El año que viene viajaré a {pais}.','El próximo año voy a viajar a {pais}.','El año próximo voy a viajar a {pais}.','El próximo año viajaré a {pais}.'],
  erros:[['voy viajar','Falta o «a»: «voy a viajar».'],['en el ano','Diga só «el año que viene».']]},
 {pt:'Quero aprender a dançar {danca}.',es:['Quiero aprender a bailar {danca}.'],
@@ -306,7 +329,7 @@ futuro:{titulo:'Meus planos',tema:'Futuro: ir a + infinitivo e o futuro simples'
 {pt:'Um dia, vou falar espanhol muito bem.',es:['Algún día voy a hablar español muy bien.','Algún día hablaré español muy bien.','Un día voy a hablar español muy bien.','Un día hablaré español muy bien.'],
  erros:[['mucho bien','Antes de advérbio, «muito» é «muy»: «muy bien».']]}]},
 
-subj:{titulo:'Meus desejos',tema:'Subjuntivo para desejos: espero que, quiero que, ojalá',frases:[
+subj:{titulo:'Meus desejos',tema:'Subjuntivo para desejos: espero que, quiero que, ojalá',livre:'Escreva 3 desejos para o ano que vem, com «ojalá» ou «espero que».',frases:[
 {pt:'Espero que minha família esteja bem.',es:['Espero que mi familia esté bien.'],
  erros:[['esta bien','Depois de «espero que», vem o subjuntivo: «esté».']]},
 {pt:'Quero que meus amigos venham me visitar.',es:['Quiero que mis amigos vengan a visitarme.','Quiero que mis amigos me vengan a visitar.','Quiero que mis amigos me visiten.'],
@@ -318,7 +341,7 @@ subj:{titulo:'Meus desejos',tema:'Subjuntivo para desejos: espero que, quiero qu
 {pt:'É importante que eu estude todos os dias.',es:['Es importante que estudie todos los días.','Es importante que yo estudie todos los días.'],
  erros:[['que estudio','Depois de «es importante que», vem o subjuntivo: «estudie».']]}]},
 
-vcon:{titulo:'Minha opinião sobre aprender idiomas',tema:'Um texto de opinião com conectores',frases:[
+vcon:{titulo:'Minha opinião sobre aprender idiomas',tema:'Um texto de opinião com conectores',livre:'Escreva sua opinião sobre trabalhar de casa, usando «sin embargo» e «además».',frases:[
 {pt:'Na minha opinião, aprender idiomas é muito útil.',es:['En mi opinión, aprender idiomas es muy útil.','Para mí, aprender idiomas es muy útil.','Desde mi punto de vista, aprender idiomas es muy útil.'],
  erros:[['na mi','«Na minha opinião» é «en mi opinión».']]},
 {pt:'Primeiro, ajuda a conhecer outras culturas.',es:['Primero, ayuda a conocer otras culturas.','En primer lugar, ayuda a conocer otras culturas.'],
@@ -330,7 +353,7 @@ vcon:{titulo:'Minha opinião sobre aprender idiomas',tema:'Um texto de opinião 
 {pt:'Por isso, estudo um pouco todos os dias.',es:['Por eso, estudio un poco todos los días.','Por eso estudio un poco todos los días.','Por lo tanto, estudio un poco todos los días.'],
  erros:[['por iso','«Por isso» é «por eso».']]}]},
 
-vexp:{titulo:'Um dia de azar',tema:'Uma pequena história com expressões do dia a dia',frases:[
+vexp:{titulo:'Um dia de azar',tema:'Uma pequena história com expressões do dia a dia',livre:'Conte um dia em que tudo deu errado, usando uma expressão nova.',frases:[
 {pt:'Na segunda-feira, acordei com o pé esquerdo.',es:['El lunes me levanté con el pie izquierdo.','El lunes, me levanté con el pie izquierdo.'],
  erros:[['esquerdo','Esquerdo é «izquierdo».'],['segunda','Segunda-feira é «lunes».']],
  dica:'Em espanhol a expressão é «levantarse con el pie izquierdo».'},
@@ -343,7 +366,7 @@ vexp:{titulo:'Um dia de azar',tema:'Uma pequena história com expressões do dia
 {pt:'No fim, tudo deu certo.',es:['Al final, todo salió bien.','Al final todo salió bien.'],
  erros:[['dio cierto','«Dar certo» é «salir bien»: «todo salió bien».'],['en el fin','«No fim» é «al final».']]}]},
 
-vsen:{titulo:'Como eu me sinto',tema:'Sentimentos: ponerse, molestar que, dar miedo, extrañar',frases:[
+vsen:{titulo:'Como eu me sinto',tema:'Sentimentos: ponerse, molestar que, dar miedo, extrañar',livre:'Escreva o que deixa você feliz e o que deixa você nervosa.',frases:[
 {pt:'Fico feliz quando estou com meus amigos.',es:['Me pongo feliz cuando estoy con mis amigos.','Soy feliz cuando estoy con mis amigos.','Estoy feliz cuando estoy con mis amigos.'],
  erros:[['quedo feliz','Para mudança de estado, o mais natural é «me pongo feliz».']]},
 {pt:'Fico nervosa antes de uma prova.',es:['Me pongo nerviosa antes de un examen.','Me pongo nervioso antes de un examen.','Me pongo nerviosa antes de una prueba.','Me pongo nervioso antes de una prueba.'],
@@ -355,7 +378,7 @@ vsen:{titulo:'Como eu me sinto',tema:'Sentimentos: ponerse, molestar que, dar mi
 {pt:'Sinto saudade da minha família.',es:['Extraño a mi familia.','Echo de menos a mi familia.'],
  erros:[['saudade','Não existe «saudade» em espanhol: diga «extraño a» ou «echo de menos a».'],['extrano mi','Com pessoas, use «a»: «extraño a mi familia».']]}]},
 
-vver:{titulo:'A carta antiga',tema:'Uma pequena história com verbos essenciais no passado',frases:[
+vver:{titulo:'A carta antiga',tema:'Uma pequena história com verbos essenciais no passado',livre:'Continue a história: o que dizia a carta?',frases:[
 {pt:'Ontem encontrei uma carta antiga numa gaveta.',es:['Ayer encontré una carta antigua en un cajón.','Ayer encontré una carta vieja en un cajón.'],
  erros:[['gaveta','Gaveta é «cajón».'],['encontre','No passado: «encontré».']]},
 {pt:'Era da minha avó.',es:['Era de mi abuela.'],
@@ -367,7 +390,7 @@ vver:{titulo:'A carta antiga',tema:'Uma pequena história com verbos essenciais 
 {pt:'Decidi guardar a carta para sempre.',es:['Decidí guardar la carta para siempre.'],
  erros:[['sempre','Sempre é «siempre».']]}]},
 
-mate:{titulo:'Uma tradição da minha família',tema:'Opinião e desejo sobre uma tradição, com imperfeito e subjuntivo',frases:[
+mate:{titulo:'Uma tradição da minha família',tema:'Opinião e desejo sobre uma tradição, com imperfeito e subjuntivo',livre:'Descreva uma tradição da sua cidade ou do seu país.',frases:[
 {pt:'Na minha família, temos uma tradição.',es:['En mi familia tenemos una tradición.','En mi familia, tenemos una tradición.'],
  erros:[['tradicao','Tradição é «tradición».']]},
 {pt:'Todos os domingos, almoçamos juntos na casa da minha avó.',es:['Todos los domingos almorzamos juntos en la casa de mi abuela.','Todos los domingos almorzamos juntos en casa de mi abuela.','Todos los domingos comemos juntos en casa de mi abuela.','Todos los domingos comemos juntos en la casa de mi abuela.'],
@@ -379,7 +402,7 @@ mate:{titulo:'Uma tradição da minha família',tema:'Opinião e desejo sobre um
 {pt:'Espero que essa tradição nunca acabe.',es:['Espero que esta tradición nunca se termine.','Espero que esta tradición nunca termine.','Espero que esta tradición nunca se acabe.','Espero que esa tradición nunca se termine.','Espero que esa tradición nunca termine.','Espero que esa tradición nunca se acabe.'],
  erros:[['termina','Depois de «espero que», vem o subjuntivo: «termine».'],['acaba','Depois de «espero que», vem o subjuntivo: «se acabe».']]}]},
 
-vos:{titulo:'Mensagem com vos',tema:'Escrever para um amigo argentino usando vos',frases:[
+vos:{titulo:'Mensagem com vos',tema:'Escrever para um amigo argentino usando vos',livre:'Escreva um convite para um amigo argentino usando vos.',frases:[
 {pt:'Oi, Martín! Você quer vir à minha casa no sábado?',es:['¡Hola, Martín! ¿Querés venir a mi casa el sábado?'],
  erros:[['quieres','Com vos, «querer» fica «querés».'],['a la mi','«À minha casa» é «a mi casa».']]},
 {pt:'Você pode trazer o mate?',es:['¿Podés traer el mate?','¿Podés traer el mate vos?'],
@@ -392,7 +415,7 @@ vos:{titulo:'Mensagem com vos',tema:'Escrever para um amigo argentino usando vos
  erros:[['ven','Com vos, o imperativo de «venir» é «vení».'],['cedo','Cedo é «temprano».']],
  dica:'«¿Dale?» é muito argentino: quer dizer «combinado?».'}]},
 
-muertos:{titulo:'Uma pessoa especial',tema:'Lembrar alguém querido: imperfeito, saudade e «si» com imperfeito do subjuntivo',frases:[
+muertos:{titulo:'Uma pessoa especial',tema:'Lembrar alguém querido: imperfeito, saudade e «si» com imperfeito do subjuntivo',livre:'Escreva sobre uma lembrança feliz com uma pessoa querida.',frases:[
 {pt:'Quero falar da minha avó.',es:['Quiero hablar de mi abuela.'],
  erros:[['falar','Falar é «hablar».'],['de la mi','«Da minha» é «de mi».']]},
 {pt:'Ela sempre me contava histórias.',es:['Siempre me contaba historias.','Ella siempre me contaba historias.','Siempre me contaba cuentos.','Ella siempre me contaba cuentos.'],
@@ -404,7 +427,7 @@ muertos:{titulo:'Uma pessoa especial',tema:'Lembrar alguém querido: imperfeito,
 {pt:'Nunca vou esquecê-la.',es:['Nunca la voy a olvidar.','Nunca voy a olvidarla.','Nunca la olvidaré.','Jamás la voy a olvidar.'],
  erros:[['esquecer','Esquecer é «olvidar».']]}]},
 
-frida:{titulo:'Um artista que eu admiro',tema:'Dar opinião sobre um artista, com «a» pessoal e subjuntivo',frases:[
+frida:{titulo:'Um artista que eu admiro',tema:'Dar opinião sobre um artista, com «a» pessoal e subjuntivo',livre:'Escreva sobre uma obra de arte, um livro ou uma música de que você gosta muito.',frases:[
 {pt:'Admiro muito {artista}.',es:['Admiro mucho a {artista}.'],
  dica:'Com pessoas, o objeto leva «a»: «admiro a Frida Kahlo».'},
 {pt:'Na minha opinião, a obra é única.',es:['En mi opinión, su obra es única.','Para mí, su obra es única.'],
@@ -416,7 +439,7 @@ frida:{titulo:'Um artista que eu admiro',tema:'Dar opinião sobre um artista, co
 {pt:'É impossível não se emocionar.',es:['Es imposible no emocionarse.'],
  erros:[['no se emocionar','O pronome vai no fim do infinitivo: «emocionarse».']]}]},
 
-machu:{titulo:'Uma viagem dos sonhos',tema:'Imaginar: si + imperfeito do subjuntivo e condicional',frases:[
+machu:{titulo:'Uma viagem dos sonhos',tema:'Imaginar: si + imperfeito do subjuntivo e condicional',livre:'Escreva o que você faria se pudesse viajar amanhã para qualquer lugar.',frases:[
 {pt:'Se eu pudesse viajar para qualquer lugar, iria a Machu Picchu.',es:['Si pudiera viajar a cualquier lugar, iría a Machu Picchu.','Si pudiera viajar a cualquier parte, iría a Machu Picchu.','Si pudiese viajar a cualquier lugar, iría a Machu Picchu.'],
  erros:[['si podria','Depois de «si», use o imperfeito do subjuntivo: «si pudiera».'],['iba','Para imaginar, use o condicional: «iría».']]},
 {pt:'Gostaria de subir a montanha ao amanhecer.',es:['Me gustaría subir la montaña al amanecer.','Me encantaría subir la montaña al amanecer.'],
@@ -428,7 +451,7 @@ machu:{titulo:'Uma viagem dos sonhos',tema:'Imaginar: si + imperfeito do subjunt
 {pt:'Seria uma aventura inesquecível.',es:['Sería una aventura inolvidable.'],
  erros:[['inesquecible','Inesquecível é «inolvidable».']]}]},
 
-super:{titulo:'Futebol: minha opinião',tema:'Opinião com «creo que», «no me gusta que» e «ojalá»',frases:[
+super:{titulo:'Futebol: minha opinião',tema:'Opinião com «creo que», «no me gusta que» e «ojalá»',livre:'Escreva sua opinião sobre um esporte de que você gosta ou não gosta.',frases:[
 {pt:'Meu time favorito é o {time}.',es:['Mi equipo favorito es el {time}.','Mi equipo favorito es {time}.','Mi equipo preferido es el {time}.','Soy hincha del {time}.','Soy hincha de {time}.'],
  erros:[['time','Time é «equipo».']]},
 {pt:'Acho que o futebol une as pessoas.',es:['Creo que el fútbol une a la gente.','Creo que el fútbol une a las personas.','Pienso que el fútbol une a la gente.','Pienso que el fútbol une a las personas.'],
@@ -440,7 +463,7 @@ super:{titulo:'Futebol: minha opinião',tema:'Opinião com «creo que», «no me
 {pt:'Dizem que é uma festa incrível.',es:['Dicen que es una fiesta increíble.'],
  erros:[['dizen','Dizer é «decir»: «dicen».']]}]},
 
-tango:{titulo:'Uma história no Caminito',tema:'Uma pequena história com imperfeito e indefinido',frases:[
+tango:{titulo:'Uma história no Caminito',tema:'Uma pequena história com imperfeito e indefinido',livre:'Continue a história no Caminito com mais 3 frases.',frases:[
 {pt:'Era uma noite fria em Buenos Aires.',es:['Era una noche fría en Buenos Aires.'],
  erros:[['fue una noche','Para descrever o cenário, use o imperfeito: «era».']]},
 {pt:'Uma mulher dançava tango numa praça.',es:['Una mujer bailaba tango en una plaza.','Una mujer bailaba el tango en una plaza.'],
@@ -450,5 +473,272 @@ tango:{titulo:'Uma história no Caminito',tema:'Uma pequena história com imperf
 {pt:'Eles dançaram até a música acabar.',es:['Bailaron hasta que terminó la música.','Bailaron hasta que la música terminó.','Bailaron hasta que se terminó la música.','Bailaron hasta que se acabó la música.'],
  erros:[['hasta la musica','Em espanhol: «hasta que terminó la música».']]},
 {pt:'Quando terminaram, todos aplaudiram.',es:['Cuando terminaron, todos aplaudieron.'],
- erros:[['aplaudiram','Aplaudir: «aplaudieron».']]}]}
+ erros:[['aplaudiram','Aplaudir: «aplaudieron».']]}]},
+/* ===================== Exercícios do seu arquivo (um segundo exercício em 20 etapas) ===================== */
+/* ---------- A1 ---------- */
+saludo:{etapa:'sau',titulo:'Uma mensagem de cumprimento',tituloEs:'Un mensaje de saludo',tema:'Escreva uma mensagem para um amigo que você não vê há tempo.',
+livre:'Escreva uma pergunta para o seu amigo sobre o dia dele.',frases:[
+{pt:'{periodo}, {amigo}! Tudo bem?',es:['¡{periodo}, {amigo}! ¿Qué tal?','¡{periodo}, {amigo}! ¿Cómo estás?','¡{periodo}, {amigo}! ¿Todo bien?'],dica:'Em espanhol, a exclamação e a pergunta também abrem com sinal invertido: ¡ e ¿.',
+ erros:[['tudo bem','«Tudo bem?» é «¿qué tal?» ou «¿todo bien?».'],['bom dia','Bom dia é «buenos días», no plural.'],['boa tarde','Boa tarde é «buenas tardes», no plural.'],['boa noite','Boa noite é «buenas noches», no plural.'],['buenos dia','É sempre no plural: «buenos días».'],['buena tarde','É no plural: «buenas tardes».'],['buena noche','É no plural: «buenas noches».']]},
+{pt:'Estou bem, obrigada.',es:['Estoy bien, gracias.','Estoy muy bien, gracias.'],
+ erros:[['estou','«Estou» é «estoy».'],['obrigada','Obrigada é «gracias», igual para todos.'],['obrigado','Obrigado é «gracias», igual para todos.']]},
+{pt:'Faz tempo que não nos vemos!',es:['¡Hace tiempo que no nos vemos!','¡Hace mucho que no nos vemos!','¡Hace mucho tiempo que no nos vemos!','¡Cuánto tiempo!'],dica:'Para tempo passado, use hace: hace tiempo, hace un año.',
+ erros:[['faz','Para tempo passado se usa «hace»: hace tiempo.'],['face','Para tempo passado se usa «hace»: hace tiempo.'],['tempo','Tempo é «tiempo».']]},
+{pt:'Como está a sua família?',es:['¿Cómo está tu familia?','¿Qué tal tu familia?','¿Cómo está su familia?','¿Cómo está la familia?'],
+ erros:[['la tu','Em espanhol não se usa artigo antes do possessivo: «tu familia».'],['sua','«Sua» (de você) é «tu».'],['familha','Família é «familia».']]},
+{pt:'Até logo! Um abraço.',es:['¡Hasta luego! Un abrazo.','¡Nos vemos! Un abrazo.','¡Hasta pronto! Un abrazo.'],
+ erros:[['ate','«Até» é «hasta», com h que não se pronuncia.'],['logo','Logo é «luego».'],['um','«Um» é «un».'],['abraco','Abraço é «abrazo», com z.']]}]},
+
+presentarse:{etapa:'apr',titulo:'Eu me apresento',tituloEs:'Me presento',tema:'Apresente-se em espanhol, com os seus dados.',
+livre:'Escreva mais uma frase sobre você: algo de que você gosta ou alguém da sua família.',frases:[
+{pt:'Olá! Meu nome é {nome}.',es:['¡Hola! Me llamo {nome}.','¡Hola! Mi nombre es {nome}.','¡Hola! Soy {nome}.'],
+ erros:[['mi llamo','É «me llamo», com e: literalmente «eu me chamo».'],['meu','«Meu» é «mi».'],['ola','Olá é «hola», com h.']]},
+{pt:'Tenho {idade} anos.',es:['Tengo {idade} años.'],dica:'Idade usa o verbo tener, como em português.',
+ erros:[['anos','Cuidado: é «años», com ñ. Sem o ñ, «anos» é outra palavra!'],['tenho','«Tenho» é «tengo».']]},
+{pt:'Sou {nacional} e moro em {cidade}.',es:['Soy {nacional} y vivo en {cidade}.'],dica:'Morar é vivir.',
+ erros:[['moro','Morar é «vivir»: vivo en.'],['sou','«Sou» é «soy».'],['e','«E» em espanhol é «y».'],['brasilera','Brasileira é «brasileña», com ñ.'],['brasilero','Brasileiro é «brasileño», com ñ.']]},
+{pt:'Sou {profissao}.',es:['Soy {profissao}.'],dica:'Como em português, não se usa artigo antes da profissão: soy profesora, não soy una profesora.',
+ erros:[['una','Antes da profissão não se usa artigo: «soy profesora».'],['un','Antes da profissão não se usa artigo: «soy profesor».'],['sou','«Sou» é «soy».']]},
+{pt:'Estou aprendendo espanhol.',es:['Estoy aprendiendo español.','Estoy estudiando español.'],dica:'Aprendendo em espanhol é aprendiendo, com i.',
+ erros:[['aprendendo','Em espanhol é «aprendiendo», com i.'],['estou','«Estou» é «estoy».']]},
+{pt:'Muito prazer!',es:['¡Mucho gusto!','¡Encantada!','¡Encantado!','¡Un placer!'],
+ erros:[['mucho placer','Muito prazer: «mucho gusto» ou «encantada».'],['muito','«Muito» é «mucho».']]}]},
+
+familia:{etapa:'pres',titulo:'Minha família',tituloEs:'Mi familia',tema:'Conte um pouco sobre a sua família. Os verbos estão no presente.',
+livre:'Escreva uma frase sobre o que você faz com a sua família.',frases:[
+{pt:'{irmaos}',es:['{irmaos}'],
+ erros:[['tenho','«Tenho» é «tengo».'],['irmao','Irmão é «hermano».'],['irma','Irmã é «hermana».'],['irmaos','Irmãos é «hermanos».']]},
+{pt:'{parente} se chama {nomep}.',es:['{parente} se llama {nomep}.'],
+ erros:[['se chama','Chamar-se é «llamarse»: se llama.'],['se clama','Chamar-se é «llamarse»: se llama.'],['mae','Mãe é «madre» ou «mamá».'],['pai','Pai é «padre» ou «papá».'],['avo','Avó é «abuela»; avô é «abuelo».']]},
+{pt:'Moramos em uma casa pequena.',es:['Vivimos en una casa pequeña.'],
+ erros:[['moramos','Morar é «vivir»: vivimos.'],['em','«Em» é «en».'],['uma','«Uma» é «una».']]},
+{pt:'Nos fins de semana, comemos juntos.',es:['Los fines de semana comemos juntos.','Los fines de semana comemos juntas.'],dica:'Para dias que se repetem, use o artigo sem preposição: los fines de semana, los domingos.',
+ erros:[['en los fines','Para algo que se repete, sem preposição: «los fines de semana».'],['nos fines','Sem preposição: «los fines de semana».'],['fins','Fins é «fines».']]},
+{pt:'Eu amo a minha família.',es:['Quiero mucho a mi familia.','Amo a mi familia.','Adoro a mi familia.','Yo amo a mi familia.','Yo quiero mucho a mi familia.'],dica:'Repare no a antes de pessoas: quiero a mi familia, veo a mi madre.',
+ erros:[['la mi','Em espanhol não se usa artigo antes do possessivo: «mi familia».'],['amo mi','Antes de pessoas vai «a»: amo a mi familia.'],['quiero mi','Antes de pessoas vai «a»: quiero a mi familia.'],['adoro mi','Antes de pessoas vai «a»: adoro a mi familia.'],['minha','«Minha» é «mi».']]}]},
+
+soyestoy:{etapa:'serestar',titulo:'Como eu sou e como estou',tituloEs:'Cómo soy y cómo estoy',tema:'Use ser para o que é permanente e estar para o que é do momento ou para lugar.',
+livre:'Escreva uma frase com ser e outra com estar sobre você hoje.',frases:[
+{pt:'Sou {jeito}.',es:['Soy {jeito}.','Yo soy {jeito}.'],dica:'Característica de quem você é: ser.',
+ erros:[['estoy','Jeito de ser é permanente: «soy».'],['sou','«Sou» é «soy».']]},
+{pt:'Hoje estou {agora}.',es:['Hoy estoy {agora}.'],dica:'Estado do momento: estar.',
+ erros:[['soy','Estado do momento: «estoy».'],['hoje','Hoje é «hoy».'],['estou','«Estou» é «estoy».']]},
+{pt:'Minha casa é perto do centro.',es:['Mi casa está cerca del centro.','Mi casa queda cerca del centro.'],dica:'Para lugar se usa estar, mesmo quando em português dizemos é.',
+ erros:[['es cerca','Para lugar se usa «estar»: está cerca.'],['perto','Perto é «cerca».'],['de el','«De + el» vira «del».']]},
+{pt:'Meu celular é novo.',es:['Mi celular es nuevo.','Mi móvil es nuevo.','Mi teléfono es nuevo.'],
+ erros:[['novo','Novo é «nuevo».'],['meu','«Meu» é «mi».']]},
+{pt:'São oito da manhã.',es:['Son las ocho de la mañana.','Son las 8 de la mañana.'],dica:'Horas usam ser e artigo: son las ocho.',
+ erros:[['son ocho','Com horas vai o artigo: «son las ocho».'],['estan las','Horas usam «ser»: son las ocho.'],['oito','Oito é «ocho».']]},
+{pt:'A aula é na sala 3.',es:['La clase es en la sala 3.','La clase es en el aula 3.','La clase es en la sala tres.','La clase es en el aula tres.'],dica:'Onde acontece um evento: ser.',
+ erros:[['esta en','Para dizer onde um evento acontece se usa «ser»: la clase es en la sala 3.'],['aula es','Em espanhol, «aula» é a sala. A aula (o evento) é «la clase».']]}]},
+
+rutina:{etapa:'dia',titulo:'Minha rotina',tituloEs:'Mi rutina',tema:'Descreva o seu dia a dia.',
+livre:'Escreva o que você faz no fim de semana.',frases:[
+{pt:'Eu acordo às {acordo}.',es:['Me despierto {acordo}.','Me levanto {acordo}.','Yo me despierto {acordo}.'],dica:'Despertarse é acordar; levantarse é levantar da cama.',
+ erros:[['acordo','Acordar é «despertarse»: me despierto.'],['desperto','Despertar muda e para ie: «despierto».'],['as','«Às» (horas) é «a las».']]},
+{pt:'Tomo café da manhã e {faz} o dia todo.',es:['Desayuno y {faz} todo el día.','Tomo el desayuno y {faz} todo el día.'],dica:'Café da manhã é desayuno, e o verbo é desayunar.',
+ erros:[['cafe da','Café da manhã é «desayuno»; tomar café da manhã é «desayunar».'],['tomo cafe','Tomar café da manhã é «desayunar»: desayuno.'],['todo o dia','O dia todo é «todo el día».'],['el dia todo','O dia todo é «todo el día».'],['trabalho','Trabalho é «trabajo».']]},
+{pt:'À noite, janto com a minha família.',es:['Por la noche ceno con mi familia.','En la noche ceno con mi familia.','A la noche ceno con mi familia.'],dica:'Jantar é cenar. Lembre do falso amigo: cena é o jantar.',
+ erros:[['janto','Jantar é «cenar»: ceno.'],['con la mi','Em espanhol não se usa artigo antes do possessivo: «con mi familia».'],['a noche','À noite é «por la noche».']]},
+{pt:'Depois, vejo uma série.',es:['Después veo una serie.','Luego veo una serie.','Después miro una serie.','Luego miro una serie.'],
+ erros:[['depois','Depois é «después» ou «luego».'],['vejo','«Vejo» é «veo».'],['uma','«Uma» é «una».']]},
+{pt:'Vou dormir às onze.',es:['Me acuesto a las once.','Me voy a dormir a las once.','Voy a dormir a las once.','Me acuesto a las 11.','Me voy a dormir a las 11.','Voy a dormir a las 11.'],
+ erros:[['voy dormir','Ir + verbo leva «a»: voy a dormir.'],['vou','«Vou» é «voy».'],['onze','Onze é «once».'],['as','«Às» (horas) é «a las».']]}]},
+
+compras:{etapa:'com',titulo:'Na loja',tituloEs:'En la tienda',tema:'Escreva o que você diria numa loja de roupas.',
+livre:'Escreva uma frase pedindo um desconto.',frases:[
+{pt:'Oi, quanto custa esta camiseta?',es:['Hola, ¿cuánto cuesta esta camiseta?','Hola, ¿cuánto vale esta camiseta?','Hola, ¿cuánto sale esta camiseta?'],
+ erros:[['quanto','Quanto é «cuánto».'],['custa','Custar é «costar», que muda: «cuesta».'],['costa','Custar muda o para ue: «cuesta».'],['oi','Oi é «hola».']]},
+{pt:'Tem em outra cor?',es:['¿La tiene en otro color?','¿Hay en otro color?','¿Tiene otro color?','¿La tiene en otro color?','¿Tiene en otro color?'],
+ erros:[['otra color','«Color» é masculino em espanhol: «otro color».'],['outra','Outra é «otra»; aqui, «otro color».'],['cor','Cor é «color».'],['tem','Tem é «tiene» (ou «hay»).']]},
+{pt:'Posso experimentar?',es:['¿Me la puedo probar?','¿Puedo probármela?','¿Puedo probarla?','¿Me la pruebo?'],dica:'Para roupa, experimentar é probarse.',
+ erros:[['experimentar','Para roupa, experimentar é «probarse»: ¿me la puedo probar?'],['posso','Posso é «puedo».'],['puedo probar','Com roupa vai o pronome: «probármela» ou «¿me la puedo probar?».']]},
+{pt:'Ficou pequena. Tem um tamanho maior?',es:['Me queda pequeña. ¿Tiene una talla más grande?','Me queda chica. ¿Tiene una talla más grande?','Me queda pequeña. ¿Tiene un talle más grande?','Me queda chica. ¿Tiene un talle más grande?'],dica:'Com roupa, ficar é quedar; tamanho é talla (talle, na Argentina).',
+ erros:[['tamanho','Tamanho de roupa é «talla».'],['mayor','Para tamanho, «más grande». «Mayor» é mais usado para idade.'],['fico','Com roupa, ficar é «quedar»: me queda.'],['quedo pequena','Aqui se usa o presente: «me queda pequeña».']]},
+{pt:'Vou levar. Posso pagar com cartão?',es:['Me la llevo. ¿Puedo pagar con tarjeta?','Me la llevo. ¿Se puede pagar con tarjeta?'],dica:'Cartão é tarjeta. Cartón é papelão!',
+ erros:[['carton','Cartão é «tarjeta». «Cartón» é papelão!'],['cartao','Cartão é «tarjeta».'],['voy a llevar','Na loja se diz «me la llevo».'],['voy llevar','Na loja se diz «me la llevo».'],['posso','Posso é «puedo».']]}]},
+
+/* ---------- A2 ---------- */
+restaurante:{etapa:'res',titulo:'No restaurante',tituloEs:'En el restaurante',tema:'Peça a sua comida e elogie o restaurante.',
+livre:'Escreva uma avaliação curta do restaurante, com 2 frases.',frases:[
+{pt:'Boa noite. Uma mesa para dois, por favor.',es:['Buenas noches. Una mesa para dos, por favor.'],
+ erros:[['buena noche','É no plural: «buenas noches».'],['boa','Boa é «buena»; boa noite: «buenas noches».'],['dois','Dois é «dos».'],['uma','«Uma» é «una».']]},
+{pt:'Para mim, {prato} e {bebida}.',es:['Para mí, {prato} y {bebida}.'],dica:'Agua é feminina, mas usa un: un agua fría.',
+ erros:[['una agua','Agua é feminina, mas usa «un»: un agua.'],['e','«E» é «y».'],['para me','Para mim é «para mí».']]},
+{pt:'Sem cebola, por favor.',es:['Sin cebolla, por favor.'],
+ erros:[['sem','Sem é «sin».'],['cebola','Cebola é «cebolla», com ll.']]},
+{pt:'Estava tudo muito gostoso.',es:['Todo estaba muy rico.','Estaba todo muy rico.','Todo estaba riquísimo.','Todo estaba delicioso.','Todo estuvo muy rico.','Estuvo todo muy rico.','Estaba todo riquísimo.'],dica:'Rico, para comida, é gostoso.',
+ erros:[['gostoso','Gostoso (comida) é «rico» ou «delicioso».'],['gustoso','Para comida se diz «rico» ou «delicioso».'],['tudo','Tudo é «todo».']]},
+{pt:'A conta, por favor. A gorjeta está incluída?',es:['La cuenta, por favor. ¿La propina está incluida?','La cuenta, por favor. ¿Está incluida la propina?'],dica:'Propina é gorjeta.',
+ erros:[['gorjeta','Gorjeta é «propina».'],['conta','Conta é «cuenta».']]}]},
+
+direcciones:{etapa:'dir',titulo:'Explicando o caminho',tituloEs:'Cómo llegar a mi casa',tema:'Explique para uma amiga como chegar à sua casa.',
+livre:'Explique como chegar da sua casa a um lugar de que você gosta.',frases:[
+{pt:'Para chegar à minha casa, você pode vir {transporte}.',es:['Para llegar a mi casa, puedes venir {transporte}.','Para llegar a mi casa, podés venir {transporte}.'],dica:'Meio de transporte usa en: en autobús, en metro. A exceção é a pie.',
+ erros:[['chegar','Chegar é «llegar».'],['a la mi','Em espanhol não se usa artigo antes do possessivo: «a mi casa».'],['de autobus','Meio de transporte usa «en»: en autobús.'],['de metro','Meio de transporte usa «en»: en metro.'],['de coche','Meio de transporte usa «en»: en coche.'],['de carro','Meio de transporte usa «en»: en carro.'],['de bicicleta','Meio de transporte usa «en»: en bicicleta.'],['de moto','Meio de transporte usa «en»: en moto.'],['puede venir','Para uma amiga, use tú: «puedes venir».']]},
+{pt:'Desça na estação central.',es:['Bájate en la estación central.','Baja en la estación central.','Bajate en la estación central.','Bájate en la estación principal.'],
+ erros:[['desca','Descer (do ônibus) é «bajarse»: bájate.'],['estacao','Estação é «estación».']]},
+{pt:'Vire à direita e siga reto duas quadras.',es:['Gira a la derecha y sigue derecho dos cuadras.','Dobla a la derecha y sigue recto dos cuadras.','Gira a la derecha y sigue todo recto dos cuadras.','Gira a la derecha y sigue recto dos cuadras.','Dobla a la derecha y sigue derecho dos cuadras.','Doblá a la derecha y seguí derecho dos cuadras.'],dica:'Direita é derecha; quarteirão é cuadra.',
+ erros:[['direita','Direita é «derecha».'],['dereita','Direita é «derecha».'],['reto','Reto é «recto» ou «derecho».'],['quadras','Quarteirão é «cuadra».'],['vira','Virar é «girar» ou «doblar».'],['siga','Para uma amiga (tú): «sigue».']]},
+{pt:'Minha casa fica na esquina, ao lado de uma padaria.',es:['Mi casa está en la esquina, al lado de una panadería.','Mi casa queda en la esquina, al lado de una panadería.'],dica:'Ficar, para lugar, é estar ou quedar.',
+ erros:[['fica','Ficar, para lugar, é «estar» ou «quedar».'],['padaria','Padaria é «panadería».'],['ao lado','Ao lado é «al lado».'],['es en la esquina','Para lugar se usa «estar»: está en la esquina.']]},
+{pt:'Se você se perder, me liga.',es:['Si te pierdes, llámame.','Si te perdés, llamame.','Si te pierdes, me llamas.'],dica:'Ligar para alguém é llamar: llámame.',
+ erros:[['me liga','Ligar para alguém é «llamar»: llámame.'],['ligame','Ligar é «llamar»: llámame.'],['si te perder','Depois de «si», use o presente: si te pierdes.'],['se te pierdes','«Se» (condição) é «si».']]}]},
+
+hotel:{etapa:'hot',titulo:'Um e-mail para o hotel',tituloEs:'Un correo al hotel',tema:'Escreva um e-mail formal para reservar um quarto.',
+livre:'Escreva mais uma pergunta para o hotel, por exemplo sobre o transporte do aeroporto.',frases:[
+{pt:'Prezados, boa tarde.',es:['Estimados, buenas tardes.','Buenas tardes.','Estimados señores, buenas tardes.'],
+ erros:[['prezados','Prezados é «estimados».'],['buena tarde','É no plural: «buenas tardes».'],['boa','Boa tarde é «buenas tardes».']]},
+{pt:'Gostaria de reservar um quarto duplo para três noites.',es:['Quisiera reservar una habitación doble para tres noches.','Me gustaría reservar una habitación doble para tres noches.','Quisiera reservar un cuarto doble para tres noches.','Me gustaría reservar un cuarto doble para tres noches.'],dica:'Quarto de hotel é habitación.',
+ erros:[['quarto','Quarto de hotel é «habitación».'],['gustaria de','Sem «de»: me gustaría reservar.'],['un habitacion','Habitación é feminina: «una habitación».'],['duplo','Duplo é «doble».']]},
+{pt:'Chegamos no dia 10 de março.',es:['Llegamos el 10 de marzo.','Llegamos el diez de marzo.','Llegamos el día 10 de marzo.','Llegamos el día diez de marzo.'],dica:'Datas usam el, sem preposição: el 10 de marzo.',
+ erros:[['en el','Datas usam «el», sem preposição: el 10 de marzo.'],['marco','Março é «marzo».'],['chegamos','Chegar é «llegar»: llegamos.']]},
+{pt:'O café da manhã está incluído?',es:['¿El desayuno está incluido?','¿Está incluido el desayuno?'],
+ erros:[['cafe da','Café da manhã é «desayuno».'],['cafe de la','Café da manhã é «desayuno».']]},
+{pt:'Obrigada desde já. Atenciosamente, {nome}.',es:['Gracias de antemano. Atentamente, {nome}.','Muchas gracias. Atentamente, {nome}.','Gracias de antemano. Saludos cordiales, {nome}.','Muchas gracias de antemano. Atentamente, {nome}.','Gracias desde ya. Atentamente, {nome}.'],dica:'Desde já é de antemano; atenciosamente é atentamente.',
+ erros:[['obrigada','Obrigada é «gracias».'],['atenciosamente','Atenciosamente é «atentamente».']]}]},
+
+gustos:{etapa:'gustar',titulo:'Do que eu gosto',tituloEs:'Lo que me gusta',tema:'Conte do que você gosta e do que não gosta, usando gustar e encantar.',
+livre:'Escreva sobre algo de que você não gostava antes e agora gosta.',frases:[
+{pt:'Eu adoro {atividade}.',es:['Me encanta {atividade}.','A mí me encanta {atividade}.','Adoro {atividade}.'],dica:'Adorar fazer algo: me encanta + verbo.',
+ erros:[['me encanta de','Sem «de»: me encanta leer.'],['encanto','Encantar funciona como gustar: «me encanta».'],['me encantan','Com um verbo, fica no singular: me encanta.']]},
+{pt:'Também gosto muito {gostos}.',es:['También me gustan mucho {gostos}.','A mí también me gustan mucho {gostos}.'],dica:'Com coisas no plural, o verbo vai para o plural: me gustan.',
+ erros:[['tambien gusto','Gustar funciona ao contrário: también me gustan.'],['me gusta mucho las','Com coisas no plural: «me gustan».'],['me gusta mucho los','Com coisas no plural: «me gustan».'],['de las','Com gustar não se usa «de»: me gustan las playas.'],['de los','Com gustar não se usa «de»: me gustan los perros.'],['tambem','Também é «también».']]},
+{pt:'Não gosto {naogosto}.',es:['No me gusta {naogosto}.'],
+ erros:[['no gusto','Gustar funciona ao contrário: no me gusta.'],['no me gusta de','Com gustar não se usa «de»: no me gusta el frío.'],['acordar','Acordar é «despertarse» ou «levantarse».']]},
+{pt:'Minha irmã adora chocolate.',es:['A mi hermana le encanta el chocolate.','Mi hermana adora el chocolate.','A mi hermana le gusta mucho el chocolate.'],dica:'Para outra pessoa: le encanta. O chocolate leva artigo: el chocolate.',
+ erros:[['mi hermana encanta','Para outra pessoa: «a mi hermana le encanta».'],['encanta chocolate','O chocolate leva artigo: «el chocolate».'],['adora chocolate','O chocolate leva artigo: «el chocolate».'],['irma','Irmã é «hermana».']]},
+{pt:'Nós gostamos de viajar juntas.',es:['Nos gusta viajar juntas.','A nosotras nos gusta viajar juntas.','Nos gusta viajar juntos.','A nosotros nos gusta viajar juntos.'],dica:'Com gustar não se usa de: nos gusta viajar.',
+ erros:[['gustamos','Gustar funciona ao contrário: «nos gusta viajar».'],['nos gusta de','Com gustar não se usa «de»: nos gusta viajar.']]}]},
+
+findesemana:{etapa:'pasado',titulo:'O que eu fiz no fim de semana',tituloEs:'Mi último fin de semana',tema:'Conte o que você fez no fim de semana. Use o passado (pretérito indefinido).',
+livre:'Escreva 2 frases sobre o que você fez ontem, com verbos no passado.',frases:[
+{pt:'No sábado passado, fui {lugar}.',es:['El sábado pasado fui {lugar}.'],dica:'Dias da semana usam el, sem preposição: el sábado.',
+ erros:[['en el sabado','Dias da semana usam «el», sem preposição: el sábado.'],['passado','Passado é «pasado», com um s só.'],['a el','«A + el» vira «al»: al cine.'],['fue','Eu fui é «fui». «Fue» é ele ou ela foi.']]},
+{pt:'Comi uma pizza enorme.',es:['Comí una pizza enorme.','Me comí una pizza enorme.'],dica:'Comí, com acento: é o eu do passado.',
+ erros:[['uma','«Uma» é «una».'],['como una','No passado: «comí».']]},
+{pt:'No domingo, fiquei em casa e descansei.',es:['El domingo me quedé en casa y descansé.'],dica:'Ficar em um lugar é quedarse.',
+ erros:[['fique','Ficar em um lugar é «quedarse»: me quedé.'],['domingo quede','Ficar em um lugar é «quedarse», com pronome: me quedé.'],['en el domingo','Sem preposição: el domingo.'],['em','«Em» é «en».']]},
+{pt:'Vi um filme com a minha irmã.',es:['Vi una película con mi hermana.','Vi una peli con mi hermana.','Miré una película con mi hermana.'],
+ erros:[['filme','Filme é «película».'],['con la mi','Em espanhol não se usa artigo antes do possessivo: con mi hermana.'],['un pelicula','Película é feminina: una película.']]},
+{pt:'Foi um fim de semana muito bom.',es:['Fue un fin de semana muy bueno.','Fue un fin de semana muy bonito.','Fue un fin de semana muy lindo.'],
+ erros:[['fui','Ele ou ela foi é «fue». «Fui» é eu fui.'],['um','«Um» é «un».'],['bom','Bom é «bueno».']]}]},
+
+medico:{etapa:'aju',titulo:'No médico',tituloEs:'En el médico',tema:'Explique para o médico o que você está sentindo.',
+livre:'Escreva uma mensagem curta avisando que você está doente e não vai trabalhar.',frases:[
+{pt:'Não estou me sentindo bem.',es:['No me siento bien.','No me encuentro bien.','No me estoy sintiendo bien.','No estoy bien.'],
+ erros:[['sentiendo','Sentir muda e para i: «sintiendo».'],['me sento','Sentir muda e para ie: «me siento».']]},
+{pt:'Estou com dor de cabeça e febre.',es:['Me duele la cabeza y tengo fiebre.','Tengo dolor de cabeza y fiebre.'],dica:'Dor em alguma parte do corpo: me duele. Em espanhol não se diz estoy con dolor.',
+ erros:[['estoy con','Em espanhol não se diz «estoy con dolor»: me duele la cabeza ou tengo dolor de cabeza.'],['cabeca','Cabeça é «cabeza».'],['febre','Febre é «fiebre».'],['dor','Dor é «dolor».']]},
+{pt:'Começou ontem à noite.',es:['Empezó anoche.','Comenzó anoche.','Empezó ayer por la noche.','Comenzó ayer por la noche.','Empezó ayer a la noche.'],dica:'Ontem à noite é anoche.',
+ erros:[['comecou','Começar é «empezar» ou «comenzar».'],['ontem','Ontem é «ayer»; ontem à noite, «anoche».']]},
+{pt:'Não tenho alergia a nenhum remédio.',es:['No tengo alergia a ningún medicamento.','No tengo alergia a ningún remedio.'],dica:'Antes de substantivo masculino, ninguno vira ningún.',
+ erros:[['ninguno','Antes de substantivo masculino, «ninguno» vira «ningún».'],['nenhum','Nenhum é «ningún».'],['alergia de','Alergia a algo: «alergia a».']]},
+{pt:'Preciso de um atestado para o trabalho.',es:['Necesito un certificado médico para el trabajo.','Necesito un justificante médico para el trabajo.','Necesito una constancia médica para el trabajo.','Necesito un certificado para el trabajo.'],dica:'Precisar de algo é necesitar, sem de.',
+ erros:[['necesito de','Necesitar não leva «de»: necesito un certificado.'],['preciso de','Precisar é «necesitar», sem «de».'],['atestado','Atestado médico é «certificado médico».']]}]},
+
+falsosamigos:{etapa:'vfal',titulo:'Cuidado com os falsos amigos',tituloEs:'Cuidado con los falsos amigos',tema:'Cada frase tem uma pegadinha de falso amigo. Pense duas vezes!',
+livre:'Escreva uma frase com um falso amigo que você aprendeu.',frases:[
+{pt:'Minha prima está grávida.',es:['Mi prima está embarazada.'],dica:'Grávida é embarazada.',
+ erros:[['gravida','Grávida é «embarazada».']]},
+{pt:'Fiquei com vergonha.',es:['Me dio vergüenza.','Me sentí avergonzada.','Me sentí avergonzado.','Sentí vergüenza.','Tuve vergüenza.'],dica:'Envergonhada é avergonzada. Nunca embarazada!',
+ erros:[['embarazada','Cuidado! «Embarazada» é grávida. Envergonhada é «avergonzada».'],['embarazado','Cuidado! «Embarazado» quer dizer grávido. Envergonhado é «avergonzado».'],['vergonha','Vergonha é «vergüenza».']]},
+{pt:'O jantar estava delicioso.',es:['La cena estaba exquisita.','La cena estaba deliciosa.','La cena estaba riquísima.','La cena estaba muy rica.'],dica:'Jantar é cena, e exquisito é delicioso.',
+ erros:[['jantar','Jantar é «la cena» (feminino).'],['el cena','Cena é feminina: «la cena».'],['delicioso','Cena é feminina: «deliciosa».'],['exquisito','Cena é feminina: «exquisita».']]},
+{pt:'Comemos polvo na praia.',es:['Comimos pulpo en la playa.','Comemos pulpo en la playa.'],dica:'O animal polvo é pulpo. Polvo em espanhol é poeira.',
+ erros:[['polvo','Falso amigo! «Polvo» é poeira. O animal é «pulpo».'],['praia','Praia é «playa».']]},
+{pt:'Espere um momento, por favor.',es:['Espera un rato, por favor.','Espera un momento, por favor.','Espere un momento, por favor.','Esperá un momento, por favor.','Espere un rato, por favor.'],dica:'Un rato é um momento, não um bicho!',
+ erros:[['um','«Um» é «un».']]}]},
+
+/* ---------- B1 ---------- */
+amiga:{etapa:'con',titulo:'Uma mensagem para uma amiga',tituloEs:'Un mensaje a una amiga',tema:'Escreva uma mensagem informal, como no WhatsApp.',
+livre:'Responda à mensagem como se você fosse a amiga.',frases:[
+{pt:'Oi, amiga! Como foi o fim de semana?',es:['¡Hola, amiga! ¿Qué tal el finde?','¡Hola, amiga! ¿Qué tal el fin de semana?','¡Hola, amiga! ¿Cómo te fue el fin de semana?','¡Hola, amiga! ¿Cómo fue el fin de semana?','¡Hola, amiga! ¿Cómo te fue el finde?'],dica:'Finde é fin de semana, bem informal.',
+ erros:[['oi','Oi é «hola».'],['fim','Fim é «fin».']]},
+{pt:'Não acredito no que aconteceu com você!',es:['¡No puedo creer lo que te pasó!','¡No me creo lo que te pasó!','¡No puedo creer lo que te ha pasado!'],dica:'O que aconteceu com você: lo que te pasó.',
+ erros:[['acontecio','Acontecer, aqui, é «pasar»: lo que te pasó.'],['acredito','Acreditar é «creer».'],['creo en lo','Em espanhol: «no puedo creer lo que te pasó».']]},
+{pt:'Estou morrendo de vontade de te ver.',es:['Me muero de ganas de verte.','Tengo muchas ganas de verte.','Me estoy muriendo de ganas de verte.'],
+ erros:[['vontade','Vontade é «ganas».'],['de te ver','O pronome vai grudado no verbo: «verte».'],['morrendo','Morrendo é «muriendo»; o mais natural é «me muero de ganas».']]},
+{pt:'Vamos tomar um café no sábado?',es:['¿Vamos a tomar un café el sábado?','¿Tomamos un café el sábado?'],dica:'Ir + a + verbo: vamos a tomar.',
+ erros:[['vamos tomar','Ir + a + verbo: «vamos a tomar».'],['en el sabado','Dias da semana usam «el», sem preposição: el sábado.'],['no sabado','No sábado é «el sábado».'],['um','«Um» é «un».']]},
+{pt:'Me conta tudo! Um beijo.',es:['¡Cuéntamelo todo! Un beso.','¡Cuéntame todo! Un beso.','¡Contame todo! Un beso.'],
+ erros:[['me cuenta','Para pedir, o pronome vai depois do verbo: «cuéntame».'],['beijo','Beijo é «beso».'],['tudo','Tudo é «todo».']]}]},
+
+planes:{etapa:'futuro',titulo:'Planos de viagem',tituloEs:'Mis planes',tema:'Conte seus planos para uma viagem. Use ir a + verbo ou o futuro.',
+livre:'Escreva 3 frases sobre o que você vai fazer nas próximas férias.',frases:[
+{pt:'No ano que vem, vou viajar para {pais}.',es:['El año que viene voy a viajar a {pais}.','El próximo año voy a viajar a {pais}.','El año que viene viajaré a {pais}.','El próximo año viajaré a {pais}.'],
+ erros:[['voy viajar','Ir + a + verbo: «voy a viajar».'],['para','Para o destino de uma viagem, o espanhol usa «a»: voy a viajar a México.'],['en el','Sem preposição: «el año que viene».']]},
+{pt:'Quero conhecer a capital e provar a comida típica.',es:['Quiero conocer la capital y probar la comida típica.'],dica:'Provar comida é probar.',
+ erros:[['quero','Quero é «quiero».'],['conhecer','Conhecer é «conocer».'],['provar','Provar comida é «probar».']]},
+{pt:'Vou economizar dinheiro todos os meses.',es:['Voy a ahorrar dinero todos los meses.','Ahorraré dinero todos los meses.','Voy a ahorrar dinero cada mes.'],dica:'Economizar dinheiro é ahorrar.',
+ erros:[['economizar','Economizar dinheiro é «ahorrar».'],['dinheiro','Dinheiro é «dinero».'],['todos os','Todos os meses: «todos los meses».'],['voy ahorrar','Ir + a + verbo: «voy a ahorrar».']]},
+{pt:'Acho que vai ser a melhor viagem da minha vida.',es:['Creo que va a ser el mejor viaje de mi vida.','Creo que será el mejor viaje de mi vida.','Pienso que va a ser el mejor viaje de mi vida.'],dica:'Viaje é masculino: el mejor viaje.',
+ erros:[['la mejor viaje','Viaje é masculino: «el mejor viaje».'],['viagem','Viagem é «viaje» (masculino).'],['acho','Achar (opinião) é «creer»: creo que.'],['va ser','Ir + a + verbo: «va a ser».']]},
+{pt:'Quando eu tiver mais tempo, vou aprender a dançar tango.',es:['Cuando tenga más tiempo, voy a aprender a bailar tango.','Cuando tenga más tiempo, aprenderé a bailar tango.','Cuando yo tenga más tiempo, voy a aprender a bailar tango.','Cuando tenga más tiempo, voy a aprender a bailar el tango.'],dica:'Quando eu tiver vira cuando tenga, no subjuntivo presente.',
+ erros:[['cuando tuviera','Aqui é o subjuntivo presente: «cuando tenga».'],['cuando tengo','Para o futuro, depois de «cuando» vem o subjuntivo: «cuando tenga».'],['cuando tener','Depois de «cuando» vem verbo conjugado: «cuando tenga».'],['dancar','Dançar é «bailar».'],['voy aprender','Ir + a + verbo: «voy a aprender».']]}]},
+
+deseos:{etapa:'subj',titulo:'Desejos e conselhos',tituloEs:'Deseos y consejos',tema:'Use o subjuntivo depois de desejos, pedidos e cuando.',
+livre:'Escreva uma mensagem de aniversário com pelo menos um desejo usando espero que ou ojalá.',frases:[
+{pt:'Espero que você tenha um feliz aniversário.',es:['Espero que tengas un feliz cumpleaños.','Espero que pases un feliz cumpleaños.','Espero que tenga un feliz cumpleaños.'],dica:'Depois de espero que vem o subjuntivo: tengas.',
+ erros:[['tienes','Depois de «espero que» vem o subjuntivo: «tengas».'],['aniversario','Aniversário (de nascimento) é «cumpleaños». «Aniversario» é de casamento, de empresa…']]},
+{pt:'Quero que a gente viaje juntas.',es:['Quiero que viajemos juntas.','Quiero que viajemos juntos.'],dica:'Quiero que + subjuntivo: viajemos.',
+ erros:[['que viajamos','Depois de «quiero que» vem o subjuntivo: «viajemos».'],['la gente','«A gente» (nós) vira o verbo em nós: viajemos.'],['que viaje','«A gente» é nós: «viajemos».']]},
+{pt:'Tomara que faça sol no fim de semana.',es:['Ojalá haga sol el fin de semana.','Ojalá que haga sol el fin de semana.','Ojalá haga sol este fin de semana.'],dica:'Tomara que é ojalá, sempre com subjuntivo.',
+ erros:[['tomara','Tomara que é «ojalá».'],['hace','Depois de «ojalá» vem o subjuntivo: «haga».'],['en el fin','Sem preposição: el fin de semana.']]},
+{pt:'É importante que você durma bem antes da prova.',es:['Es importante que duermas bien antes del examen.','Es importante que duermas bien antes de la prueba.'],dica:'Dormir muda o para ue: duermas.',
+ erros:[['dormas','Dormir muda o para ue: «duermas».'],['duermes','Depois de «es importante que» vem o subjuntivo: «duermas».'],['de el','«De + el» vira «del».'],['la examen','Examen é masculino: «del examen».']]},
+{pt:'Me liga quando chegar.',es:['Llámame cuando llegues.','Llamame cuando llegues.'],dica:'Quando chegar vira cuando llegues, no subjuntivo presente.',
+ erros:[['cuando llegas','Para o futuro, depois de «cuando», subjuntivo: «cuando llegues».'],['cuando llegar','Depois de «cuando» vem verbo conjugado: «cuando llegues».'],['me llama','Para pedir, o pronome vai depois: «llámame».'],['me liga','Ligar é «llamar»: llámame.']]}]},
+
+opinion:{etapa:'vcon',titulo:'Dou a minha opinião',tituloEs:'Doy mi opinión',tema:'Organize uma opinião usando conectores.',
+livre:'Escreva sua opinião sobre as redes sociais em 3 frases, usando sin embargo, además ou por eso.',frases:[
+{pt:'Na minha opinião, aprender um idioma abre muitas portas.',es:['En mi opinión, aprender un idioma abre muchas puertas.','Para mí, aprender un idioma abre muchas puertas.','A mi parecer, aprender un idioma abre muchas puertas.'],
+ erros:[['en la mi','Em espanhol não se usa artigo antes do possessivo: «en mi opinión».'],['portas','Porta é «puerta».'],['um','«Um» é «un».']]},
+{pt:'No entanto, exige paciência.',es:['Sin embargo, exige paciencia.','Sin embargo, requiere paciencia.','Sin embargo, hace falta paciencia.'],dica:'No entanto é sin embargo.',
+ erros:[['no entanto','No entanto é «sin embargo».'],['en tanto','No entanto é «sin embargo».']]},
+{pt:'Além disso, é preciso praticar todos os dias.',es:['Además, hay que practicar todos los días.','Además, es necesario practicar todos los días.','Además, es preciso practicar todos los días.'],dica:'É preciso fazer algo: hay que + verbo.',
+ erros:[['alem','Além disso é «además».'],['todos os','Todos os dias: «todos los días».']]},
+{pt:'Por isso, estudo um pouco todas as manhãs.',es:['Por eso, estudio un poco todas las mañanas.','Por eso estudio un poco cada mañana.','Por esto, estudio un poco todas las mañanas.'],
+ erros:[['por isso','Por isso é «por eso».'],['todas as','Todas as manhãs: «todas las mañanas».'],['um','«Um» é «un».']]},
+{pt:'Embora seja difícil, vale a pena.',es:['Aunque sea difícil, vale la pena.','Aunque es difícil, vale la pena.'],dica:'Aunque pode vir com subjuntivo (sea) ou indicativo (es). As duas formas estão certas.',
+ erros:[['embora','Embora é «aunque».'],['vale a pena','Valer a pena é «valer la pena».']]}]},
+
+expresiones:{etapa:'vexp',titulo:'Com expressões',tituloEs:'Con expresiones',tema:'Troque cada frase por uma expressão idiomática em espanhol.',
+livre:'Escreva uma pequena história de 3 frases usando duas expressões.',frases:[
+{pt:'Dei um fora na reunião.',es:['Metí la pata en la reunión.'],dica:'Dar um fora é meter la pata.',
+ erros:[['di un','Dar um fora é «meter la pata».'],['meti el pie','A expressão é «meter la pata».'],['reuniao','Reunião é «reunión».']]},
+{pt:'A prova foi moleza.',es:['El examen fue pan comido.','La prueba fue pan comido.'],dica:'Ser moleza é ser pan comido.',
+ erros:[['moleza','Ser moleza é «ser pan comido».'],['la examen','Examen é masculino: «el examen».'],['fue facil','Use a expressão: «fue pan comido».']]},
+{pt:'Sinto muita falta da minha avó.',es:['Echo mucho de menos a mi abuela.','Extraño mucho a mi abuela.','Extraño muchísimo a mi abuela.','Echo muchísimo de menos a mi abuela.'],dica:'Sentir falta: echar de menos, na Espanha, ou extrañar, na América Latina.',
+ erros:[['siento mucha falta','Sentir falta: «extrañar» ou «echar de menos».'],['siento falta','Sentir falta: «extrañar» ou «echar de menos».'],['avo','Avó é «abuela».'],['extrano mucho mi','Antes de pessoas vai «a»: extraño mucho a mi abuela.'],['de menos mi','Antes de pessoas vai «a»: echo de menos a mi abuela.']]},
+{pt:'Esse celular custa os olhos da cara.',es:['Ese celular cuesta un ojo de la cara.','Este celular cuesta un ojo de la cara.','Ese móvil cuesta un ojo de la cara.'],dica:'Em espanhol é só um olho: un ojo de la cara.',
+ erros:[['los ojos','Em espanhol é um olho só: «un ojo de la cara».'],['ojos','Em espanhol é um olho só: «un ojo de la cara».'],['custa','Custar é «costar»: cuesta.']]},
+{pt:'Preciso me mexer com o espanhol.',es:['Tengo que ponerme las pilas con el español.','Necesito ponerme las pilas con el español.'],dica:'Ponerse las pilas é se mexer, tomar jeito.',
+ erros:[['moverme','Se mexer (tomar jeito) é «ponerse las pilas».'],['mexer','Use a expressão: «ponerme las pilas».'],['poner las pilas','O verbo leva o pronome: «ponerme las pilas».']]}]},
+
+sentimientos:{etapa:'vsen',titulo:'O que eu sinto',tituloEs:'Cómo me siento',tema:'Fale sobre sentimentos e opiniões.',
+livre:'Escreva como você se sentiu num dia importante da sua vida.',frases:[
+{pt:'Estou muito empolgada com a viagem.',es:['Estoy muy ilusionada con el viaje.','Estoy muy emocionada con el viaje.','Estoy muy ilusionado con el viaje.','Estoy muy emocionado con el viaje.'],dica:'Ilusionada é empolgada, e não iludida!',
+ erros:[['empolgada','Empolgada é «ilusionada» ou «emocionada».'],['empolgado','Empolgado é «ilusionado» ou «emocionado».'],['la viaje','Viaje é masculino: «con el viaje».']]},
+{pt:'Estou de saco cheio do trânsito.',es:['Estoy harta del tráfico.','Estoy harto del tráfico.','Estoy harta del tránsito.','Estoy harto del tránsito.'],
+ erros:[['saco','Estar de saco cheio é «estar harta» (ou harto).'],['lleno','Estar de saco cheio é «estar harta» (ou harto).']]},
+{pt:'Para mim, tanto faz.',es:['Me da igual.','A mí me da igual.','Para mí, da igual.','Para mí, me da igual.'],
+ erros:[['tanto faz','Tanto faz é «me da igual».'],['tanto hace','Tanto faz é «me da igual».']]},
+{pt:'Me incomoda quando as pessoas chegam atrasadas.',es:['Me molesta cuando la gente llega tarde.','Me molesta que la gente llegue tarde.','Me molesta cuando las personas llegan tarde.','Me molesta que las personas lleguen tarde.','Me incomoda cuando la gente llega tarde.','Me incomoda que la gente llegue tarde.'],dica:'Me molesta que pede subjuntivo: llegue.',
+ erros:[['que la gente llega','Depois de «me molesta que» vem o subjuntivo: «llegue».'],['que las personas llegan','Depois de «me molesta que» vem o subjuntivo: «lleguen».'],['atrasadas','Chegar atrasado é «llegar tarde».'],['la gente llegan','«La gente» é singular: la gente llega.']]},
+{pt:'Tenho certeza de que vai dar tudo certo.',es:['Estoy segura de que todo va a salir bien.','Estoy seguro de que todo va a salir bien.','Estoy segura de que todo saldrá bien.','Estoy seguro de que todo saldrá bien.'],dica:'Dar certo é salir bien.',
+ erros:[['tengo certeza','Ter certeza é «estar seguro» ou «estar segura».'],['va a dar','Dar certo é «salir bien»: todo va a salir bien.'],['segura que','Leva «de»: «estoy segura de que».'],['seguro que','Leva «de»: «estoy seguro de que».']]}]},
+
+historia:{etapa:'vver',titulo:'Uma pequena história',tituloEs:'Una pequeña historia',tema:'Conte uma história no passado. Use o imperfeito para descrever (era, vivía) e o indefinido para as ações (encontré).',
+livre:'Continue a história com mais 3 frases: o que havia nas cartas?',frases:[
+{pt:'Quando eu era criança, morava numa cidade pequena.',es:['Cuando era niña, vivía en una ciudad pequeña.','Cuando era niño, vivía en una ciudad pequeña.','Cuando era pequeña, vivía en un pueblo pequeño.','Cuando era pequeña, vivía en una ciudad pequeña.','Cuando era pequeño, vivía en una ciudad pequeña.'],dica:'Para descrever o passado, use o imperfeito: era, vivía.',
+ erros:[['vivi en','Para descrever o passado, use o imperfeito: «vivía».'],['crianza','Criança é «niña» ou «niño». «Crianza» é criação.'],['morava','Morar é «vivir»: vivía.']]},
+{pt:'Todos os domingos, íamos à casa da minha avó.',es:['Todos los domingos íbamos a casa de mi abuela.','Todos los domingos íbamos a la casa de mi abuela.'],dica:'Ação que se repetia: imperfeito, íbamos.',
+ erros:[['fuimos','Ação que se repetia: imperfeito, «íbamos».'],['avo','Avó é «abuela».'],['todos os','Todos os domingos: «todos los domingos».']]},
+{pt:'Um dia, encontrei uma caixa antiga no sótão.',es:['Un día encontré una caja antigua en el desván.','Un día encontré una caja vieja en el ático.','Un día encontré una caja antigua en el ático.','Un día encontré una caja vieja en el desván.'],dica:'Ação única no passado: indefinido, encontré.',
+ erros:[['encontraba','Ação única no passado: indefinido, «encontré».'],['caixa','Caixa é «caja».'],['sotano','Cuidado: «sótano» é o porão. Sótão é «desván» ou «ático».']]},
+{pt:'Dentro havia cartas e fotos que eu nunca tinha visto.',es:['Dentro había cartas y fotos que nunca había visto.','Dentro había cartas y fotos que yo nunca había visto.'],dica:'Havia (existia) é había. Tinha visto é había visto.',
+ erros:[['habian','«Havia» (existia) não vai para o plural: había.'],['tenia visto','Tinha visto é «había visto».'],['e','«E» é «y».']]},
+{pt:'Naquele dia, percebi que a minha avó tinha muitos segredos.',es:['Ese día me di cuenta de que mi abuela tenía muchos secretos.','Aquel día me di cuenta de que mi abuela tenía muchos secretos.'],dica:'Perceber é darse cuenta de.',
+ erros:[['percibi','Perceber (notar) é «darse cuenta de»: me di cuenta.'],['cuenta que','O certo é com «de»: me di cuenta de que.'],['segredos','Segredo é «secreto».'],['la mi','Em espanhol não se usa artigo antes do possessivo: «mi abuela».']]}]}
 };

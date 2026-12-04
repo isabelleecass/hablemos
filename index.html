@@ -194,6 +194,7 @@ html.off .offbar{display:block}html.off .bar{top:24px}
 .qa i svg{display:block}
 .esdados{display:grid;gap:6px;text-align:left;margin-top:12px}.esdados label{font-weight:800;font-size:14px;color:var(--soft);margin-top:6px}.esdados select{font:17px 'Nunito Sans',sans-serif;min-height:52px;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .espt{line-height:1.4}.esdado{color:var(--soft);background:rgba(255,95,168,.16);border-radius:6px;padding:0 4px}.esnotas{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px}.esnotas.ac li{color:#ffc93c}
+.espl{display:flex;gap:10px;align-items:flex-start}.espl .spk{flex:none}.espar p{font-weight:700;line-height:1.55}#es-livre{width:100%;box-sizing:border-box;font:inherit;font-size:17px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:inherit;padding:10px 12px;resize:vertical}
 .estexto{text-align:left}.estexto p{margin:0 0 8px;font-weight:700;line-height:1.5}.estexto p:last-child{margin:0}
 .esdia{display:grid;gap:3px;width:100%;text-align:left;color:inherit;font:inherit;border:0;background:linear-gradient(135deg,#4a1f6e,#2c1550)}.esdia b{font-size:18px}.esdia .btn{justify-self:start}.esdia.feito{background:rgba(52,208,140,.14)}.esbloq{opacity:.55}
 .card.mus h3{margin:0 0 6px;font:700 18px Rubik,sans-serif}.card.mus .tag{margin-bottom:8px}.mlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mlk{flex:1 1 auto;text-align:center;font-weight:800;font-size:14px;padding:9px 12px;border-radius:12px;text-decoration:none;color:#fff}.mlk.sp{background:#1a8f4a}.mlk.yt{background:#c4302b}
@@ -1414,15 +1415,15 @@ function cardNovela(p,ev){const{c,lib}=novAtual(p),lid=novLidos(p).length;
   return `<button class="nlhome" ${ab?`data-act="novAbrir" data-v="${c.num}"`:'data-act="tab" data-v="novela"'}>${novIlu(c.num)}<span class="in"><span class="small">Novela · El secreto de Rosa</span><b>Novela: capítulo ${c.num}</b><span class="small" lang="es">${esc(c.titulo[0])}</span><span class="small ${ab?'nlnovo':'nllock'}">${ab?(c.num===1&&!lid?'Comece a história':'Liberado · continue a história'):'🔒 '+esc(novQuando(p,c,lib))}</span></span><span class="chev">›</span></button>`}
 
 /* ================= ESCRITA ================= */
-/* exercícios em escrita.js, um por etapa da trilha. O "Meu caderno" e os dados da pessoa
+/* exercícios em escrita.js, ligados às etapas da trilha (campo etapa). O "Meu caderno" e os dados da pessoa
    (nome, cidade...) ficam SÓ neste aparelho, separados por perfil, em S.esc[perfil]:
    não vão para a nuvem, para a família nem para o ranking. XP e sequência sincronizam normalmente. */
 if(!S.esc||typeof S.esc!=='object')S.esc={};
 const escP=(id=S.atualId)=>(S.esc[id]=S.esc[id]||{ficha:{},cad:[]});
-const ESC_TRI=TRI.flatMap(([n,,ps])=>ps.map(s=>({s,n,id:s[1]}))).filter(x=>ESCRITA[x.id]);
+const ESC_TRI=TRI.flatMap(([n,,ps])=>ps.flatMap(s=>Object.keys(ESCRITA).filter(k=>(ESCRITA[k].etapa||k)===s[1]).map(id=>({s,n,id,et:s[1]}))));
 /* etapas liberadas: as já concluídas na trilha e a etapa atual */
-function escAbertas(){const r=[];let cur=false;
-  for(const x of ESC_TRI){if(passo(x.s).ok)r.push(x);else if(!cur){r.push(x);cur=true}}
+function escAbertas(){const r=[];let cur=null;
+  for(const x of ESC_TRI){if(passo(x.s).ok)r.push(x);else if(cur===null||cur===x.et){cur=x.et;r.push(x)}}
   return r}
 const escFeitas=id=>escP().cad.filter(e=>e.step===id);
 const escHoje=()=>escP().cad.find(e=>e.d===hoje()&&e.dia);
@@ -1439,13 +1440,32 @@ function escValores(c,v){const C=CAMPOS[c];
   if(C.t==='num'){const n=+v,e=porExtenso(n);return{pt:String(n),es:[...new Set([comUn(e),e,String(n)])]}}
   if(C.t==='opc'){const o=C.ops[+v]||C.ops[0];return{pt:o[0],es:o[1].split('|')}}
   return{pt:String(v),es:[String(v)]}}
+const escCap=t=>String(t).replace(/^([¿¡«"\s]*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
 const escCampos=ex=>[...new Set(ex.frases.flatMap(f=>[...f.pt.matchAll(/\{(\w+)\}/g)].map(m=>m[1])))];
 /* todas as respostas aceitas de uma frase, com os dados da pessoa */
 function escAceitas(f,dados){let r=f.es.slice();
   for(const c of Object.keys(dados)){const vs=escValores(c,dados[c]).es,re=new RegExp('\\{'+c+'\\}','g');
     if(!r.some(x=>re.test(x)))continue;r=r.flatMap(x=>{re.lastIndex=0;return re.test(x)?vs.map(v=>x.replace(new RegExp('\\{'+c+'\\}','g'),v)):[x]})}
-  return r.slice(0,400)}
-const escPt=(f,dados)=>esc(f.pt).replace(/\{(\w+)\}/g,(m,c)=>`<b class="esdado">${esc(escValores(c,dados[c]).pt)}</b>`);
+  return r.slice(0,400).map(escCap)}
+const escPt=(f,dados)=>esc(f.pt).replace(/\{(\w+)\}/g,(m,c,o)=>{const v=escValores(c,dados[c]).pt;return `<b class="esdado">${esc(o===0?escCap(v):v)}</b>`});
+const escPtTxt=(f,dados)=>escCap(f.pt.replace(/\{(\w+)\}/g,(m,c)=>escValores(c,dados[c]).pt));
+/* erro de digitação: uma letra trocada, sobrando ou faltando numa palavra de 5+ letras,
+   desde que a palavra escrita não seja outra palavra conhecida (tenga/tengas, hermana/hermano) */
+let ESC_PAL=null;
+function escPal(){if(ESC_PAL)return ESC_PAL;const t=[];
+  for(const e of Object.values(ESCRITA))for(const f of e.frases)t.push(...f.es);
+  for(const C of Object.values(CAMPOS))if(C.ops)C.ops.forEach(o=>t.push(o[1].replace(/\|/g,' ')));
+  ALL.forEach(x=>t.push(x.es||'',x.alt||'',x.ex||''));
+  ESC_PAL=new Set(t.flatMap(x=>toks(x).map(semAc)));return ESC_PAL}
+/* distância com troca de duas letras vizinhas contando como um erro só (dobel → doble) */
+function levT(a,b){const D=[...Array(a.length+1)].map((_,i)=>[i,...Array(b.length).fill(0)]);for(let j=0;j<=b.length;j++)D[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])D[i][j]=Math.min(D[i][j],D[i-2][j-2]+1)}
+  return D[a.length][b.length]}
+function escDigit(x,y){x=semAc(x);y=semAc(y);
+  if(y.length<5||levT(x,y)!==1||escPal().has(x))return false;
+  if(x.length===y.length&&x.slice(0,-1)===y.slice(0,-1)&&/[aos]/.test(x.slice(-1))&&/[aos]/.test(y.slice(-1)))return false;
+  return true}
 /* correção */
 const escNorm=t=>String(t).normalize('NFC').toLowerCase().replace(/[¿¡.,!?;:«»"“”()…\-–—]/g,' ').replace(/\s+/g,' ').trim();
 const semAc=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC');
@@ -1458,18 +1478,26 @@ function alinhar(a,b){const n=a.length,m=b.length,D=[...Array(n+1)].map(()=>Arra
     else if(i>0&&D[i][j]===D[i-1][j]+1){ops.push(['extra',i-1,-1]);i--}else{ops.push(['falta',-1,j-1]);j--}}
   return{custo:D[n][m],ops:ops.reverse()}}
 function escCorrigir(txt,f,dados){const u=toks(txt),cands=escAceitas(f,dados);let best=null;
-  for(const c of cands){const al=alinhar(u,toks(c)),ac=al.ops.filter(o=>o[0]==='ac').length;
-    if(!best||al.custo<best.al.custo||(al.custo===best.al.custo&&ac<best.ac))best={c,al,ac}}
-  const ok=best.al.custo===0&&u.length>0,marca=Array(u.length).fill('ok'),notas=[],acentos=[],exp=toks(best.c);
+  for(const c of cands){const tc=toks(c),al=alinhar(u,tc),ac=al.ops.filter(o=>o[0]==='ac').length,
+      sim=al.ops.filter(o=>o[0]==='sub').reduce((a,o)=>a+parec(semAc(u[o[1]]),semAc(tc[o[2]])),0);
+    if(!best||al.custo<best.al.custo||(al.custo===best.al.custo&&(ac<best.ac||(ac===best.ac&&sim>best.sim))))best={c,al,ac,sim}}
+  let ok=best.al.custo===0&&u.length>0;const marca=Array(u.length).fill('ok'),notas=[],acentos=[],exp=toks(best.c);
   for(const[t,i,j] of best.al.ops){
     if(t==='ac'){marca[i]='ac';const x=u[i],y=exp[j];
       acentos.push(/ñ/.test(y)&&!/ñ/.test(x)?`Falta o ñ: «${y}».`:semAc(x)!==x&&semAc(y)===y?`«${x}» não leva acento aqui: «${y}».`:`Falta acento: «${y}».`)}
-    else if(t==='sub'){marca[i]='no';notas.push(parec(semAc(u[i]),semAc(exp[j]))>=.6?`«${u[i]}» se escreve «${exp[j]}».`:`Você escreveu «${u[i]}»; aqui o certo é «${exp[j]}».`)}
+    else if(t==='sub'){marca[i]='no';notas.push(parec(semAc(u[i]),semAc(exp[j]))>=.6&&!escPal().has(semAc(u[i]))?`«${u[i]}» se escreve «${exp[j]}».`:`Você escreveu «${u[i]}»; aqui o certo é «${exp[j]}».`)}
     else if(t==='extra'){marca[i]='no';notas.push(`«${u[i]}» sobrou nesta frase.`)}
     else if(t==='falta')notas.push(`Faltou «${exp[j]}».`)}
   /* explicações dos erros comuns: com a frase errada, comparando sem acento; com a frase certa mas sem ñ, só a explicação daquela palavra */
   const us=' '+semAc(u.join(' '))+' ',ue=' '+u.join(' ')+' ',erros=f.erros||[];
-  const expl=!ok?erros.filter(([w])=>us.includes(' '+semAc(toks(w).join(' '))+' ')).map(x=>x[1]):acentos.length?erros.filter(([w])=>ue.includes(' '+toks(w).join(' ')+' ')&&exp.some(t=>t.includes('ñ')&&t.replace(/ñ/g,'n')===toks(w).join(' '))).map(x=>x[1]):[];
+  /* o erro comum só vale se o trecho que a pessoa escreveu não for igual ao da resposta certa */
+  const usT=u.map(semAc),ee=' '+exp.join(' ')+' ';
+  const bate=w=>{const wt=toks(w).map(semAc);for(let k=0;k+wt.length<=usT.length;k++)if(wt.every((x,i)=>usT[k+i]===x)&&!ee.includes(' '+u.slice(k,k+wt.length).join(' ')+' '))return true;return false};
+  let expl=!ok?erros.filter(([w])=>bate(w)).map(x=>x[1]):acentos.length?erros.filter(([w])=>ue.includes(' '+toks(w).join(' ')+' ')&&exp.some(t=>t.includes('ñ')&&t.replace(/ñ/g,'n')===toks(w).join(' '))).map(x=>x[1]):[];
+  /* um único erro de digitação, sem erro comum envolvido: a frase vale, com aviso */
+  if(!ok&&!expl.length){const ruins=best.al.ops.filter(o=>o[0]!=='ok'&&o[0]!=='ac');
+    if(ruins.length===1&&ruins[0][0]==='sub'&&escDigit(u[ruins[0][1]],exp[ruins[0][2]])){const[,i,j]=ruins[0];
+      ok=true;marca[i]='ac';notas.length=0;acentos.push(`Erro de digitação: «${u[i]}» se escreve «${exp[j]}».`)}}
   return{txt,ok,marca,u,acentos:[...new Set([...acentos,...(ok?expl:[])])],notas:[...new Set([...(ok?[]:expl),...notas])].slice(0,6),perto:best.c,modelo:cands[0]}}
 /* mostra a frase da pessoa com as palavras marcadas (mantendo como ela escreveu) */
 function escMarcada(r){let k=0;
@@ -1478,7 +1506,7 @@ function escMarcada(r){let k=0;
 /* sessão */
 function escIniciar(id,dia){const ex=ESCRITA[id];if(!ex)return;const f=escP().ficha,dados={};
   for(const c of escCampos(ex))dados[c]=f[c]!=null?f[c]:CAMPOS[c].t==='opc'?0:'';
-  ES={id,dia:!!dia,fase:escCampos(ex).length?'dados':'escrever',i:0,dados,res:[],msg:''};L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null}
+  ES={id,dia:!!dia,fase:escCampos(ex).length?'dados':'escrever',i:0,dados,res:[],msg:'',ja:escCampos(ex).every(c=>f[c]!=null&&f[c]!=='')};L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;NO=null}
 function escDadosOk(){const ex=ESCRITA[ES.id],cs=escCampos(ex);
   for(const c of cs){const el=$('es-'+c);if(el)ES.dados[c]=CAMPOS[c].t==='opc'?+el.value||0:String(el.value).trim().slice(0,30)}
   for(const c of cs){const C=CAMPOS[c],v=ES.dados[c];
@@ -1486,35 +1514,42 @@ function escDadosOk(){const ex=ESCRITA[ES.id],cs=escCampos(ex);
     if(C.t==='num'){const n=parseInt(v,10);if(!(n>=C.min&&n<=C.max)){ES.msg='Escreva '+C.pt+' em números.';return false}ES.dados[c]=n}}
   Object.assign(escP().ficha,ES.dados);localSave();ES.msg='';return true}
 function escFim(){const ex=ESCRITA[ES.id],p=P(),ok=ES.res.filter(r=>r.ok).length,n=ex.frases.length;
-  const dia=!escHoje(),xp=ok*3+(dia?5:0);ES.ok=ok;ES.xp=xp;ES.fase='fim';
+  const dia=!escHoje(),xp=dia?10:ok*2;ES.ok=ok;ES.xp=xp;ES.fase='fim';ES.ganhoDia=dia;ES.ts=Date.now();ES.livre='';ES.livreOk=false;
   const x=ESC_TRI.find(t=>t.id===ES.id);
-  escP().cad.push({ts:Date.now(),d:hoje(),dia,step:ES.id,nivel:x?x.n:'',titulo:ex.titulo,ok,n,
-    frases:ES.res.map((r,i)=>({pt:ex.frases[i].pt.replace(/\{(\w+)\}/g,(m,c)=>escValores(c,ES.dados[c]).pt),txt:r.txt,ok:r.ok,marca:r.marca,modelo:r.modelo,ac:r.acentos.length}))});
+  escP().cad.push({ts:ES.ts,d:hoje(),dia,step:ES.id,nivel:x?x.n:'',titulo:ex.titulo,ok,n,
+    frases:ES.res.map((r,i)=>({pt:escPtTxt(ex.frases[i],ES.dados),txt:r.txt,ok:r.ok,marca:r.marca,modelo:r.modelo,ac:r.acentos.length}))});
   if(escP().cad.length>400)escP().cad.splice(0,escP().cad.length-400);localSave();
   p.ses.push({d:hoje(),t:('Escrita: '+ex.titulo).slice(0,40),ok,n,ts:Date.now()});
   if(xp)ganhar(xp);else save()}
+/* o texto da pessoa como um parágrafo */
+const escPar=fs=>fs.map(t=>String(t||'').trim()).filter(Boolean).map(t=>/[.!?…]$/.test(t)?t:t+'.').map(escCap).join(' ');
 function vEscrita(){const ex=ESCRITA[ES.id],n=ex.frases.length,x=ESC_TRI.find(t=>t.id===ES.id);
   const topo=`<div class="top"><button class="back" data-act="esSair" aria-label="Sair">✕</button><div class="pbar"><i style="width:${ES.fase==='fim'?100:ES.fase==='dados'?0:(ES.i+(ES.r?1:0))/n*100}%"></i></div><span class="small num">${ES.fase==='escrever'?ES.i+1+'/'+n:x?x.n:''}</span></div>`;
-  if(ES.fase==='dados')return topo+`<div class="scr"><div class="lc"><span class="step">${ES.dia?'Escrita do dia':'Escrita'} · ${x?x.n:''}</span><p class="big">${esc(ex.titulo)}</p><p class="mut">${esc(ex.tema)}</p>
-    <p class="small" style="text-align:left">Primeiro, complete com os seus dados. As frases vão falar de você. Eles ficam guardados só neste aparelho.</p>
+  if(ES.fase==='dados')return topo+`<div class="scr"><div class="lc"><span class="step">${ES.dia?'Escrita do dia':'Escrita'} · ${x?x.n:''}</span><p class="big">${esc(ex.titulo)}</p>${ex.tituloEs?`<p class="small" lang="es" style="margin:-4px 0 6px">${esc(ex.tituloEs)}</p>`:''}<p class="mut">${esc(ex.tema)}</p>
+    <p class="small" style="text-align:left">${ES.ja?'Já preenchemos com o que você respondeu antes. Se quiser, mude antes de começar.':'Primeiro, complete com os seus dados. As frases vão falar de você.'} Eles ficam guardados no seu perfil, só neste aparelho.</p>
     <div class="esdados">${escCampos(ex).map(c=>{const C=CAMPOS[c],v=ES.dados[c];
       return `<label for="es-${c}">${esc(C.pt[0].toUpperCase()+C.pt.slice(1))}</label>`+(C.t==='opc'?`<select id="es-${c}">${C.ops.map((o,k)=>`<option value="${k}" ${+v===k?'selected':''}>${esc(o[0])}</option>`).join('')}</select>`
         :`<input id="es-${c}" ${C.t==='num'?'type="number" inputmode="numeric"':''} maxlength="30" autocomplete="off" value="${esc(v)}">`)}).join('')}</div>
     ${ES.msg?`<p class="small" role="alert" style="color:var(--amber)">${esc(ES.msg)}</p>`:''}
     <button class="btn pk wide" style="margin-top:14px" data-act="esComecar">Começar a escrever</button></div></div>`;
   if(ES.fase==='fim'){const p=P();
-    return topo+`<div class="scr"><div class="lc"><span class="step">${ES.dia?'Escrita do dia concluída':'Escrita concluída'}</span><p class="big">${esc(ex.titulo)}</p><p class="mut">${ES.ok} de ${n} frases certas</p>
-    <p class="big" style="color:var(--ok);margin:4px 0">+${ES.xp} XP</p><p class="small">${ES.dia?'5 XP pela escrita do dia e 3 por frase certa. Conta para a sua sequência de dias.':'3 XP por frase certa.'}</p>
-    <p class="sec-t" style="text-align:left">Seu texto</p><div class="card estexto" lang="es">${ES.res.map(r=>`<p>${escMarcada(r)}</p>`).join('')}</div>
-    <p class="sec-t" style="text-align:left">Texto modelo</p><div class="card estexto" lang="es">${ES.res.map(r=>`<p>${esc(r.modelo)}</p>`).join('')}</div>
-    <p class="small">Guardado no Meu caderno. Só você vê, neste aparelho.</p>
+    return topo+`<div class="scr"><div class="lc"><span class="step">${ES.ganhoDia?'Escrita do dia concluída':'Escrita concluída'}</span><p class="big">${esc(ex.titulo)}</p><p class="mut">${ES.ok} de ${n} frases certas</p>
+    <p class="big" style="color:var(--ok);margin:4px 0">+${ES.xp} XP</p><p class="small">${ES.ganhoDia?'Escrita do dia: 10 XP. Conta para a sua sequência de dias.':'2 XP por frase certa.'}</p>
+    ${(()=>{const meu=escPar(ES.res.map(r=>r.txt)),mod=escPar(ES.res.map(r=>r.modelo));
+      return `<p class="sec-t" style="text-align:left">Seu texto em espanhol</p><div class="card estexto espar">${meu?`<div class="espl">${say(meu)}<p lang="es">${esc(meu)}</p></div>`:'<p class="small">Você não escreveu nenhuma frase desta vez.</p>'}</div>
+    <p class="sec-t" style="text-align:left">Texto modelo</p><div class="card estexto espar"><div class="espl">${say(mod)}<p lang="es">${esc(mod)}</p></div></div>`})()}
+    ${ex.livre?`<p class="sec-t" style="text-align:left">Desafio livre (opcional)</p><div class="card" style="text-align:left"><p style="margin:0 0 8px;font-weight:700">${esc(ex.livre)}</p>
+      <p class="small" style="margin:0 0 8px">Escreva do seu jeito, em espanhol. Aqui não tem correção automática: o texto vai para o caderno para você reler depois.</p>
+      <textarea id="es-livre" lang="es" rows="4" maxlength="1000" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">${esc(ES.livre||'')}</textarea>${KEYS()}
+      <button class="btn ${ES.livreOk?'ghost':'pk'} wide" style="margin-top:10px" data-act="esLivre">${ES.livreOk?'Guardado ✓ · guardar de novo':'Guardar no caderno'}</button></div>`:''}
+    <p class="small">Tudo fica no Meu caderno, com a data de hoje. Só você vê, neste aparelho.</p>
     <div class="stack"><button class="btn pk wide" data-act="esCaderno">Abrir Meu caderno</button><button class="btn ghost wide" data-act="esSair">Voltar</button></div></div></div>`}
   const f=ex.frases[ES.i],r=ES.r;
-  let h=`<span class="step">${esc(ex.titulo)} · frase ${ES.i+1} de ${n}</span><p class="small" style="margin:0 0 6px">Escreva em espanhol:</p><p class="big espt">${escPt(f,ES.dados)}</p>`;
+  let h=`<span class="step">${esc(ex.titulo)} · frase ${ES.i+1} de ${n}</span>${ES.i===0&&!r?`<p class="small" style="margin:0 0 10px">${esc(ex.tema)}</p>`:''}<p class="small" style="margin:0 0 6px">Escreva em espanhol:</p><p class="big espt">${escPt(f,ES.dados)}</p>`;
   if(!r)h+=`<input id="resp" lang="es" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe en español">${KEYS()}
     <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="esNaoSei">Não sei</button><button class="btn pk" data-act="esCorrigir">Corrigir</button></div>`;
   else{const cls=r.ok?(r.acentos.length?'mid':'ok'):'no';
-    h+=`<div class="fb ${cls}" style="text-align:left"><b>${r.ok?(r.aceito?'Valeu! Contamos como certa.':r.acentos.length?'Certa, mas confira os acentos. +3 XP':'¡Perfecto! +3 XP'):r.txt?'Vamos ver o que mudar:':'Sem problema, veja a resposta:'}</b>
+    h+=`<div class="fb ${cls}" style="text-align:left"><b>${r.ok?(r.aceito?'Valeu! Contamos como certa.':r.acentos.length?'Certa, mas confira os detalhes.':'¡Perfecto!'):r.txt?'Vamos ver o que mudar:':'Sem problema, veja a resposta:'}</b>
       ${r.txt?`<p class="dtf" lang="es">${escMarcada(r)}</p>`:''}
       ${r.acentos.length?`<ul class="esnotas ac">${r.acentos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
       ${!r.ok&&r.notas.length&&r.txt?`<ul class="esnotas">${r.notas.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
@@ -1527,29 +1562,31 @@ function vEscrita(){const ex=ESCRITA[ES.id],n=ex.frases.length,x=ESC_TRI.find(t=
 function escResponder(txt){const ex=ESCRITA[ES.id],r=escCorrigir(txt,ex.frases[ES.i],ES.dados);ES.r=r;ES.res[ES.i]=r}
 /* aba Escrita (dentro de Estudar) */
 function vEscritaLista(){const ab=new Set(escAbertas().map(x=>x.id)),dd=escDoDia(),hj=escHoje(),cad=escP().cad;
-  let h=`<p class="small" style="margin:6px 0 14px">Um treino curto de escrita para cada etapa da trilha. Você escreve frases sobre você mesma e recebe a correção frase por frase.</p>
+  let h=`<p class="small" style="margin:6px 0 14px">Treinos curtos de escrita ligados às etapas da trilha. Você escreve frases sobre você mesma, recebe a correção frase por frase e, no fim, pode fazer um desafio livre.</p>
   ${cardEscrita(true)}
   <button class="item" data-act="esCaderno" style="margin-top:12px"><span class="sw" style="--c:#b388ff"></span><span class="tx"><b>Meu caderno</b><span class="small">${cad.length} ${cad.length===1?'texto escrito':'textos escritos'} · privado, só neste aparelho</span></span><span class="chev">›</span></button>`;
   for(const [n,nome] of TRI){const xs=ESC_TRI.filter(x=>x.n===n);
     h+=`<p class="sec-t">${n} · ${esc(nome)}</p><div class="stack">${xs.map(x=>{const e=ESCRITA[x.id],fs=escFeitas(x.id),best=fs.length?Math.max(...fs.map(f=>f.ok)):null,a=ab.has(x.id);
-      return `<button class="item${a?'':' esbloq'}" ${a?`data-act="esAbrir" data-v="${x.id}"`:'data-act="esBloq"'}><span class="badge s">${a?(fs.length?'✓':'✍'):'🔒'}</span><span class="tx"><span class="small">${esc(passo(x.s).nome)}</span><b>${esc(e.titulo)}</b><span class="small">${a?(fs.length?`${fs.length} ${fs.length===1?'vez':'vezes'} · melhor: ${best} de ${e.frases.length}`:'ainda não escrita'):'Libera quando você chegar nesta etapa da trilha'}</span></span><span class="chev">›</span></button>`}).join('')}</div>`}
+      return `<button class="item${a?'':' esbloq'}" ${a?`data-act="esAbrir" data-v="${x.id}"`:'data-act="esBloq"'}><span class="badge s">${a?(fs.length?'✓':'✍'):'🔒'}</span><span class="tx"><span class="small">${esc(passo(x.s).nome)}</span><b>${esc(e.titulo)}</b>${e.tituloEs?`<span class="small" lang="es">${esc(e.tituloEs)}</span>`:''}<span class="small">${a?(fs.length?`${fs.length} ${fs.length===1?'vez':'vezes'} · melhor: ${best} de ${e.frases.length}`:'ainda não escrita'):'Libera quando você chegar nesta etapa da trilha'}</span></span><span class="chev">›</span></button>`}).join('')}</div>`}
   return h}
 function cardEscrita(lista){const dd=escDoDia(),hj=escHoje(),e=ESCRITA[dd.id];
   if(hj)return `<div class="card esdia feito"><span class="small">Escrita do dia · feita ✓</span><b>${esc(hj.titulo)}</b><span class="small">${hj.ok} de ${hj.n} frases certas. Amanhã tem mais!</span>${lista?'':`<button class="btn ghost wide" style="margin-top:10px" data-act="esCaderno">Ver no Meu caderno</button>`}</div>`;
-  return `<button class="card esdia" data-act="esAbrir" data-v="${dd.id}" data-dia="1"><span class="small">Escrita do dia · ${dd.n} · uns 5 minutos</span><b>${esc(e.titulo)}</b><span class="small">${esc(e.tema)}</span><span class="btn pk" style="margin-top:10px">Escrever agora</span></button>`}
+  return `<button class="card esdia" data-act="esAbrir" data-v="${dd.id}" data-dia="1"><span class="small">Escrita do dia · ${dd.n} · uns 5 minutos · 10 XP</span><b>${esc(e.titulo)}</b><span class="small">${esc(e.tema)}</span><span class="btn pk" style="margin-top:10px">Escrever agora</span></button>`}
 /* Meu caderno: relê o que escreveu e vê a evolução */
 function vCaderno(){const cad=escP().cad.slice().reverse(),tot=cad.reduce((a,e)=>a+e.n,0),ok=cad.reduce((a,e)=>a+e.ok,0);
   if(CAD!=null&&cad.find(e=>e.ts===CAD)){const e=cad.find(x=>x.ts===CAD);
     return bar('Meu caderno','esCadLista')+`<div class="scr"><span class="step">${esc(e.nivel)} · ${dataBR(e.d)}</span><h2 style="margin:4px 0 2px">${esc(e.titulo)}</h2><p class="small" style="margin:0 0 12px">${e.ok} de ${e.n} frases certas</p>
+    ${(()=>{const t=escPar(e.frases.map(f=>f.txt));return t?`<div class="card estexto espar" style="margin-bottom:12px"><div class="espl">${say(t)}<p lang="es">${esc(t)}</p></div></div>`:''})()}
     <div class="stack">${e.frases.map(f=>`<div class="card"><p class="small" style="margin:0 0 6px">${esc(f.pt)}</p><p class="dtf" lang="es" style="margin:0">${f.txt?escMarcada({txt:f.txt,marca:f.marca}):'<span class="dt-falta">(não respondida)</span>'}</p>
-      ${f.ok?'':`<p class="small" style="margin:6px 0 0">Modelo: <span lang="es">${esc(f.modelo)}</span></p>`}</div>`).join('')}</div></div>`}
+      ${f.ok?'':`<p class="small" style="margin:6px 0 0">Modelo: <span lang="es">${esc(f.modelo)}</span></p>`}</div>`).join('')}
+      ${e.livre?`<div class="card"><p class="small" style="margin:0 0 6px">Desafio livre: ${esc(e.livre.p)}</p><div class="espl">${say(e.livre.txt)}<p lang="es" style="margin:0;font-weight:700;white-space:pre-wrap">${esc(e.livre.txt)}</p></div></div>`:''}</div></div>`}
   /* evolução: média de acertos por semana, nas últimas 6 semanas com texto */
   const sem={};escP().cad.forEach(e=>{const d=new Date(e.d+'T12:00:00');d.setDate(d.getDate()-d.getDay());const k=fmt(d);(sem[k]=sem[k]||[0,0]);sem[k][0]+=e.ok;sem[k][1]+=e.n});
   const ws=Object.entries(sem).sort().slice(-6);
   return bar('Meu caderno','esVoltar')+`<div class="scr"><p class="small" style="margin:0 0 12px">🔒 Seu caderno é privado: fica só neste aparelho, neste perfil, e não vai para a nuvem nem para o ranking.</p>
   <div class="stats"><div class="stat"><b>${cad.length}</b><span>textos escritos</span></div><div class="stat"><b>${tot}</b><span>frases escritas</span></div><div class="stat"><b>${tot?Math.round(ok/tot*100)+'%':'—'}</b><span>frases certas</span></div><div class="stat"><b>${new Set(cad.map(e=>e.step)).size}/${ESC_TRI.length}</b><span>exercícios feitos</span></div></div>
   ${ws.length?`<p class="sec-t">Sua evolução (frases certas por semana)</p><div class="week">${ws.map(([k,[a,n]])=>`<div><small>${Math.round(a/n*100)}%</small><i style="height:${Math.max(4,a/n*100)}%"></i><small>${k.slice(8,10)}/${k.slice(5,7)}</small></div>`).join('')}</div>`:''}
-  <p class="sec-t">Seus textos</p>${cad.length?`<div class="stack">${cad.map(e=>`<button class="li" data-act="esCadAbrir" data-v="${e.ts}" style="text-align:left"><span>${esc(e.titulo)}<br><span class="small">${esc(e.nivel)} · ${dataBR(e.d)}${e.dia?' · escrita do dia':''}</span></span><span class="num">${e.ok}/${e.n}</span></button>`).join('')}</div>`:'<div class="empty">Nada escrito ainda. Comece pela Escrita do dia.</div>'}</div>`}
+  <p class="sec-t">Seus textos</p>${cad.length?`<div class="stack">${cad.map(e=>`<button class="li" data-act="esCadAbrir" data-v="${e.ts}" style="text-align:left"><span>${esc(e.titulo)}<br><span class="small">${esc(e.nivel)} · ${dataBR(e.d)}${e.dia?' · escrita do dia':''}${e.livre?' · com desafio livre':''}</span></span><span class="num">${e.ok}/${e.n}</span></button>`).join('')}</div>`:'<div class="empty">Nada escrito ainda. Comece pela Escrita do dia.</div>'}</div>`}
 
 /* ================= NIVELAMENTO ================= */
 /* regras no começo de nivelamento.js */
@@ -1921,7 +1958,7 @@ function act(a,d,el){
   case 'voltar':L=null;up=true;break;
   case 'ouvir':case 'ouvirl':{const p=lp||(q&&q.p);if(p)falar(p.es,a==='ouvirl');return}
   case 'dizer':falar(SAY[+d.n],false,NO?novVoz():DG?dgVoz():view==='america'?paisAtual().voz:'');return;
-  case 'ac':{const i=$('resp');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.c+i.value.slice(en);i.focus();i.setSelectionRange(s+d.c.length,s+d.c.length);return}
+  case 'ac':{const i=$('resp')||$('es-livre');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.c+i.value.slice(en);i.focus();i.setSelectionRange(s+d.c.length,s+d.c.length);return}
   case 'verificar':{const v=$('resp')?$('resp').value.trim():'';if(!v){toast('Escreva sua resposta primeiro.');return}
     const s=nota(v,respostas(lp,cur.dir)),ok=s>=.85,prev=st(lp.k)?{...st(lp.k)}:null;
     L.res={v,s,ok,prev};avaliar(lp.k,ok);if(ok)creditar();if(cur.dir===2||ok)falar(lp.es);break}
@@ -1991,6 +2028,9 @@ function act(a,d,el){
   case 'esNaoSei':if(!ES||ES.r)return;escResponder('');break;
   case 'esAceitar':if(!ES||!ES.r)return;ES.r.ok=true;ES.r.aceito=true;break;
   case 'esProx':if(!ES||!ES.r)return;ES.i++;ES.r=null;if(ES.i>=ESCRITA[ES.id].frases.length)escFim();up=true;focar=true;break;
+  case 'esLivre':{if(!ES||ES.fase!=='fim')return;const v=$('es-livre')?$('es-livre').value.trim().slice(0,1000):'';ES.livre=v;
+    if(!v){toast('Escreva alguma coisa primeiro. O desafio é opcional.');return}
+    const e=escP().cad.find(x=>x.ts===ES.ts);if(e){e.livre={p:ESCRITA[ES.id].livre,txt:v};localSave()}ES.livreOk=true;toast('Guardado no Meu caderno.');break}
   case 'esSair':ES=null;up=true;break;
   case 'esCaderno':ES=null;CAD=null;view='caderno';up=true;break;
   case 'esVoltar':CAD=null;view='estudar';estSec='esc';up=true;break;
@@ -2014,7 +2054,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='peNome'){e.preventDefault();act('peSalvar',{});return}
   if(e.target.id==='famCod'){e.preventDefault();act('famEntrar',{});return}
   if(e.target.id==='resp'){e.preventDefault();act(ES?'esCorrigir':DT?'dtverificar':G?'gverificar':'verificar',{})}
-  else if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){if(ES&&ES.r){e.preventDefault();act('esProx',{})}else if(DT&&DT.res&&!DT.fim){e.preventDefault();act('dtproxima',{})}else if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
+  else if(!['BUTTON','INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){if(ES&&ES.r){e.preventDefault();act('esProx',{})}else if(DT&&DT.res&&!DT.fim){e.preventDefault();act('dtproxima',{})}else if(L&&L.res){e.preventDefault();act('proxima',{})}else if(G&&G.res){e.preventDefault();act('gproxima',{})}}});
 render();
 
 }
