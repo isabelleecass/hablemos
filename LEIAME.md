@@ -9,6 +9,21 @@ App de espanhol (PWA) publicado em https://isabelleecass.github.io/hablemos/
 
 Sem configurar o Firebase, o app funciona normalmente, salvando só no aparelho.
 
+### Onde fica cada coisa
+
+Barra inferior: **Início · Estudar · Ranking · América Latina · Leituras**.
+
+- **Início:** "¡Hola, nome!" com o avatar (abre *Meu perfil*), o cartão **Hoje** (anel da meta,
+  dias seguidos e um botão **Continuar**, que leva a: revisões pendentes → próxima etapa da
+  trilha → escrita do dia) e até 3 **Missões do dia**, que ficam verdes quando feitas.
+- **Estudar:** seletor **Trilha | Treinos**. A trilha abre no nível atual (A1, A2 e B1 no
+  topo). Tocar numa etapa abre o conteúdo dela (frases, gramática, vocabulário ou leitura) e as
+  escritas daquela etapa. Treinos: quiz, ditado, fala, diálogos e revisão.
+- **Ranking:** aba própria.
+- **Leituras:** Novela, Artigos e Indicações.
+- **Meu perfil** (toque no avatar): evolução completa, Meu caderno de escrita, conquistas,
+  configurações (lembrete e voz) e trocar de perfil.
+
 ### Sem internet
 
 Depois de aberto uma vez com internet, o app funciona **totalmente offline**: lições,
@@ -27,7 +42,8 @@ Frases, palavras, exemplos, leituras, gramática e a Argentina (na aba América 
 áudio gravado com a voz **Daniela** (espanhol da Argentina), gerada com o [Piper](https://github.com/rhasspy/piper),
 um programa de voz gratuito e de código aberto. Os arquivos ficam em `audio/`, um por texto,
 e são baixados aos poucos para tocar sem internet. O botão "Devagar" toca o mesmo arquivo
-mais lento. Se algum texto não tiver áudio, o app usa a voz do celular.
+mais lento. Se algum texto não tiver áudio, o app usa a voz do celular. Em *Meu perfil → Voz*
+dá para usar sempre a voz do celular e deixar a fala mais devagar.
 
 **Mudou ou acrescentou um texto?** Gere os áudios que faltam (os que já existem são mantidos):
 
@@ -273,7 +289,7 @@ Nesse caso, desligue o workflow do GitHub para não mandar aviso em dobro.
 
 ### Como o lembrete funciona
 
-Cada perfil escolhe o horário em **Início → Lembrete diário**. A cada 15 minutos o
+Cada perfil escolhe o horário em **Meu perfil → Lembrete diário** (toque no avatar). A cada 15 minutos o
 GitHub confere quem chegou no horário e **ainda não estudou hoje**, e manda:
 *"¡Hola, Ana! Você ainda não estudou hoje e tem 4 revisões pendentes. ¡Vamos!"*.
 No máximo um aviso por dia, até 1 hora depois do horário escolhido.

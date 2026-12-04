@@ -71,6 +71,18 @@ h3{font:500 18px/1.25 Rubik,sans-serif;margin:0}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bnav button[aria-current=page]{color:var(--pink)}
 /* home */
+.hoje{background:linear-gradient(135deg,#4a1f84,#2c1550);border-radius:26px;padding:22px 20px 18px;display:grid;gap:18px}
+.hoje-top{display:flex;gap:18px;align-items:center}.hoje-top svg{flex:none}.hoje-top b{font:700 28px/1.1 Rubik,sans-serif;display:block;margin:2px 0}
+.hoje .cont{margin:-8px 0 0;text-align:center}
+.msn{display:flex;gap:14px;align-items:center;width:100%;border:0;background:var(--card);border-radius:18px;padding:16px;text-align:left;color:inherit;font:inherit}
+.msn .tx{flex:1;display:grid;gap:2px}.msn .ck{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.28);display:grid;place-items:center;flex:none;font-weight:800;font-size:15px}
+.msn.ok{background:rgba(52,208,140,.12)}.msn.ok .ck{background:var(--ok);border-color:var(--ok);color:#06281a}.msn.ok b{color:#9ef0c8}
+.nivs{display:flex;gap:8px;margin:14px 0 20px}.nivs button{flex:1;min-height:42px;border-radius:14px;border:2px solid var(--line);background:none;font:700 16px Rubik,sans-serif;color:inherit}.nivs button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#2a0b22}
+.node.prox{box-shadow:0 0 0 2px var(--pink)}
+.seg2 button{flex:1}
+.perfil-h{display:flex;gap:16px;align-items:center}.perfil-h>div{display:grid;gap:3px}.perfil-h b{font:700 24px Rubik,sans-serif}
+.lnk{background:none;border:0;padding:4px 0;color:var(--soft);font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.cqs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cq{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:4px;opacity:.5}.cq.ok{opacity:1;background:linear-gradient(135deg,#4a1f84,#2c1550)}.cqi{font:700 26px Rubik,sans-serif}
 .hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#4a1f84,#2c1550);border-radius:24px;padding:18px}
 .hero svg{flex:none}
 .hero b{font:700 30px/1 Rubik,sans-serif;display:block}
@@ -719,6 +731,7 @@ S.perfis.forEach((p,i)=>{
   if(!p.srs){p.srs={};for(const[k,v] of Object.entries(p.sab||{}))if(v>0)p.srs[k]={b:Math.min(6,v),due:hoje(),t:1}}
   delete p.sab});
 if(!S.lang)S.lang='ambos';
+if(!S.voz)S.voz='gravada';if(!S.vel)S.vel='normal';
 if(!Array.isArray(S.meus))S.meus=S.perfis.filter(p=>p.xp>0||Object.keys(p.srs||{}).length).map(p=>p.id);
 if(!S.perfis.some(p=>p.id===S.atualId))S.atualId=S.meus[0]||null;
 delete S.atual;
@@ -726,7 +739,7 @@ const meu=id=>S.meus.includes(id);
 const P=()=>S.perfis.find(p=>p.id===S.atualId);
 const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 localSave();
-let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,NO=null,ES=null,CAD=null,AA=null,arSec='dados',SAY=[],toastT=0;
+let chosen=false,edit=false,PE=null,pickMode='lista',rkSec='semana',view='inicio',estSec='trilha',trNiv=null,ET=null,leSec='novela',TD=null,L=null,Q=null,G=null,F=null,DT=null,NV=null,DG=null,NO=null,ES=null,CAD=null,AA=null,arSec='dados',SAY=[],toastT=0;
 
 /* ================= NUVEM (Firebase Firestore) =================
    Cada perfil fica em localStorage (funciona sem internet) e em
@@ -883,10 +896,10 @@ PLAYER.addEventListener('error',()=>{const x=tocando;tocando=null;if(x)falarCelu
 PLAYER.addEventListener('ended',()=>{tocando=null});
 function falar(t,lento,reg){
   const k=chaveAudio(t);
-  if(AUD&&AUD.has(k)&&(!reg||/^es[-_]AR$/i.test(reg))){
+  if(S.voz!=='celular'&&AUD&&AUD.has(k)&&(!reg||/^es[-_]AR$/i.test(reg))){
     try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
     tocando=[t,lento,reg];PLAYER.pause();PLAYER.src='audio/'+k+'.mp3';
-    PLAYER.preservesPitch=PLAYER.webkitPreservesPitch=true;PLAYER.defaultPlaybackRate=PLAYER.playbackRate=lento?.7:1;
+    PLAYER.preservesPitch=PLAYER.webkitPreservesPitch=true;PLAYER.defaultPlaybackRate=PLAYER.playbackRate=lento?.7:S.vel==='devagar'?.85:1;
     const pr=PLAYER.play();
     if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='AbortError')return;const x=tocando;tocando=null;if(x)falarCelular(...x)});
     return}
@@ -906,7 +919,7 @@ function falarCelular(t,lento,reg){
   try{const s=window.speechSynthesis;if(!s){toast('Este navegador não tem leitura em voz alta.');return}
   s.cancel();const u=new SpeechSynthesisUtterance(t);
   const re=c=>new RegExp('^'+c.replace('-','[-_]')+'$','i'),v=(reg&&VOZES.find(x=>re(reg).test(x.lang)))||VOZES.find(x=>/^es[-_]419$/i.test(x.lang))||VOZES.find(x=>/^es[-_]ES$/i.test(x.lang))||VOZES.find(x=>/^es/i.test(x.lang));
-  u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=lento?.55:.9;s.speak(u);
+  u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=lento?.55:S.vel==='devagar'?.72:.9;s.speak(u);
   if(!v&&VOZES.length)toast('Não achei voz em espanhol no aparelho. Instale uma nas configurações de idioma.')}
   catch(e){toast('Não foi possível tocar o áudio aqui.')}}
 const ganhar=x=>{const p=P();p.xp+=x;const h=hoje();p.dias[h]=(p.dias[h]||0)+x;save()};
@@ -996,66 +1009,68 @@ function inicioSemana(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)
 const xpSemana=p=>{const i0=inicioSemana();return Object.entries(p.dias||{}).reduce((a,[d,x])=>d>=i0?a+x:a,0)};
 const RK={semana:['Semana',xpSemana,' XP'],total:['Total',p=>p.xp||0,' XP'],seq:['Sequência',p=>seq(p),' dias'],itens:['Aprendidos',p=>ALL.filter(x=>p.srs&&p.srs[x.k]&&p.srs[x.k].b>=1).length,' itens']};
 function lista(k){const f=RK[k][1];return S.perfis.map(p=>({p,v:f(p)})).sort((a,b)=>b.v-a.v||String(a.p.nome).localeCompare(b.p.nome))}
-function cardRanking(){
-  const l=lista('semana'),pos=l.findIndex(x=>x.p.id===S.atualId)+1;
-  if(l.length<2)return `<button class="item rk-card" data-act="tab" data-v="ranking"><span class="tx"><span class="small">Competição</span><b>Ranking da semana</b><span class="small">Quando mais pessoas criarem perfis, a disputa aparece aqui.</span></span><span class="chev">›</span></button>`;
-  return `<button class="item rk-card" data-act="tab" data-v="ranking"><span class="tx"><span class="small">Competição da semana${online()?'':' · sem internet'}</span><b>Você está em ${pos}º lugar</b><span class="rk-mini">${l.slice(0,3).map((x,i)=>`<span>${avatar(x.p,28)}<span class="small">${i+1}º ${esc(x.p.nome)} · ${x.v}</span></span>`).join('')}</span></span><span class="chev">›</span></button>`}
 function vRanking(){
   const l=lista(rkSec),[tit,,un]=RK[rkSec];
-  return bar('Ranking','tabInicio')+`<div class="scr">${avisoNet('Sem internet: este é o ranking da última vez que o app se conectou. Ele atualiza quando a conexão voltar.')}<p class="small" style="margin:0">A semana vai de segunda a domingo. Quem estudar mais sobe no ranking.</p>
+  return bar('Ranking')+`<div class="scr">${avisoNet('Sem internet: este é o ranking da última vez que o app se conectou. Ele atualiza quando a conexão voltar.')}<p class="small" style="margin:0">A semana vai de segunda a domingo. Quem estudar mais sobe no ranking.</p>
   <div class="seg">${Object.entries(RK).map(([k,[t]])=>`<button data-act="rk" data-v="${k}" aria-pressed="${rkSec===k}">${t}</button>`).join('')}</div>
   ${l.length>=3?`<div class="podio">${[1,0,2].map(i=>{const x=l[i];return `<div class="pd p${i+1}">${avatar(x.p,i?56:72)}<b>${esc(x.p.nome)}</b><span class="small">${x.v}${un}</span><span class="bloco">${i+1}º</span></div>`}).join('')}</div>`:''}
   <div class="stack" style="margin-top:14px">${l.map((x,i)=>`<div class="rk-row ${x.p.id===S.atualId?'eu':''}"><span class="pos">${i+1}º</span>${avatar(x.p,40)}<span class="tx"><b>${esc(x.p.nome)}</b>${x.p.id===S.atualId?'<span class="small">você</span>':''}</span><span class="num"><b>${x.v}</b><span class="small">${un}</span></span></div>`).join('')}</div>
   ${l.length<2?'<div class="empty" style="margin-top:14px">Por enquanto só tem você aqui. Compartilhe o app com sua irmã ou amigas: quando elas criarem um perfil, aparecem neste ranking.</div>':''}</div>`}
 
-const IC={inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',frases:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',estudar:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',america:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',leituras:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>'};
-const NAV=[['inicio','Início'],['frases','Frases'],['estudar','Estudar'],['america','América Latina'],['leituras','Leituras']];
-const bnav=()=>`<nav class="bnav" aria-label="Seções">${NAV.map(([k,t])=>`<button data-act="tab" data-v="${k}" ${view===k||((view==='evolucao'||view==='ranking')&&k==='inicio')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('')}</nav>`;
-const bar=(t,back)=>`<div class="bar">${back?`<button class="back" data-act="${back}" aria-label="Voltar">←</button>`:''}<h1 style="flex:1">${esc(t)}</h1><button class="av" data-act="sair" aria-label="Trocar perfil">${avatar(P(),44)}</button></div>`;
+const IC={ranking:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',frases:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',estudar:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',america:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',leituras:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>'};
+const NAV=[['inicio','Início'],['estudar','Estudar'],['ranking','Ranking'],['america','América Latina'],['leituras','Leituras']];
+const NAVDE={dialogos:'estudar',perfil:'inicio',evolucao:'inicio',caderno:'inicio',conquistas:'inicio'};
+const bnav=()=>`<nav class="bnav" aria-label="Seções">${NAV.map(([k,t])=>`<button data-act="tab" data-v="${k}" ${(NAVDE[view]||view)===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('')}</nav>`;
+const bar=(t,back)=>`<div class="bar">${back?`<button class="back" data-act="${back}" aria-label="Voltar">←</button>`:''}<h1 style="flex:1">${esc(t)}</h1>${view==='perfil'?'':`<button class="av" data-act="perfil" aria-label="Meu perfil">${avatar(P(),44)}</button>`}</div>`;
 
+/* a próxima ação do botão Continuar: revisões, próxima etapa da trilha, escrita do dia */
+function continuar(){const due=pendentes().length;
+  if(due)return{act:'data-act="revisar"',t:due+(due===1?' revisão pendente':' revisões pendentes')};
+  const px=proxPasso();if(px)return{act:px.act,t:'Próxima etapa: '+px.nome};
+  const dd=escDoDia();if(!escHoje()&&dd)return{act:`data-act="esAbrir" data-v="${dd.id}" data-dia="1"`,t:'Escrita do dia: '+ESCRITA[dd.id].titulo};
+  return{act:'data-act="quiz" data-t="mix"',t:'Tudo em dia! Que tal um quiz rápido?'}}
+/* missões do dia: no máximo 3, verdes quando feitas */
+function missoes(p){const x=p.dias[hoje()]||0,due=pendentes().length,m=[];
+  if(due||Object.keys(p.srs).some(k=>ALL.some(a=>a.k===k)))m.push(due?{t:'Revisar '+due+(due===1?' item':' itens'),sub:'Revisar na hora certa fixa na memória',act:'data-act="revisar"'}:{ok:true,t:'Revisões em dia'});
+  else{const px=proxPasso();m.push(x>0?{ok:true,t:'Estudar hoje'}:{t:'Estudar a primeira etapa',sub:px?px.nome:'',act:px?px.act:''})}
+  const hj=escHoje(),dd=escDoDia();
+  m.push(hj?{ok:true,t:'Escrita do dia',sub:hj.titulo}:{t:'Escrita do dia',sub:ESCRITA[dd.id].titulo,act:`data-act="esAbrir" data-v="${dd.id}" data-dia="1"`});
+  const lidoHoje=NOV.find(c=>p.lidos[NK(c.num)]===hoje()),{c,lib}=novAtual(p);
+  if(lidoHoje)m.push({ok:true,t:'Novela: capítulo '+lidoHoje.num});
+  else if(c&&novAberto(p,c.num,lib))m.push({t:'Novela: capítulo '+c.num,sub:c.titulo[0],act:`data-act="novAbrir" data-v="${c.num}"`});
+  else m.push(x>=META?{ok:true,t:'Meta de '+META+' XP'}:{t:'Chegar a '+META+' XP hoje',sub:x+' de '+META+' XP'});
+  return m.slice(0,3)}
 function vInicio(){
-  const p=P(),x=p.dias[hoje()]||0,pc=Math.min(1,x/META),sq=seq(p),C=2*Math.PI*40,due=pendentes().length;
-  const nf=ALL.filter(a=>!a.v&&sabe(a.k)).length,nv=ALL.filter(a=>a.v&&!a.nov&&sabe(a.k)).length,tf=ALL.filter(a=>!a.v).length,tv=ALL.filter(a=>a.v&&!a.nov).length;
-  const px=proxPasso(),nv0=nivelAtual();
-  const dia=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5),art=ART[dia%ART.length];
+  const p=P(),x=p.dias[hoje()]||0,pc=Math.min(1,x/META),sq=seq(p),C=2*Math.PI*40,c=continuar();
   return bar('¡Hola, '+p.nome+'!')+`<div class="scr">
-  <div class="hero"><svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ff5fa8" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" fill="#fff" font-family="Rubik,sans-serif" font-weight="700" font-size="20">${Math.round(pc*100)}%</text></svg>
-  <div><span class="small">Meta de hoje</span><b>${x} / ${META} XP</b><span class="small">${sq?sq+(sq===1?' dia seguido':' dias seguidos'):'Comece sua sequência hoje'}</span></div></div>
-  <div class="rev ${due?'':'zero'}"><div><b>${due?due+(due===1?' item para revisar':' itens para revisar'):'Nada para revisar hoje'}</b><span class="small">${due?'Revisar na hora certa é o que fixa na memória.':'As frases voltam aqui no dia certo de revisar.'}</span></div>${due?'<button class="btn pk" data-act="revisar">Revisar</button>':''}</div>
-  <p class="sec-t">Continuar na trilha · nível ${nv0}</p>
-  ${px?`<button class="item" ${px.act}><span class="badge s">${px.nivel}</span><span class="tx"><span class="small">${px.tipo}</span><b>${esc(px.nome)}</b><span class="small">${esc(px.info)}</span></span><span class="chev">›</span></button>`:'<div class="empty">Trilha completa. ¡Felicidades!</div>'}
-  <p class="sec-t">Escrita do dia</p>
-  ${cardEscrita()}
-  ${cardNovela(p)}
-  ${cardRanking()}
-  <p class="sec-t">Atalhos</p>
-  <div class="qa"><button data-act="falar" data-t="mix"><i>${MIC.replace('width="34" height="34"','width="20" height="20"')}</i><b>Treino de fala<br><span class="small">${SR?'fale e confira':'ouvir e repetir'}</span></b></button>
-  <button data-act="tab" data-v="estudar" data-s="esc"><i>✍</i><b>Escrita<br><span class="small">${escHoje()?'feita hoje ✓':'uns 5 minutos'}</span></b></button>
-  <button data-act="ditado" data-t="mix"><i>${DITICO}</i><b>Ditado<br><span class="small">ouça e escreva</span></b></button>
-  <button data-act="tab" data-v="dialogos"><i>${DLGICO}</i><b>Diálogos<br><span class="small">${DIALOGOS.filter(d=>melhorDg(p,d.id)!=null).length} de ${DIALOGOS.length} conversas</span></b></button>
-  <button data-act="tab" data-v="novela"><i>${NOVICO}</i><b>Novela<br><span class="small">${novLidos(p).length} de ${NOV.length} capítulos</span></b></button>
-  <button data-act="quiz" data-t="mix"><i>Q</i><b>Quiz rápido<br><span class="small">8 perguntas</span></b></button>
-  <button data-act="ler" data-v="${art.id}"><i>L</i><b>Leitura do dia<br><span class="small">${esc(art.es)}</span></b></button>
-  <button data-act="tab" data-v="estudar" data-s="trilha"><i>A1</i><b>Trilha por nível<br><span class="small">você está no ${nv0}</span></b></button>
-  <button data-act="tab" data-v="estudar" data-s="voc"><i>Aa</i><b>Vocabulário avançado<br><span class="small">${nv} de ${tv}</span></b></button>
-  <button data-act="tab" data-v="evolucao"><i>%</i><b>Minha evolução<br><span class="small">${p.xp} XP</span></b></button></div>
-  <p class="sec-t">Seu progresso</p>
-  <div class="stack"><div class="li"><span>Frases</span><span class="num small">${nf}/${tf}</span><div class="meter"><i style="width:${nf/tf*100}%"></i></div></div>
-  <div class="li"><span>Palavras</span><span class="num small">${nv}/${tv}</span><div class="meter"><i style="width:${nv/tv*100}%"></i></div></div>
-  <div class="li"><span>Gramática</span><span class="num small">${gramN(p)}/${GR.length} lições</span><div class="meter"><i style="width:${gramN(p)/GR.length*100}%"></i></div></div></div>
-  ${cardLembrete(p)}</div>`}
+  <div class="hoje"><div class="hoje-top"><svg width="92" height="92" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ff5fa8" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" fill="#fff" font-family="Rubik,sans-serif" font-weight="700" font-size="21">${Math.round(pc*100)}%</text></svg>
+  <div><span class="small">Hoje</span><b>${x} / ${META} XP</b><span class="small">${sq?sq+(sq===1?' dia seguido':' dias seguidos'):'Comece sua sequência hoje'}</span></div></div>
+  <button class="btn pk wide" ${c.act}>Continuar</button><p class="small cont">${esc(c.t)}</p></div>
+  <p class="sec-t">Missões do dia</p>
+  <div class="stack">${missoes(p).map(m=>{const b=m.act&&!m.ok;return `<${b?'button':'div'} class="msn${m.ok?' ok':''}" ${b?m.act:''}><span class="ck" aria-label="${m.ok?'feita':'a fazer'}">${m.ok?'✓':''}</span><span class="tx"><b>${esc(m.t)}</b>${m.sub?`<span class="small">${esc(m.sub)}</span>`:''}</span>${b?'<span class="chev">›</span>':''}</${b?'button':'div'}>`}).join('')}</div></div>`}
 
 function itemTema(t,v){const ps=byT(t.id),n=ps.filter(a=>sabe(a.k)).length,d=ps.filter(a=>{const s=st(a.k);return s&&s.due<=hoje()}).length;
   return `<button class="item" data-act="abrir" data-v="${v}" data-t="${t.id}"><span class="sw" style="--c:${t.c}"></span><span class="tx"><b>${esc(t.nome)}</b>${t.sub?`<span class="small">${esc(t.sub)}</span>`:''}<span class="meter"><i style="width:${n/ps.length*100}%"></i></span><span class="small">${n} de ${ps.length}${d?` · <span style="color:var(--soft)">${d} para revisar</span>`:''}</span></span><span class="chev">›</span></button>`}
-const vFrases=()=>bar('Frases')+`<div class="scr"><p class="small" style="margin:0 0 14px">Frases do dia a dia para escrever, ouvir e praticar.</p><div class="stack">${T.map(t=>itemTema(t,'frases')).join('')}</div></div>`;
-
 function vEstudar(){
-  const p=P();
-  const seg=`<div class="seg" style="margin-top:0">${[['trilha','Trilha'],['esc','Escrita'],['gram','Gramática'],['voc','Vocabulário']].map(([k,t])=>`<button data-act="est" data-v="${k}" aria-pressed="${estSec===k}">${t}</button>`).join('')}</div>`;
-  const body=estSec==='trilha'?vTrilha():estSec==='esc'?vEscritaLista():estSec==='gram'?`<p class="small" style="margin:6px 0 14px">Lições curtas com explicação e 10 exercícios. Do básico (A1) ao intermediário (B1).</p><div class="stack">${GR.map(g=>{const b=p.gram[g.id];
-    return `<button class="item" data-act="gram" data-v="${g.id}"><span class="sw" style="--c:${g.c}"></span><span class="tx"><span><span class="tag">${g.nivel}</span>${b!=null?`<span class="small">melhor: ${b}%</span>`:''}</span><b>${esc(g.nome)}</b>${b!=null?`<span class="meter"><i style="width:${b}%"></i></span>`:''}</span><span class="chev">›</span></button>`}).join('')}</div>`
-    :`<p class="small" style="margin:6px 0 14px">Vocabulário avançado: conectores, expressões e falsos amigos.</p><div class="stack">${V.map(t=>itemTema(t,'estudar')).join('')}</div>`;
-  return bar('Estudar')+`<div class="scr">${seg}${body}</div>`}
+  const seg=`<div class="seg seg2" style="margin-top:4px">${[['trilha','Trilha'],['treinos','Treinos']].map(([k,t])=>`<button data-act="est" data-v="${k}" aria-pressed="${(estSec==='treinos')===(k==='treinos')}">${t}</button>`).join('')}</div>`;
+  return bar('Estudar')+`<div class="scr">${seg}${estSec==='treinos'?vTreinos():vTrilha()}</div>`}
+function vTreinos(){const p=P(),due=pendentes().length,dl=DIALOGOS.filter(d=>melhorDg(p,d.id)!=null).length;
+  const it=(act,ic,t,sub)=>`<button class="item" ${act}><span class="badge s">${ic}</span><span class="tx"><b>${t}</b><span class="small">${sub}</span></span><span class="chev">›</span></button>`;
+  return `<p class="small" style="margin:10px 0 18px">Treinos com o que você já aprendeu, misturando os temas.</p><div class="stack">
+  ${it('data-act="quiz" data-t="mix"','Q','Quiz rápido','8 perguntas')}
+  ${it('data-act="ditado" data-t="mix"',DITICO,'Ditado','Ouça e escreva')}
+  ${it('data-act="falar" data-t="mix"',MIC.replace('width="34" height="34"','width="20" height="20"'),'Treino de fala',SR?'Fale e confira':'Ouvir e repetir')}
+  ${it('data-act="tab" data-v="dialogos"',DLGICO,'Diálogos',`${dl} de ${DIALOGOS.length} conversas`)}
+  ${it('data-act="revisar"','↻','Revisão',due?`${due} para revisar hoje`:'Nada para revisar hoje')}</div>`}
+/* uma etapa da trilha: o conteúdo dela e a escrita */
+function vEtapa(){const r=TRI.flatMap(([n,,ps])=>ps.map(s=>({s,n}))).find(x=>x.s[1]===ET);
+  const x=passo(r.s),t=r.s[0],ab=new Set(escAbertas().map(e=>e.id)),es=ESC_TRI.filter(e=>e.et===ET);
+  const desc={f:'Estude as frases e treine com quiz, fala e ditado.',v:'Estude as palavras e treine com quiz, fala e ditado.',g:'Explicação curta e 10 exercícios.',a:'Texto com áudio, tradução e perguntas.'}[t];
+  return bar(x.nome,'etVoltar')+`<div class="scr"><span class="step">${r.n} · ${TIPO[t]}</span>
+  <p class="small" style="margin:0 0 20px">${x.ok?(x.teste?'✓ Concluída pelo teste de nivelamento':'✓ Etapa concluída'):'Etapa em andamento'} · ${esc(x.info)}</p>
+  <div class="stack"><button class="item" ${x.act}><span class="badge s">${{f:'Fr',v:'Aa',g:'G',a:'L'}[t]}</span><span class="tx"><b>${TIPO[t]}</b><span class="small">${desc}</span></span><span class="chev">›</span></button>
+  ${es.map(e=>{const ex=ESCRITA[e.id],fs=escFeitas(e.id),a=ab.has(e.id);
+    return `<button class="item${a?'':' esbloq'}" ${a?`data-act="esAbrir" data-v="${e.id}"`:'data-act="esBloq"'}><span class="badge s">${a?(fs.length?'✓':'✍'):'🔒'}</span><span class="tx"><b>Escrita: ${esc(ex.titulo)}</b><span class="small">${a?(fs.length?`${fs.length} ${fs.length===1?'vez':'vezes'} · melhor: ${Math.max(...fs.map(f=>f.ok))} de ${ex.frases.length}`:esc(ex.tema)):'Libera quando você chegar nesta etapa'}</span></span><span class="chev">›</span></button>`}).join('')}</div></div>`}
 
 function vTema(){
   const t=TH.find(x=>x.id===TD),ps=byT(TD),n=ps.filter(a=>sabe(a.k)).length;
@@ -1170,11 +1185,11 @@ function passo0([t,id]){const p=P();
   return{nome:a.es,ok:c!=null,info:c!=null?c+' de 3 perguntas certas':'ainda não lida',act:`data-act="ler" data-v="${id}"`}}
 function nivelAtual(){for(const [n,,ps] of TRI)if(ps.some(s=>!passo(s).ok))return n;return 'B1+'}
 function proxPasso(){for(const [n,,ps] of TRI)for(const s of ps){const x=passo(s);if(!x.ok)return{...x,tipo:TIPO[s[0]],nivel:n}}return null}
-function vTrilha(){const cur=nivelAtual();
-  return `<p class="small" style="margin:6px 0 14px">Siga de cima para baixo. Uma etapa fica pronta com 12 de 15 frases ou palavras aprendidas, 70% na gramática ou as perguntas da leitura respondidas.${pulados(P()).length?' As etapas "Concluída pelo teste" foram puladas pelo teste de nivelamento e continuam abertas para estudar.':''}</p>`+
-  TRI.map(([n,nome,ps])=>{const xs=ps.map(passo),d=xs.filter(x=>x.ok).length;
-    return `<div class="lvl ${n===cur?'cur':''}"><div class="lh"><span class="badge">${n}</span><div><b>${nome}</b><span class="small">${d} de ${xs.length} etapas${d===xs.length?' · concluído':n===cur?' · você está aqui':''}</span></div></div>
-    <div class="path">${xs.map((x,i)=>`<button class="node ${x.ok?'done':''}${x.teste?' teste':''}" ${x.act}><span class="dot">${x.ok?'✓':i+1}</span><span class="tx"><span class="small">${TIPO[ps[i][0]]}${x.teste?' <span class="tag tt">Concluída pelo teste</span>':''}</span><b>${esc(x.nome)}</b><span class="small">${esc(x.info)}</span></span><span class="chev">›</span></button>`).join('')}</div></div>`}).join('')}
+function vTrilha(){const cur=nivelAtual(),nv=trNiv||(TRI.some(x=>x[0]===cur)?cur:'B1'),[n,nome,ps]=TRI.find(x=>x[0]===nv),xs=ps.map(passo),d=xs.filter(x=>x.ok).length,px=xs.findIndex(x=>!x.ok);
+  return `<div class="nivs">${TRI.map(([k])=>`<button data-act="trNiv" data-v="${k}" aria-pressed="${k===nv}">${k}</button>`).join('')}</div>
+  <div class="lh"><span class="badge">${n}</span><div><b>${nome}</b><span class="small">${d} de ${xs.length} etapas${d===xs.length?' · concluído':n===cur?' · você está aqui':''}</span></div></div>
+  <div class="path">${xs.map((x,i)=>`<button class="node ${x.ok?'done':''}${x.teste?' teste':''}${n===cur&&i===px?' prox':''}" data-act="etapa" data-v="${ps[i][1]}"><span class="dot">${x.ok?'✓':i+1}</span><span class="tx"><span class="small">${TIPO[ps[i][0]]}</span><b>${esc(x.nome)}</b></span><span class="chev">›</span></button>`).join('')}</div>
+  <p class="small" style="margin:22px 0 0">Uma etapa fica pronta com 12 de 15 frases ou palavras aprendidas, 70% na gramática ou as perguntas da leitura respondidas.${pulados(P()).length?' Etapas puladas pelo teste de nivelamento aparecem em azul e continuam abertas.':''}</p>`}
 
 /* ================= FALA ================= */
 /* reconhecimento de voz do navegador (Web Speech API); sem ele, modo ouvir e repetir */
@@ -1258,7 +1273,7 @@ const dgAv=(d,sz=40)=>`<svg class="dgav" width="${sz}" height="${sz}" viewBox="0
 function dgCard(d){const p=P(),b=melhorDg(p,d.id),pa=paisDe(d);
   return `<button class="dgc" data-act="dgAbrir" data-v="${d.id}">${dgCena(d)}<span class="in"><span><span class="tag">${d.nivel}</span><span class="tag">${ILU_AL.bandeira(pa.id)} ${esc(pa.nome)}</span></span><b lang="es">${esc(d.titulo)}</b><span class="small">${esc(d.tituloPt)} · com ${esc(d.personagem.nome)}, ${esc(d.personagem.papel)}</span>
   <span class="small">${b!=null?estrelasTxt(estrelas(b))+` melhor nota: ${b} de ${dgMax(d)}`:'ainda não feito'}</span></span></button>`}
-const vDialogos=()=>bar('Diálogos','tabInicio')+`<div class="scr"><p class="small" style="margin:0 0 14px">Conversas em situações reais. Escolha a resposta mais natural: o que um nativo diria vale 3 pontos.</p><div class="stack">${DIALOGOS.map(dgCard).join('')}</div></div>`;
+const vDialogos=()=>bar('Diálogos','estTreinos')+`<div class="scr"><p class="small" style="margin:0 0 14px">Conversas em situações reais. Escolha a resposta mais natural: o que um nativo diria vale 3 pontos.</p><div class="stack">${DIALOGOS.map(dgCard).join('')}</div></div>`;
 function dgAbrir(id){const d=DIALOGOS.find(x=>x.id===id);if(!d)return;
   NO=null;DG={id,fase:'intro',i:0,log:[],ops:d.passos.map(ps=>shuf(ps.ops.map((o,k)=>k))),res:null,pts:0,tr:{}};L=null;Q=null;G=null;F=null;DT=null;NV=null}
 const dgD=()=>DIALOGOS.find(x=>x.id===DG.id);
@@ -1363,7 +1378,7 @@ function vNovela(){const p=P(),lib=novLib(p),lid=novLidos(p).length;
   for(const t of TEMPS){const cs=NOV.filter(c=>c.temporada===t.n),aberta=cs.some(c=>novAberto(p,c.num,lib)),lt=cs.filter(c=>novFim(p,c.num)).length,prim=cs[0],ant=novC(prim.num-1);
     h+=`<section class="nltemp"><div class="nlth${aberta?'':' bloq'}">${t.n>1?novIlu(t.capa):''}<div class="in"><span class="step">${t.nome}${aberta?'':' · bloqueada'}</span><b>${esc(t.sub)}</b><span class="small">Capítulos ${prim.num} a ${cs[cs.length-1].num} · ${lt} de ${cs.length} lidos</span>${!aberta&&ant?`<span class="small nllock">🔒 Libera quando você terminar o capítulo ${ant.num}</span>`:''}</div></div>
     <div class="stack">${cs.map(c=>novItem(p,c,lib)).join('')}</div></section>`}
-  return bar('Novela','tabInicio')+`<div class="scr">${h}</div>`}
+  return h}
 function novAbrir(n){const c=novC(n);if(!c||!novAberto(P(),c.num))return false;novIniciar();
   NO={n:c.num,tr:{},ops:c.perguntas.map(q=>shuf(q[1].map((o,k)=>k))),r:c.perguntas.map(()=>null),fim:false};L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;return true}
 function novConcluir(){const c=novC(NO.n),p=P(),ac=NO.r.filter(x=>x===0).length,primeira=!novFim(p,c.num);
@@ -1560,18 +1575,6 @@ function vEscrita(){const ex=ESCRITA[ES.id],n=ex.frases.length,x=ESC_TRI.find(t=
       <div class="stack" style="margin-top:14px">${!r.ok&&r.txt?'<button class="btn ghost wide" data-act="esAceitar">Minha resposta também vale</button>':''}<button class="btn pk wide" data-act="esProx">${ES.i+1<n?'Próxima frase':'Ver meu texto'}</button></div>`}
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
 function escResponder(txt){const ex=ESCRITA[ES.id],r=escCorrigir(txt,ex.frases[ES.i],ES.dados);ES.r=r;ES.res[ES.i]=r}
-/* aba Escrita (dentro de Estudar) */
-function vEscritaLista(){const ab=new Set(escAbertas().map(x=>x.id)),dd=escDoDia(),hj=escHoje(),cad=escP().cad;
-  let h=`<p class="small" style="margin:6px 0 14px">Treinos curtos de escrita ligados às etapas da trilha. Você escreve frases sobre você mesma, recebe a correção frase por frase e, no fim, pode fazer um desafio livre.</p>
-  ${cardEscrita(true)}
-  <button class="item" data-act="esCaderno" style="margin-top:12px"><span class="sw" style="--c:#b388ff"></span><span class="tx"><b>Meu caderno</b><span class="small">${cad.length} ${cad.length===1?'texto escrito':'textos escritos'} · privado, só neste aparelho</span></span><span class="chev">›</span></button>`;
-  for(const [n,nome] of TRI){const xs=ESC_TRI.filter(x=>x.n===n);
-    h+=`<p class="sec-t">${n} · ${esc(nome)}</p><div class="stack">${xs.map(x=>{const e=ESCRITA[x.id],fs=escFeitas(x.id),best=fs.length?Math.max(...fs.map(f=>f.ok)):null,a=ab.has(x.id);
-      return `<button class="item${a?'':' esbloq'}" ${a?`data-act="esAbrir" data-v="${x.id}"`:'data-act="esBloq"'}><span class="badge s">${a?(fs.length?'✓':'✍'):'🔒'}</span><span class="tx"><span class="small">${esc(passo(x.s).nome)}</span><b>${esc(e.titulo)}</b>${e.tituloEs?`<span class="small" lang="es">${esc(e.tituloEs)}</span>`:''}<span class="small">${a?(fs.length?`${fs.length} ${fs.length===1?'vez':'vezes'} · melhor: ${best} de ${e.frases.length}`:'ainda não escrita'):'Libera quando você chegar nesta etapa da trilha'}</span></span><span class="chev">›</span></button>`}).join('')}</div>`}
-  return h}
-function cardEscrita(lista){const dd=escDoDia(),hj=escHoje(),e=ESCRITA[dd.id];
-  if(hj)return `<div class="card esdia feito"><span class="small">Escrita do dia · feita ✓</span><b>${esc(hj.titulo)}</b><span class="small">${hj.ok} de ${hj.n} frases certas. Amanhã tem mais!</span>${lista?'':`<button class="btn ghost wide" style="margin-top:10px" data-act="esCaderno">Ver no Meu caderno</button>`}</div>`;
-  return `<button class="card esdia" data-act="esAbrir" data-v="${dd.id}" data-dia="1"><span class="small">Escrita do dia · ${dd.n} · uns 5 minutos · 10 XP</span><b>${esc(e.titulo)}</b><span class="small">${esc(e.tema)}</span><span class="btn pk" style="margin-top:10px">Escrever agora</span></button>`}
 /* Meu caderno: relê o que escreveu e vê a evolução */
 function vCaderno(){const cad=escP().cad.slice().reverse(),tot=cad.reduce((a,e)=>a+e.n,0),ok=cad.reduce((a,e)=>a+e.ok,0);
   if(CAD!=null&&cad.find(e=>e.ts===CAD)){const e=cad.find(x=>x.ts===CAD);
@@ -1583,7 +1586,7 @@ function vCaderno(){const cad=escP().cad.slice().reverse(),tot=cad.reduce((a,e)=
   /* evolução: média de acertos por semana, nas últimas 6 semanas com texto */
   const sem={};escP().cad.forEach(e=>{const d=new Date(e.d+'T12:00:00');d.setDate(d.getDate()-d.getDay());const k=fmt(d);(sem[k]=sem[k]||[0,0]);sem[k][0]+=e.ok;sem[k][1]+=e.n});
   const ws=Object.entries(sem).sort().slice(-6);
-  return bar('Meu caderno','esVoltar')+`<div class="scr"><p class="small" style="margin:0 0 12px">🔒 Seu caderno é privado: fica só neste aparelho, neste perfil, e não vai para a nuvem nem para o ranking.</p>
+  return bar('Meu caderno','perfil')+`<div class="scr"><p class="small" style="margin:0 0 12px">🔒 Seu caderno é privado: fica só neste aparelho, neste perfil, e não vai para a nuvem nem para o ranking.</p>
   <div class="stats"><div class="stat"><b>${cad.length}</b><span>textos escritos</span></div><div class="stat"><b>${tot}</b><span>frases escritas</span></div><div class="stat"><b>${tot?Math.round(ok/tot*100)+'%':'—'}</b><span>frases certas</span></div><div class="stat"><b>${new Set(cad.map(e=>e.step)).size}/${ESC_TRI.length}</b><span>exercícios feitos</span></div></div>
   ${ws.length?`<p class="sec-t">Sua evolução (frases certas por semana)</p><div class="week">${ws.map(([k,[a,n]])=>`<div><small>${Math.round(a/n*100)}%</small><i style="height:${Math.max(4,a/n*100)}%"></i><small>${k.slice(8,10)}/${k.slice(5,7)}</small></div>`).join('')}</div>`:''}
   <p class="sec-t">Seus textos</p>${cad.length?`<div class="stack">${cad.map(e=>`<button class="li" data-act="esCadAbrir" data-v="${e.ts}" style="text-align:left"><span>${esc(e.titulo)}<br><span class="small">${esc(e.nivel)} · ${dataBR(e.d)}${e.dia?' · escrita do dia':''}${e.livre?' · com desafio livre':''}</span></span><span class="num">${e.ok}/${e.n}</span></button>`).join('')}</div>`:'<div class="empty">Nada escrito ainda. Comece pela Escrita do dia.</div>'}</div>`}
@@ -1685,11 +1688,11 @@ function vDitado(){const n=DT.items.length;
 /* ================= LEITURAS ================= */
 let AQ={};
 function vLeituras(){
-  const p=P();
-  return bar('Leituras')+`<div class="scr"><p class="small" style="margin:0 0 14px">Textos curtos em espanhol com áudio, tradução e perguntas.</p>
-  <div class="stack">${ART.map(a=>`<button class="art" data-act="ler" data-v="${a.id}"><span class="band" style="--c:${a.c}"></span><span class="in"><span><span class="tag">${a.nivel}</span><span class="tag">${a.min} min</span>${p.comp[a.id]!=null?`<span class="ok-dot">✓ ${p.comp[a.id]}/3</span>`:''}</span><b lang="es" style="font:700 18px/1.25 Rubik,sans-serif">${esc(a.es)}</b><span class="small">${esc(a.pt)}</span></span></button>`).join('')}</div>
-  <p class="sec-t" style="margin-top:30px;font-size:18px">Para ouvir, ler e assistir</p><p class="small" style="margin-top:-4px">Dica: assista com legenda em espanhol, não em português.</p>
-  ${REC.map(([t,c,i,its])=>`<p class="sec-t">${t}</p><div class="stack">${its.map(([n,m,d])=>`<div class="rec"><span class="ic" style="--c:${c}">${i}</span><div><b>${esc(n)}</b><div class="small">${esc(m)}</div><div style="margin-top:4px">${esc(d)}</div><a href="https://www.google.com/search?q=${encodeURIComponent(n)}" target="_blank" rel="noopener">Procurar ↗</a></div></div>`).join('')}</div>`).join('')}</div>`}
+  const p=P(),seg=`<div class="seg" style="margin-top:4px">${[['novela','Novela'],['artigos','Artigos'],['indic','Indicações']].map(([k,t])=>`<button data-act="leSec" data-v="${k}" aria-pressed="${leSec===k}">${t}</button>`).join('')}</div>`;
+  const body=leSec==='novela'?vNovela():leSec==='artigos'?`<p class="small" style="margin:10px 0 16px">Textos curtos em espanhol com áudio, tradução e perguntas.</p>
+  <div class="stack">${ART.map(a=>`<button class="art" data-act="ler" data-v="${a.id}"><span class="band" style="--c:${a.c}"></span><span class="in"><span><span class="tag">${a.nivel}</span><span class="tag">${a.min} min</span>${p.comp[a.id]!=null?`<span class="ok-dot">✓ ${p.comp[a.id]}/3</span>`:''}</span><b lang="es" style="font:700 18px/1.25 Rubik,sans-serif">${esc(a.es)}</b><span class="small">${esc(a.pt)}</span></span></button>`).join('')}</div>`:`<p class="small" style="margin:10px 0 0">Para ouvir, ler e assistir.</p><p class="small" style="margin-top:4px">Dica: assista com legenda em espanhol, não em português.</p>
+  ${REC.map(([t,c,i,its])=>`<p class="sec-t">${t}</p><div class="stack">${its.map(([n,m,d])=>`<div class="rec"><span class="ic" style="--c:${c}">${i}</span><div><b>${esc(n)}</b><div class="small">${esc(m)}</div><div style="margin-top:4px">${esc(d)}</div><a href="https://www.google.com/search?q=${encodeURIComponent(n)}" target="_blank" rel="noopener">Procurar ↗</a></div></div>`).join('')}</div>`).join('')}`;
+  return bar('Leituras')+`<div class="scr">${seg}${body}</div>`}
 function vArtigo(){
   const a=ART.find(x=>x.id===AA),p=P(),qs=AQS[a.id]||[],feito=p.comp[a.id];
   const ans=AQ[a.id]||(AQ[a.id]={r:{},ord:qs.map(q=>shuf(q[1].map((o,i)=>i))),salvo:false});
@@ -1770,7 +1773,7 @@ function vEvolucao(){
   const mx=Math.max(META,...dias.map(d=>d.x)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
   const lt=arr=>`<div class="stack">${arr.map(t=>{const ps=byT(t.id),a=ps.filter(x=>sabe(x.k)).length,m=ps.filter(x=>box(x.k)>=4).length;
     return `<div class="li"><span>${esc(t.nome)}</span><span class="small num">${a}/${ps.length}${m?' · '+m+' dominadas':''}</span><div class="meter"><i style="width:${a/ps.length*100}%"></i></div></div>`}).join('')}</div>`;
-  return bar('Evolução','tabInicio')+`<div class="scr"><p class="selo" data-selo style="text-align:left;margin:0 0 14px"></p>
+  return bar('Minha evolução','perfil')+`<div class="scr"><p class="selo" data-selo style="text-align:left;margin:0 0 14px"></p>
   <div class="stats"><div class="stat"><b>${p.xp}</b><span>XP no total</span></div><div class="stat"><b>${sq} ${sq===1?'dia':'dias'}</b><span>seguidos</span></div>
   <div class="stat"><b>${nf}/${f.length}</b><span>frases aprendidas</span></div><div class="stat"><b>${nv}/${v.length}</b><span>palavras aprendidas</span></div>
   <div class="stat"><b>${gramN(p)}/${GR.length}</b><span>lições de gramática</span></div><div class="stat"><b>${tot?Math.round(ac/tot*100)+'%':'—'}</b><span>acertos nos quizzes</span></div><div class="stat"><b>${ART.filter(a=>p.comp[a.id]!=null).length}/${ART.length}</b><span>leituras concluídas</span></div><div class="stat"><b>${nivelAtual()}</b><span>nível na trilha</span></div></div>
@@ -1782,11 +1785,43 @@ function vEvolucao(){
   <p class="small" style="margin:10px 0 0">${due?`${due} para revisar hoje.`:'Nada para revisar hoje.'} Cada acerto empurra a próxima revisão para mais longe: 1, 3, 7, 16, 35 e 90 dias.</p></div>
   <p class="sec-t">Últimos 7 dias (XP)</p>
   <div class="week">${dias.map((d,i)=>`<div class="${i===6?'hj':''}"><small>${d.x||''}</small><i style="height:${Math.max(2,d.x/mx*100)}%"></i><small>${i===6?'hoje':sem[d.d.getDay()]}</small></div>`).join('')}</div>
-  ${cardRanking()}
   <p class="sec-t">Gramática</p><div class="stack">${GR.map(g=>{const b=p.gram[g.id];return `<div class="li"><span>${esc(g.nome)}</span><span class="small num">${b!=null?b+'%':'—'}</span><div class="meter"><i style="width:${b||0}%"></i></div></div>`}).join('')}</div>
   <p class="sec-t">Frases por tema</p>${lt(T)}<p class="sec-t">Vocabulário</p>${lt(V)}
   <p class="sec-t">Últimas atividades</p>${p.ses.length?`<div class="stack">${p.ses.slice(-6).reverse().map(s=>`<div class="li"><span>${esc(s.t)}<br><span class="small">${esc(s.d.split('-').reverse().join('/'))}</span></span><span class="num">${s.ok}/${s.n}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma atividade ainda.</div>'}
   <p class="small" style="margin-top:16px">Aprendida: acertada pelo menos uma vez e ainda lembrada. Dominada: acertada em quatro revisões seguidas.</p></div>`}
+
+/* ================= MEU PERFIL ================= */
+function maxSeq(p){const ds=Object.keys(p.dias||{}).filter(d=>p.dias[d]>0).sort();let b=0,c=0,ant=null;
+  for(const d of ds){c=ant&&somaDias(ant,1)===d?c+1:1;b=Math.max(b,c);ant=d}return b}
+function conquistas(p){const apr=ALL.filter(a=>!a.nov&&sabe(a.k)).length,ms=maxSeq(p),cad=escP(p.id).cad.length,
+    dl=DIALOGOS.filter(d=>melhorDg(p,d.id)!=null).length,niv=n=>TRI.find(x=>x[0]===n)[2].every(s=>passo(s).ok);
+  return [['🌱','Primeiro passo','Concluir uma etapa da trilha',TRI.some(x=>x[2].some(s=>passo(s).ok))],
+  ['🔥','3 dias seguidos','Estudar 3 dias seguidos',ms>=3],['🔥','Uma semana','Estudar 7 dias seguidos',ms>=7],['🏆','Um mês','Estudar 30 dias seguidos',ms>=30],
+  ['⭐','100 XP','Juntar 100 XP',p.xp>=100],['⭐','1.000 XP','Juntar 1.000 XP',p.xp>=1000],['💎','5.000 XP','Juntar 5.000 XP',p.xp>=5000],
+  ['💬','50 aprendidas','Aprender 50 frases ou palavras',apr>=50],['📚','200 aprendidas','Aprender 200 frases ou palavras',apr>=200],
+  ['A1','Nível A1','Concluir todas as etapas do A1',niv('A1')],['A2','Nível A2','Concluir todas as etapas do A2',niv('A2')],['B1','Nível B1','Concluir todas as etapas do B1',niv('B1')],
+  ['✍','Caderno cheio','Escrever 10 textos no caderno',cad>=10],['📖','Leituras em dia','Ler todos os artigos',ART.every(a=>p.comp[a.id]!=null)],
+  ['🗣','Bom papo','Concluir 5 diálogos',dl>=5],['🌹','Temporada 1','Ler a primeira temporada da novela',NOV.filter(c=>c.temporada===1).every(c=>novFim(p,c.num))],
+  ['🗝','El secreto de Rosa','Ler a novela inteira',novLidos(p).length>=NOV.length]].map(([i,t,d,ok])=>({i,t,d,ok}))}
+function vConquistas(){const cq=conquistas(P()),n=cq.filter(c=>c.ok).length;
+  return bar('Conquistas','perfil')+`<div class="scr"><p class="small" style="margin:0 0 18px">${n} de ${cq.length} conquistas.</p>
+  <div class="cqs">${cq.map(c=>`<div class="cq${c.ok?' ok':''}"><span class="cqi" aria-hidden="true">${c.ok?c.i:'🔒'}</span><b>${esc(c.t)}</b><span class="small">${esc(c.d)}</span></div>`).join('')}</div></div>`}
+function vPerfil(){const p=P(),cq=conquistas(p),n=cq.filter(c=>c.ok).length,cad=escP().cad.length,sq=seq(p);
+  const it=(act,ic,t,sub)=>`<button class="item" ${act}><span class="badge s">${ic}</span><span class="tx"><b>${t}</b><span class="small">${sub}</span></span><span class="chev">›</span></button>`;
+  const seg=(a,v,ops)=>`<div class="seg" style="margin:8px 0 0">${ops.map(([k,t])=>`<button data-act="${a}" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`;
+  return bar('Meu perfil','tabInicio')+`<div class="scr">
+  <div class="perfil-h">${avatar(p,84)}<div><b>${esc(p.nome)}</b><span class="small">Nível ${nivelAtual()} · ${p.xp} XP${sq?' · '+sq+(sq===1?' dia seguido':' dias seguidos'):''}</span><button class="lnk" data-act="peEditar">Editar nome e personagem</button></div></div>
+  <div class="stack" style="margin-top:24px">${it('data-act="tab" data-v="evolucao"','%','Minha evolução','Tudo o que você já aprendeu')}
+  ${it('data-act="esCaderno"','✍','Meu caderno de escrita',`${cad} ${cad===1?'texto':'textos'} · privado, só neste aparelho`)}
+  ${it('data-act="tab" data-v="conquistas"','🏅','Conquistas',`${n} de ${cq.length}`)}</div>
+  <p class="sec-t" style="margin-top:30px;font-size:18px">Configurações</p>
+  ${cardLembrete(p)}
+  <p class="sec-t">Voz</p><div class="card">${seg('cfgVoz',S.voz,[['gravada','Voz gravada'],['celular','Voz do celular']])}
+  <p class="small" style="margin:10px 0 0">${S.voz==='celular'?'Usa a voz em espanhol instalada no aparelho, também sem internet.':'Usa a voz gravada (Daniela) quando existe. Nos outros países da América Latina, e quando não há gravação, toca a voz do celular.'}</p>
+  ${seg('cfgVel',S.vel,[['normal','Velocidade normal'],['devagar','Mais devagar']])}
+  <button class="btn ghost wide" style="margin-top:12px" data-act="vozTeste">▶ Ouvir um exemplo</button></div>
+  <button class="btn ghost wide" style="margin-top:30px" data-act="sair">Trocar de perfil</button>
+  <p class="selo" data-selo style="margin-top:14px"></p></div>`}
 
 /* ================= LEMBRETES (notificação push via Firebase) ================= */
 const LEM_CFG=FB_OK&&!!(FBC.messagingSenderId&&FBC.vapidKey);
@@ -1893,6 +1928,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function render(focar){
   SAY=[];const r=$('root');
   if(!chosen||!P()){chosen=false;r.innerHTML=OFFBAR+(PE?vEditor():vPick());selo();return}
+  if(PE){r.innerHTML=OFFBAR+vEditor();selo();return}
   let h,full=false;
   if(L){h=vLicao();full=true}
   else if(Q){h=vQuiz();full=true}
@@ -1904,14 +1940,14 @@ function render(focar){
   else if(DT){h=vDitado();full=true}
   else if(G){h=vGramatica();full=G.fase==='ex'}
   else if(view==='inicio')h=vInicio();
-  else if(view==='frases')h=TD?vTema():vFrases();
-  else if(view==='estudar')h=TD?vTema():vEstudar();
+  else if(view==='estudar')h=AA?vArtigo():TD?vTema():ET?vEtapa():vEstudar();
   else if(view==='america')h=vAmerica();
   else if(view==='dialogos')h=vDialogos();
-  else if(view==='novela')h=vNovela();
   else if(view==='caderno')h=vCaderno();
   else if(view==='leituras')h=AA?vArtigo():vLeituras();
   else if(view==='ranking')h=vRanking();
+  else if(view==='perfil')h=vPerfil();
+  else if(view==='conquistas')h=vConquistas();
   else h=vEvolucao();
   r.innerHTML=`<div class="app${full?' full':''}">${OFFBAR}${h}</div>${full?'':bnav()}`;selo();
   if(focar&&$('resp'))$('resp').focus()}
@@ -1943,15 +1979,27 @@ function act(a,d,el){
     if(d.nv){S.atualId=p.id;chosen=true;pickMode='lista';view='inicio';localSave();nvIniciar()}up=true;break}
   case 'peApagar':PE.apagar=true;break;
   case 'peApagarNao':PE.apagar=false;break;
-  case 'peApagarSim':{const id=PE.id;lemApagarPerfil(id);if(S.esc)delete S.esc[id];S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
+  case 'peApagarSim':{const id=PE.id;if(id===S.atualId)chosen=false;lemApagarPerfil(id);if(S.esc)delete S.esc[id];S.perfis=S.perfis.filter(x=>x.id!==id);S.meus=S.meus.filter(x=>x!==id);if(S.atualId===id)S.atualId=S.meus[0]||null;
     if(S.fam){S.apagados.push(id);agenda(id)}localSave();PE=null;pickMode='lista';toast('Perfil apagado.');break}
   case 'adotar':if(!meu(d.v))S.meus.push(d.v);localSave();pickMode='lista';break;
   case 'sair':pararMic();chosen=false;PE=null;pickMode='lista';F=null;DT=null;NV=null;DG=null;NO=null;ES=null;CAD=null;L=null;Q=null;G=null;up=true;break;
   case 'rk':rkSec=d.v;break;
-  case 'tab':view=d.v;TD=null;AA=null;G=null;F=null;DT=null;NO=null;ES=null;CAD=null;if(d.v==='novela')novIniciar();if(d.s)estSec=d.s;up=true;break;
+  case 'tab':{let v=d.v;if(v==='frases')v='estudar';if(v==='novela'){v='leituras';leSec='novela'}
+    if(v==='estudar'){estSec=d.s||'trilha';trNiv=null}
+    view=v;TD=null;AA=null;ET=null;G=null;F=null;DT=null;NO=null;ES=null;CAD=null;if(v==='leituras'&&leSec==='novela')novIniciar();up=true;break}
   case 'tabInicio':view='inicio';up=true;break;
-  case 'est':estSec=d.v;TD=null;break;
-  case 'abrir':view=d.v;TD=d.t;AA=null;G=null;F=null;DT=null;NO=null;up=true;break;
+  case 'perfil':view='perfil';CAD=null;TD=null;AA=null;up=true;break;
+  case 'peEditar':{const p=P();PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};up=true;break}
+  case 'cfgVoz':S.voz=d.v==='celular'?'celular':'gravada';localSave();break;
+  case 'cfgVel':S.vel=d.v==='devagar'?'devagar':'normal';localSave();break;
+  case 'vozTeste':falar('Hola, ¿qué tal?');return;
+  case 'est':estSec=d.v;TD=null;ET=null;break;
+  case 'trNiv':trNiv=d.v;break;
+  case 'etapa':ET=d.v;TD=null;AA=null;up=true;break;
+  case 'etVoltar':ET=null;up=true;break;
+  case 'estTreinos':view='estudar';estSec='treinos';ET=null;TD=null;up=true;break;
+  case 'leSec':leSec=d.v;if(d.v==='novela')novIniciar();break;
+  case 'abrir':view='estudar';TD=d.t;ET=d.t;AA=null;G=null;F=null;DT=null;NO=null;up=true;break;
   case 'fechaTema':TD=null;up=true;break;
   case 'estudarT':DT=null;licao(d.t);up=true;focar=true;break;
   case 'revisar':DT=null;if(!revisao())return;up=true;focar=true;break;
@@ -1984,7 +2032,7 @@ function act(a,d,el){
   case 'lang':{S.lang=d.v;localSave();const y=window.scrollY;render();window.scrollTo({top:y});return}
   case 'arsec':arSec=d.v;break;
   case 'pais':if(S.pais!==d.v){S.pais=d.v;localSave();arSec='dados'}render();{const e=document.querySelector('.pais[aria-selected="true"]');if(e)e.scrollIntoView({block:'nearest',inline:'center'})}window.scrollTo({top:0});return;
-  case 'ler':view='leituras';AA=d.v;G=null;F=null;DT=null;NO=null;up=true;break;
+  case 'ler':if(view!=='estudar')view='leituras';AA=d.v;G=null;F=null;DT=null;NO=null;up=true;break;
   case 'fechaArt':AA=null;up=true;break;
   case 'aq':{const s=AQ[AA];if(!s||s.r[+d.v]!=null)return;s.r[+d.v]=+d.j;break}
   case 'lido':{const s=AQ[AA],p=P(),qs=AQS[AA]||[],ac=qs.filter((q,i)=>s.r[i]===0).length,xp=p.comp[AA]!=null?5:15+ac*5;
@@ -2020,7 +2068,7 @@ function act(a,d,el){
   case 'novResp':if(!NO||NO.fim||NO.r[+d.q]!=null)return;NO.r[+d.q]=+d.v;{const y=window.scrollY;render();window.scrollTo({top:y})}return;
   case 'novConcluir':if(!NO||NO.fim||NO.r.some(x=>x==null))return;novConcluir();up=true;break;
   case 'novSair':NO=null;up=true;break;
-  case 'novLista':NO=null;view='novela';AA=null;TD=null;up=true;break;
+  case 'novLista':NO=null;view='leituras';leSec='novela';AA=null;TD=null;up=true;break;
   case 'esAbrir':pararMic();escIniciar(d.v,d.dia);up=true;focar=true;break;
   case 'esBloq':toast('Esta escrita libera quando você chegar nesta etapa da trilha.');return;
   case 'esComecar':if(!ES||!escDadosOk()){render();return}ES.fase='escrever';up=true;focar=true;break;
@@ -2033,14 +2081,13 @@ function act(a,d,el){
     const e=escP().cad.find(x=>x.ts===ES.ts);if(e){e.livre={p:ESCRITA[ES.id].livre,txt:v};localSave()}ES.livreOk=true;toast('Guardado no Meu caderno.');break}
   case 'esSair':ES=null;up=true;break;
   case 'esCaderno':ES=null;CAD=null;view='caderno';up=true;break;
-  case 'esVoltar':CAD=null;view='estudar';estSec='esc';up=true;break;
   case 'esCadLista':CAD=null;up=true;break;
   case 'esCadAbrir':CAD=+d.v;up=true;break;
   case 'nvComecar':pararMic();nvIniciar();up=true;break;
   case 'nvResp':if(!NV||NV.res||NV.fim)return;nvResponder(+d.v);break;
   case 'nvProx':if(!NV||!NV.res)return;if(NV.parou||NV.i+1>=NIVELAMENTO.length)nvFim();else{NV.i++;NV.res=null}up=true;break;
   case 'nvSair':NV=null;view='inicio';up=true;break;
-  case 'nvTrilha':NV=null;view='estudar';estSec='trilha';TD=null;up=true;break;
+  case 'nvTrilha':NV=null;view='estudar';estSec='trilha';trNiv=null;ET=null;TD=null;up=true;break;
   case 'lemAtivar':lemAtivar();return;
   case 'lemDesativar':lemDesativar();return;
   default:return}
