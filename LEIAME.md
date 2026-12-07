@@ -32,6 +32,14 @@ continua dali, com o aviso "Continuando da frase 6 de 15" e um botão "Recomeça
 abrem normalmente. A revisão do dia só continua no mesmo dia. Esse ponto fica guardado por perfil
 neste aparelho (não vai para a nuvem, para não precisar mudar as regras do Firestore).
 
+### Voz do celular
+Textos sem voz gravada usam a voz do aparelho. O app usa só vozes em espanhol (nunca português)
+e escolhe a melhor: nomes com Premium, Enhanced, Melhorada, Natural ou Google primeiro, depois a do
+país do texto. Novela, leituras, diálogos e América Latina são lidos frase por frase, com uma pausa
+curta, na velocidade 0,85. Em Meu perfil > Configurações dá para fixar a voz (com botão Testar) e
+escolher a velocidade: devagar, normal ou rápido. Se o aparelho não tiver voz em espanhol, aparece
+o passo a passo para instalar no iPhone e no Android.
+
 ### Sons
 Todos os exercícios tocam um som curto e alegre no acerto, um som grave e suave no erro e um
 som especial ao terminar a lição ou atividade. Os sons são gerados na hora (Web Audio), sem
