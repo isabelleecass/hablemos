@@ -32,6 +32,12 @@ continua dali, com o aviso "Continuando da frase 6 de 15" e um botão "Recomeça
 abrem normalmente. A revisão do dia só continua no mesmo dia. Esse ponto fica guardado por perfil
 neste aparelho (não vai para a nuvem, para não precisar mudar as regras do Firestore).
 
+### Sons
+Todos os exercícios tocam um som curto e alegre no acerto, um som grave e suave no erro e um
+som especial ao terminar a lição ou atividade. Os sons são gerados na hora (Web Audio), sem
+arquivos. No Android o celular vibra de leve no erro (o iPhone não permite vibrar pelo navegador).
+Liga e desliga em Meu perfil > Configurações > Sons; o iPhone no modo silencioso também não toca.
+
 ### Sem internet
 
 Depois de aberto uma vez com internet, o app funciona **totalmente offline**: lições,

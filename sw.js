@@ -1,4 +1,4 @@
-const CACHE = 'hablemos-v18';
+const CACHE = 'hablemos-v19';
 const AUD_CACHE = 'hablemos-audio-v1'; // separado: não é apagado quando o app atualiza
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js','./paises.js','./ilustracoes.js','./nivelamento.js','./dialogos.js','./novela.js','./novela_t2.js','./musica.js','./escrita.js', './audio/lista.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 

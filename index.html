@@ -902,6 +902,31 @@ function chaveAudio(t){t=String(t).trim().normalize('NFC');let h=0x811c9dc5;
 const PLAYER=new Audio();PLAYER.preload='auto';let tocando=null;
 PLAYER.addEventListener('error',()=>{const x=tocando;tocando=null;if(x)falarCelular(...x)});
 PLAYER.addEventListener('ended',()=>{tocando=null});
+/* ================= SONS (Web Audio, sem arquivos) =================
+   som('ok')  acerto: duas notas curtas subindo, timbre suave
+   som('erro') erro: nota grave e suave descendo + vibração leve no Android
+   som('fim') fim de lição/atividade: arpejo curto com brilho
+   Liga e desliga em Meu perfil > Configurações (S.som). */
+let somCtx=null;
+function somAC(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  if(!somCtx)somCtx=new AC();if(somCtx.state==='suspended')somCtx.resume();return somCtx}catch(e){return null}}
+function somNota(ac,saida,f,t0,dur,{tipo='sine',vol=.2,ate=null,ataque=.008}={}){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t0);
+  if(ate)o.frequency.exponentialRampToValueAtTime(ate,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+ataque);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(saida);o.start(t0);o.stop(t0+dur+.03)}
+function som(tipo){
+  if(tipo==='erro'&&S.som!==false&&!IOS&&navigator.vibrate)try{navigator.vibrate(35)}catch(e){}
+  if(S.som===false)return;const ac=somAC();if(!ac)return;
+  const t=ac.currentTime+.01,m=ac.createGain();m.gain.value=.55;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=tipo==='erro'?900:5000;m.connect(lp);lp.connect(ac.destination);
+  if(tipo==='ok'){somNota(ac,m,784,t,.12,{tipo:'triangle',vol:.22});somNota(ac,m,1175,t+.08,.2,{tipo:'triangle',vol:.22});somNota(ac,m,2350,t+.08,.14,{vol:.04})}
+  else if(tipo==='erro'){somNota(ac,m,262,t,.26,{tipo:'sine',vol:.26,ate:196,ataque:.02});somNota(ac,m,131,t,.26,{tipo:'triangle',vol:.08,ate:98,ataque:.02})}
+  else if(tipo==='fim'){[523,659,784,1047].forEach((f,i)=>{somNota(ac,m,f,t+i*.09,.28,{tipo:'triangle',vol:.2});somNota(ac,m,f*2,t+i*.09,.18,{vol:.03})});
+    [1319,1568].forEach((f,i)=>somNota(ac,m,f,t+.4+i*.07,.5,{tipo:'sine',vol:.1}))}}
+/* iOS e Android só liberam o áudio depois de um toque: acorda o contexto no primeiro toque */
+addEventListener('pointerdown',()=>{if(S.som!==false)somAC()},{once:true,passive:true});
+
 function falar(t,lento,reg){
   const k=chaveAudio(t);
   if(S.voz!=='celular'&&AUD&&AUD.has(k)&&(!reg||/^es[-_]AR$/i.test(reg))){
@@ -1156,7 +1181,7 @@ function vQuiz(){
   if(r)c+=`<div class="fb ${r.ok?'ok':'no'}"><b>${r.ok?'¡Correcto! +10 XP':'A resposta certa é:'}</b><p lang="es" style="font-weight:800">${esc(q.p.es)}</p><p class="small">${esc(q.p.pt)}</p></div>
     <div class="row" style="margin-top:14px"><button class="btn" style="flex:none" data-act="ouvir">▶</button><button class="btn pk" data-act="seguir">${Q.i+1<Q.it.length?'Continuar':'Ver resultado'}</button></div>`;
   return `<div class="top"><button class="back" data-act="sairq" aria-label="Fechar">✕</button><div class="pbar"><i style="width:${Q.i/Q.it.length*100}%"></i></div><span class="small num">${Q.i+1}/${Q.it.length}</span></div><div class="scr"><div class="lc">${c}</div></div>`}
-function responder(ok){const q=Q.it[Q.i];Q.resp.ok=ok;avaliar(q.p.k,ok);if(ok){Q.ok++;ganhar(10)}if(!ok||q.tipo!=='ouvir')falar(q.p.es)}
+function responder(ok){const q=Q.it[Q.i];Q.resp.ok=ok;avaliar(q.p.k,ok);som(ok?'ok':'erro');if(ok){Q.ok++;ganhar(10)}if(!ok||q.tipo!=='ouvir')falar(q.p.es)}
 
 /* gramática */
 function vGramatica(){
@@ -1183,9 +1208,9 @@ function vGramatica(){
     <button class="btn pk wide" style="margin-top:14px" data-act="gproxima">${G.i+1<n?'Próxima':'Ver resultado'}</button>`}
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
 function gResponder(v){const g=GR.find(x=>x.id===G.id),e=g.ex[G.i],ok=v?checaG(v,e[2]):'no';
-  G.res={v,ok};if(ok==='ok'){G.ok++;ganhar(5)}
+  G.res={v,ok};if(ok==='ok'){G.ok++;ganhar(5)}som(ok==='no'?'erro':'ok');
   falar(e[0].replace('___',e[2]))}
-function gFim(){const g=GR.find(x=>x.id===G.id),pc=Math.round(G.ok/g.ex.length*100),p=P();
+function gFim(){som('fim');const g=GR.find(x=>x.id===G.id),pc=Math.round(G.ok/g.ex.length*100),p=P();
   p.gram[g.id]=Math.max(p.gram[g.id]||0,pc);p.ses.push({d:hoje(),t:'Gramática: '+g.nome,ok:G.ok,n:g.ex.length,ts:Date.now()});save()}
 
 /* ================= TRILHA ================= */
@@ -1255,7 +1280,7 @@ function falaAvaliar(){const it=F.items[F.i],alvo=norm(it.es),dito=norm(F.txt);
   const s=dito?1-lev(alvo,dito)/Math.max(alvo.length,dito.length):0,ws=new Set(dito.split(' '));
   const nota=s>=.85?'ok':s>=.6?'mid':'no';
   F.res={s,nota,txt:F.txt,pal:it.es.split(' ').map(w=>({w,ok:ws.has(norm(w))}))};
-  if(nota==='ok'&&!F.cred[F.i]){F.cred[F.i]=1;F.ok++;F.xp+=10;ganhar(10)}}
+  if(nota==='ok'&&!F.cred[F.i]){F.cred[F.i]=1;F.ok++;F.xp+=10;ganhar(10)}if(nota!=='mid')som(nota==='ok'?'ok':'erro')}
 function vFala(){const n=F.items.length;
   const topo=`<div class="top"><button class="back" data-act="sairf" aria-label="Sair">✕</button><div class="pbar"><i style="width:${Math.min(1,F.i/n)*100}%"></i></div><span class="small num">${Math.min(F.i+1,n)}/${n}</span></div>`;
   if(F.i>=n)return topo+`<div class="scr"><div class="lc"><span class="step">Treino de fala concluído</span><p class="big">${F.ok} de ${n}</p><p class="mut">+${F.xp} XP</p>
@@ -1302,12 +1327,12 @@ function dgAbrir(id,novo){const d=DIALOGOS.find(x=>x.id===id);if(!d)return;RET=n
 const dgD=()=>DIALOGOS.find(x=>x.id===DG.id);
 function dgFala(es,pt){DG.log.push({q:'p',es,pt});falar(es,false,dgVoz())}
 function dgEscolher(k){const d=dgD(),ps=d.passos[DG.i],o=ps.ops[k];
-  DG.log.push({q:'eu',es:o.es,pt:o.pt,tipo:o.tipo,porque:o.porque});DG.pts+=PONTOS[o.tipo]||0;DG.res={k};
+  DG.log.push({q:'eu',es:o.es,pt:o.pt,tipo:o.tipo,porque:o.porque});DG.pts+=PONTOS[o.tipo]||0;DG.res={k};if(o.tipo!=='estranha')som(o.tipo==='natural'?'ok':'erro');
   const r=o.reacao||(o.tipo!=='natural'?d.reacoes[o.tipo]:null);
   if(r)dgFala(r[0],r[1])}
 function dgSeguir(){const d=dgD();DG.i++;DG.res=null;
   if(DG.i<d.passos.length){const f=d.passos[DG.i].fala;dgFala(f[0],f[1]);return}
-  DG.fase='fim';const p=P(),xp=DG.pts*2;DG.xp=xp;DG.antes=melhorDg(p,d.id);
+  DG.fase='fim';som('fim');const p=P(),xp=DG.pts*2;DG.xp=xp;DG.antes=melhorDg(p,d.id);
   p.gram[DLGK(d.id)]=Math.max(p.gram[DLGK(d.id)]||0,DG.pts);
   p.ses.push({d:hoje(),t:('Diálogo: '+d.tituloPt).slice(0,40),ok:DG.pts,n:dgMax(d),ts:Date.now()});
   if(xp)ganhar(xp);else save();
@@ -1407,7 +1432,7 @@ function novAbrir(n,novo){const c=novC(n);if(!c||!novAberto(P(),c.num))return fa
   const v=!novo&&pausaDe('NO:'+c.num);
   if(v&&Array.isArray(v.d.r)&&v.d.r.length===c.perguntas.length){Object.assign(NO,{r:v.d.r,ops:v.d.ops,tr:v.d.tr||{},par:v.d.par||0});
     const q=NO.r.filter(x=>x!=null).length;NO.irPara=q?'nlq-'+Math.min(q,c.perguntas.length-1):'nlp-'+NO.par;retomou('NO:'+c.num,{...v,d:{...v.d,i:null}})}L=null;Q=null;G=null;F=null;DT=null;NV=null;DG=null;return true}
-function novConcluir(){const c=novC(NO.n),p=P(),ac=NO.r.filter(x=>x===0).length,primeira=!novFim(p,c.num);
+function novConcluir(){som('fim');const c=novC(NO.n),p=P(),ac=NO.r.filter(x=>x===0).length,primeira=!novFim(p,c.num);
   NO.ac=ac;NO.antes=p.comp[NK(c.num)];NO.primeira=primeira;
   p.comp[NK(c.num)]=Math.max(p.comp[NK(c.num)]??0,ac);if(primeira)p.lidos[NK(c.num)]=hoje();
   /* as 6 palavras entram na revisão espaçada (a primeira revisão é amanhã) */
@@ -1558,7 +1583,7 @@ function escDadosOk(){const ex=ESCRITA[ES.id],cs=escCampos(ex);
     if(C.t==='livre'&&!v){ES.msg='Preencha '+C.pt+'.';return false}
     if(C.t==='num'){const n=parseInt(v,10);if(!(n>=C.min&&n<=C.max)){ES.msg='Escreva '+C.pt+' em números.';return false}ES.dados[c]=n}}
   Object.assign(escP().ficha,ES.dados);localSave();ES.msg='';return true}
-function escFim(){const ex=ESCRITA[ES.id],p=P(),ok=ES.res.filter(r=>r.ok).length,n=ex.frases.length;
+function escFim(){som('fim');const ex=ESCRITA[ES.id],p=P(),ok=ES.res.filter(r=>r.ok).length,n=ex.frases.length;
   const dia=!escHoje(),xp=dia?10:ok*2;ES.ok=ok;ES.xp=xp;ES.fase='fim';ES.ganhoDia=dia;ES.ts=Date.now();ES.livre='';ES.livreOk=false;
   const x=ESC_TRI.find(t=>t.id===ES.id);
   escP().cad.push({ts:ES.ts,d:hoje(),dia,step:ES.id,nivel:x?x.n:'',titulo:ex.titulo,ok,n,
@@ -1604,7 +1629,7 @@ function vEscrita(){const ex=ESCRITA[ES.id],n=ex.frases.length,x=ESC_TRI.find(t=
       ${f.dica?`<p class="small" style="margin:8px 0 0">Dica: ${esc(f.dica)}</p>`:''}</div>
       <div class="stack" style="margin-top:14px">${!r.ok&&r.txt?'<button class="btn ghost wide" data-act="esAceitar">Minha resposta também vale</button>':''}<button class="btn pk wide" data-act="esProx">${ES.i+1<n?'Próxima frase':'Ver meu texto'}</button></div>`}
   return topo+`<div class="scr"><div class="lc">${h}</div></div>`}
-function escResponder(txt){const ex=ESCRITA[ES.id],r=escCorrigir(txt,ex.frases[ES.i],ES.dados);ES.r=r;ES.res[ES.i]=r}
+function escResponder(txt){const ex=ESCRITA[ES.id],r=escCorrigir(txt,ex.frases[ES.i],ES.dados);ES.r=r;ES.res[ES.i]=r;som(r.ok?'ok':'erro')}
 /* Meu caderno: relê o que escreveu e vê a evolução */
 function vCaderno(){const cad=escP().cad.slice().reverse(),tot=cad.reduce((a,e)=>a+e.n,0),ok=cad.reduce((a,e)=>a+e.ok,0);
   if(CAD!=null&&cad.find(e=>e.ts===CAD)){const e=cad.find(x=>x.ts===CAD);
@@ -1627,11 +1652,11 @@ const FAIXAS=['A1','A2','B1'];
 function nvIniciar(){NV={i:0,ops:NIVELAMENTO.map(q=>shuf(q.ops.map((o,k)=>k))),res:null,ac:[0,0,0],resp:0,ok:0,seg:0,fim:false,parou:false};
   L=null;Q=null;G=null;F=null;DT=null;AA=null;TD=null;NO=null}
 function nvResponder(k){const q=NIVELAMENTO[NV.i],ok=k===0,f=FAIXAS.indexOf(q.nivel);
-  NV.res={k,ok};NV.resp++;if(ok){NV.ok++;NV.ac[f]++;NV.seg=0}else NV.seg++;
+  NV.res={k,ok};NV.resp++;som(ok?'ok':'erro');if(ok){NV.ok++;NV.ac[f]++;NV.seg=0}else NV.seg++;
   if(NV.seg>=3)NV.parou=true}
 function nvResultado(ac){const ap=ac.map(x=>x>=4),a1=ap[0],a2=a1&&ap[1],b1=a2&&ap[2];
   return{nivel:!a1?'A1':!a2?'A2':'B1',tudo:b1,ap:[a1,a2,b1]}}
-function nvFim(){const r=nvResultado(NV.ac),p=P();NV.fim=true;NV.r=r;
+function nvFim(){som('fim');const r=nvResultado(NV.ac),p=P();NV.fim=true;NV.r=r;
   p.niv={nivel:r.nivel,data:hoje(),ok:NV.ok,resp:NV.resp,faixas:NV.ac.slice(),tudo:r.tudo,ts:Date.now()};save()}
 const dataBR=d=>d?d.split('-').reverse().join('/'):'';
 const CONFETE=()=>`<div class="confete" aria-hidden="true">${[...Array(28)].map((_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*.12}s;--c:${['#ff5fa8','#f5c518','#34d08c','#8fd8f5','#b388ff'][i%5]};--r:${(i*53)%360}deg"></i>`).join('')}</div>`;
@@ -1686,11 +1711,11 @@ function dtComparar(alvo,txt){
   return {pal,extra,certo:!extra&&pal.every(x=>x.st==='ok')}}
 function dtVerificar(){const it=DT.items[DT.i],i=$('resp'),v=i?i.value.trim():'';
   if(!v){toast('Escreva o que você ouviu primeiro.');return false}
-  const r=dtComparar(it.es,v);DT.res={...r,v};avaliar(it.k,r.certo);
+  const r=dtComparar(it.es,v);DT.res={...r,v};avaliar(it.k,r.certo);som(r.certo?'ok':'erro');
   if(r.certo){DT.ok++;DT.xp+=5;ganhar(5)}
   return true}
 function dtProxima(){DT.i++;DT.res=null;
-  if(DT.i>=DT.items.length){DT.fim=true;const t=TH.find(x=>x.id===DT.tid);P().ses.push({d:hoje(),t:'Ditado: '+(t?t.nome:'mistura'),ok:DT.ok,n:DT.items.length,ts:Date.now()});save()}
+  if(DT.i>=DT.items.length){DT.fim=true;som('fim');const t=TH.find(x=>x.id===DT.tid);P().ses.push({d:hoje(),t:'Ditado: '+(t?t.nome:'mistura'),ok:DT.ok,n:DT.items.length,ts:Date.now()});save()}
   else falar(DT.items[DT.i].es)}
 function vDitado(){const n=DT.items.length;
   const topo=`<div class="top"><button class="back" data-act="sairdt" aria-label="Sair">✕</button><div class="pbar"><i style="width:${n?Math.min(1,DT.i/n)*100:0}%"></i></div><span class="small num">${Math.min(DT.i+1,n)}/${n}</span></div>`;
@@ -1911,6 +1936,9 @@ function vPerfil(){const p=P(),cq=conquistas(p),n=cq.filter(c=>c.ok).length,cad=
   <p class="small" style="margin:10px 0 0">${S.voz==='celular'?'Usa a voz em espanhol instalada no aparelho, também sem internet.':'Usa a voz gravada (Daniela) quando existe. Nos outros países da América Latina, e quando não há gravação, toca a voz do celular.'}</p>
   ${seg('cfgVel',S.vel,[['normal','Velocidade normal'],['devagar','Mais devagar']])}
   <button class="btn ghost wide" style="margin-top:12px" data-act="vozTeste">▶ Ouvir um exemplo</button></div>
+  <p class="sec-t">Sons</p><div class="card">${seg('cfgSom',S.som===false?'off':'on',[['on','Sons ligados'],['off','Sons desligados']])}
+  <p class="small" style="margin:10px 0 0">Som curto ao acertar, ao errar e ao terminar uma lição. No Android, o celular também vibra de leve no erro.</p>
+  ${S.som===false?'':'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="somTeste" data-v="ok">Acerto</button><button class="btn ghost" data-act="somTeste" data-v="erro">Erro</button><button class="btn ghost" data-act="somTeste" data-v="fim">Fim de lição</button></div>'}</div>
   <button class="btn ghost wide" style="margin-top:30px" data-act="sair">Trocar de perfil</button>
   <p class="selo" data-selo style="margin-top:14px"></p></div>`}
 
@@ -2094,6 +2122,8 @@ function act(a,d,el){
   case 'tabInicio':view='inicio';up=true;break;
   case 'perfil':view='perfil';CAD=null;TD=null;AA=null;up=true;break;
   case 'peEditar':{const p=P();PE={id:p.id,nome:p.nome,av:p.av,cor:p.cor};up=true;break}
+  case 'cfgSom':S.som=d.v!=='off';localSave();if(S.som)som('ok');break;
+  case 'somTeste':som(d.v);return;
   case 'cfgVoz':S.voz=d.v==='celular'?'celular':'gravada';localSave();break;
   case 'cfgVel':S.vel=d.v==='devagar'?'devagar':'normal';localSave();break;
   case 'vozTeste':falar('Hola, ¿qué tal?');return;
@@ -2118,10 +2148,10 @@ function act(a,d,el){
   case 'ac':{const i=$('resp')||$('es-livre');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.c+i.value.slice(en);i.focus();i.setSelectionRange(s+d.c.length,s+d.c.length);return}
   case 'verificar':{const v=$('resp')?$('resp').value.trim():'';if(!v){toast('Escreva sua resposta primeiro.');return}
     const s=nota(v,respostas(lp,cur.dir)),ok=s>=.85,prev=st(lp.k)?{...st(lp.k)}:null;
-    L.res={v,s,ok,prev};avaliar(lp.k,ok);if(ok)creditar();if(cur.dir===2||ok)falar(lp.es);break}
-  case 'naosei':L.res={v:'',s:0,ok:false,prev:st(lp.k)?{...st(lp.k)}:null};avaliar(lp.k,false);falar(lp.es);break;
-  case 'aceitar':{const p=P();if(L.res.prev)p.srs[lp.k]=L.res.prev;else delete p.srs[lp.k];avaliar(lp.k,true);L.res.ok=true;L.res.aceito=true;creditar();break}
-  case 'proxima':L.i++;L.res=null;focar=true;break;
+    L.res={v,s,ok,prev};avaliar(lp.k,ok);som(ok?'ok':'erro');if(ok)creditar();if(cur.dir===2||ok)falar(lp.es);break}
+  case 'naosei':L.res={v:'',s:0,ok:false,prev:st(lp.k)?{...st(lp.k)}:null};avaliar(lp.k,false);som('erro');falar(lp.es);break;
+  case 'aceitar':{const p=P();if(L.res.prev)p.srs[lp.k]=L.res.prev;else delete p.srs[lp.k];avaliar(lp.k,true);L.res.ok=true;L.res.aceito=true;creditar();som('ok');break}
+  case 'proxima':L.i++;L.res=null;focar=true;if(L.i>=L.items.length)som('fim');break;
   case 'fase2':L.midOk=true;focar=true;break;
   case 'quiz':DT=null;novoQuiz(d.t);up=true;break;
   case 'sairq':Q=null;RET=null;up=true;break;
@@ -2129,7 +2159,7 @@ function act(a,d,el){
   case 'pal':q.m.push(+d.j);break;
   case 'tirar':q.m.splice(+d.j,1);break;
   case 'checar':Q.resp={};responder(q.m.map(i=>q.ws[i].w).join(' ')===q.p.es);break;
-  case 'seguir':Q.i++;Q.resp=null;if(Q.i>=Q.it.length){Q.fim=true;const t=TH.find(x=>x.id===Q.tid);P().ses.push({d:hoje(),t:t?t.nome:'Quiz rápido',ok:Q.ok,n:Q.it.length,ts:Date.now()});save()}
+  case 'seguir':Q.i++;Q.resp=null;if(Q.i>=Q.it.length){Q.fim=true;som('fim');const t=TH.find(x=>x.id===Q.tid);P().ses.push({d:hoje(),t:t?t.nome:'Quiz rápido',ok:Q.ok,n:Q.it.length,ts:Date.now()});save()}
     else if(Q.it[Q.i].tipo==='ouvir')falar(Q.it[Q.i].p.es);break;
   case 'gram':gramAbrir(d.v,!!d.x);up=true;focar=G.fase==='ex';break;
   case 'gcomecar':RET=null;G.fase='ex';G.i=0;G.ok=0;G.res=null;up=true;focar=true;break;
@@ -2143,7 +2173,7 @@ function act(a,d,el){
   case 'pais':if(S.pais!==d.v){S.pais=d.v;localSave();arSec='dados'}render();{const e=document.querySelector('.pais[aria-selected="true"]');if(e)e.scrollIntoView({block:'nearest',inline:'center'})}window.scrollTo({top:0});return;
   case 'ler':if(view!=='estudar')view='leituras';AA=d.v;G=null;F=null;DT=null;NO=null;up=true;break;
   case 'fechaArt':AA=null;up=true;break;
-  case 'aq':{const s=AQ[AA];if(!s||s.r[+d.v]!=null)return;s.r[+d.v]=+d.j;break}
+  case 'aq':{const s=AQ[AA];if(!s||s.r[+d.v]!=null)return;s.r[+d.v]=+d.j;som(+d.j===0?'ok':'erro');break}
   case 'lido':{const s=AQ[AA],p=P(),qs=AQS[AA]||[],ac=qs.filter((q,i)=>s.r[i]===0).length,xp=p.comp[AA]!=null?5:15+ac*5;
     p.comp[AA]=Math.max(p.comp[AA]??0,ac);p.lidos[AA]=hoje();s.salvo=true;ganhar(xp);toast('+'+xp+' XP. ¡Muy bien!');break}
   case 'refazAq':delete AQ[AA];break;
@@ -2153,14 +2183,14 @@ function act(a,d,el){
     if(OUVE){try{OUVE.stop()}catch(e){}return}
     micIniciar();break;
   case 'fouvir':case 'fouvirl':if(F&&F.items[F.i])falar(F.items[F.i].es,a==='fouvirl');return;
-  case 'fself':F.res={self:d.v};if(d.v==='ok'&&!F.cred[F.i]){F.cred[F.i]=1;F.ok++;F.xp+=5;ganhar(5)}break;
+  case 'fself':F.res={self:d.v};som(d.v==='ok'?'ok':'erro');if(d.v==='ok'&&!F.cred[F.i]){F.cred[F.i]=1;F.ok++;F.xp+=5;ganhar(5)}break;
   case 'fprox':pararMic();F.i++;F.res=null;F.txt='';F.parc='';F.st='idle';
-    if(F.i>=F.items.length){const t=TH.find(x=>x.id===F.tid);P().ses.push({d:hoje(),t:'Fala: '+(t?t.nome:'mistura'),ok:F.ok,n:F.items.length,ts:Date.now()});save()}break;
+    if(F.i>=F.items.length){som('fim');const t=TH.find(x=>x.id===F.tid);P().ses.push({d:hoje(),t:'Fala: '+(t?t.nome:'mistura'),ok:F.ok,n:F.items.length,ts:Date.now()});save()}break;
   case 'sairf':pararMic();F=null;up=true;break;
   case 'ditado':pararMic();ditado(d.t);up=true;focar=true;break;
   case 'dtouvir':case 'dtouvirl':if(DT&&DT.items[DT.i])falar(DT.items[DT.i].es,a==='dtouvirl');{const i=$('resp');if(i&&!DT.res)i.focus()}return;
   case 'dtverificar':if(!DT||DT.res||!dtVerificar())return;break;
-  case 'dtnaosei':if(!DT||DT.res)return;{const it=DT.items[DT.i];DT.res={...dtComparar(it.es,''),v:''};avaliar(it.k,false)}break;
+  case 'dtnaosei':if(!DT||DT.res)return;{const it=DT.items[DT.i];DT.res={...dtComparar(it.es,''),v:''};avaliar(it.k,false);som('erro')}break;
   case 'dtproxima':dtProxima();focar=true;break;
   case 'sairdt':DT=null;up=true;break;
   case 'dgAbrir':pararMic();dgAbrir(d.v);up=true;break;
@@ -2174,7 +2204,7 @@ function act(a,d,el){
   case 'novBloq':toast('Este capítulo ainda está bloqueado.');return;
   case 'novW':el.classList.toggle('on');if(el.classList.contains('on'))falar(d.es,false,novVoz());return;
   case 'novTr':if(!NO)return;NO.tr[d.v]=!NO.tr[d.v];{const y=window.scrollY;render();window.scrollTo({top:y})}return;
-  case 'novResp':if(!NO||NO.fim||NO.r[+d.q]!=null)return;NO.r[+d.q]=+d.v;RET=null;{const y=window.scrollY;render();window.scrollTo({top:y})}return;
+  case 'novResp':if(!NO||NO.fim||NO.r[+d.q]!=null)return;NO.r[+d.q]=+d.v;RET=null;som(+d.v===0?'ok':'erro');{const y=window.scrollY;render();window.scrollTo({top:y})}return;
   case 'novConcluir':if(!NO||NO.fim||NO.r.some(x=>x==null))return;novConcluir();up=true;break;
   case 'novSair':NO=null;RET=null;up=true;break;
   case 'novLista':NO=null;view='leituras';leSec='novela';AA=null;TD=null;up=true;break;
@@ -2183,7 +2213,7 @@ function act(a,d,el){
   case 'esComecar':if(!ES||!escDadosOk()){render();return}ES.fase='escrever';up=true;focar=true;break;
   case 'esCorrigir':{if(!ES||ES.r||ES.fase!=='escrever')return;const v=$('resp')?$('resp').value.trim():'';if(!v){toast('Escreva a frase primeiro.');return}escResponder(v);break}
   case 'esNaoSei':if(!ES||ES.r)return;escResponder('');break;
-  case 'esAceitar':if(!ES||!ES.r)return;ES.r.ok=true;ES.r.aceito=true;break;
+  case 'esAceitar':if(!ES||!ES.r)return;ES.r.ok=true;ES.r.aceito=true;som('ok');break;
   case 'esProx':if(!ES||!ES.r)return;ES.i++;ES.r=null;if(ES.i>=ESCRITA[ES.id].frases.length)escFim();up=true;focar=true;break;
   case 'esLivre':{if(!ES||ES.fase!=='fim')return;const v=$('es-livre')?$('es-livre').value.trim().slice(0,1000):'';ES.livre=v;
     if(!v){toast('Escreva alguma coisa primeiro. O desafio é opcional.');return}
