@@ -24,6 +24,14 @@ Barra inferior: **Início · Estudar · Ranking · América Latina · Leituras**
 - **Meu perfil** (toque no avatar): evolução completa, Meu caderno de escrita, conquistas,
   configurações (lembrete e voz) e trocar de perfil.
 
+### Continuar de onde parou
+A cada resposta o app guarda o ponto de lições, revisão do dia, quizzes, gramática, escrita,
+diálogos e capítulos da novela. Ao abrir de novo uma atividade que ficou pela metade, ela
+continua dali, com o aviso "Continuando da frase 6 de 15" e um botão "Recomeçar". O botão
+"Continuar" do Início leva primeiro à atividade pela metade mais recente. Atividades concluídas
+abrem normalmente. A revisão do dia só continua no mesmo dia. Esse ponto fica guardado por perfil
+neste aparelho (não vai para a nuvem, para não precisar mudar as regras do Firestore).
+
 ### Sem internet
 
 Depois de aberto uma vez com internet, o app funciona **totalmente offline**: lições,
